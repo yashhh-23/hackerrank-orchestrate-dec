@@ -5,7 +5,8 @@ from __future__ import annotations
 import random
 import threading
 import time
-from typing import Callable, TypeVar
+from collections.abc import Callable
+from typing import TypeVar
 
 T = TypeVar("T")
 
@@ -74,12 +75,13 @@ class RateLimiterRegistry:
                 if attempt >= max_retries:
                     raise
                 if exc.retry_after is not None:
-                    delay = float(exc.retry_after) + random.uniform(0.1, 0.8)
+                    delay = max(0.0, float(exc.retry_after)) + random.uniform(0.1, 0.8)
                 else:
                     delay = min(90.0, (2.0 ** attempt) * 2.0 + random.uniform(0.2, 1.5))
                 time.sleep(delay)
-        assert last_exc is not None
-        raise last_exc
+        if last_exc is not None:
+            raise last_exc
+        raise RuntimeError("Retry loop exited unexpectedly")
 
 
 class RetryableHTTPError(RuntimeError):

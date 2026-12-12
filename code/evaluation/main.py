@@ -34,9 +34,10 @@ def main() -> None:
     gt = RawGroundTruth(ROOT_DIR / "dataset")
     with open(args.requests_csv, "r", encoding="utf-8", newline="") as f:
         requests = list(csv.DictReader(f))
-    if args.limit:
+    if args.limit is not None:
+        if args.limit < 0:
+            raise ValueError("--limit must be non-negative")
         requests = requests[: args.limit]
-    req_by_id = {r["case_id"]: r for r in requests}
 
     out_path = Path(args.output_csv)
     with out_path.open("r", encoding="utf-8", newline="") as f:
@@ -51,7 +52,7 @@ def main() -> None:
     cards_dir = CODE_DIR / "creative_cards" / "cards"
     vlm_cache_dir = CODE_DIR / ".cache" / "vlm_recheck"
 
-    llm = None if args.no_llm else LLMClient()
+    llm = None if args.no_llm else LLMClient(usage_log_path=traces_dir / "usage_log.jsonl")
     results: list[dict[str, Any]] = []
     counts = {"PASS": 0, "WARN": 0, "FAIL": 0}
 

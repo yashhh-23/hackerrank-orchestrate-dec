@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -86,6 +87,18 @@ def build_independent_evidence_packet(gt: RawGroundTruth, req: dict[str, Any]) -
             {"ad_id": aid, "scope_id": sid, **val}
             for (aid, sid), val in sorted(metrics.items())
         ],
+        "campaign_ads": [
+            {
+                "ad_id": a["ad_id"],
+                "ad_source": a["ad_source"],
+                "brand": a["brand"],
+                "ad_copy": a["ad_copy"],
+                "cta": a["cta"],
+                "media_path": a["media_path"],
+            }
+            for a in sorted(gt.ads.values(), key=lambda x: x["ad_id"])
+            if a["campaign_id"] == req["campaign_id"]
+        ],
         "ab_tests": ab_tests,
     }
 
@@ -162,8 +175,10 @@ def run_scoped_vlm_recheck(
         ts_range = str(rec.get("reference") or "full")
         claim_text = f"{rec.get('element')}: {rec.get('proposed_change')} | {rec.get('reason')}"
         claim_hash = hashlib.sha256(claim_text.encode("utf-8")).hexdigest()[:16]
-        safe_ts = ts_range.replace(":", "-").replace("–", "_").replace("/", "_")
-        cache_file = cache_dir / f"{ad_id}__{safe_ts}__{claim_hash}.json"
+        safe_ts = re.sub(r"[^A-Za-z0-9_.-]+", "_", ts_range).strip("_")[:48] or "ref"
+        cache_file = (cache_dir / f"{ad_id}__{safe_ts}__{claim_hash}.json").resolve()
+        if not cache_file.is_relative_to(cache_dir.resolve()):
+            continue
 
         if cache_file.exists():
             verdicts.append(json.loads(cache_file.read_text(encoding="utf-8")))
@@ -183,8 +198,8 @@ def run_scoped_vlm_recheck(
         )
         try:
             v = parse_json_response(resp["content"])
-        except json.JSONDecodeError:
-            v = {"supported": True, "detail": resp["content"][:200]}
+        except (json.JSONDecodeError, ValueError):
+            v = {"supported": False, "detail": f"Unparseable VLM recheck output: {resp['content'][:200]}"}
         v["ad_id"] = ad_id
         v["reference"] = ts_range
         v["provider"] = resp["provider"]

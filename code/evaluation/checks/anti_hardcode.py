@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import re
 import sqlite3
 from pathlib import Path
@@ -23,9 +24,9 @@ def run_anti_hardcoding_lint(code_dir: str | Path, dataset_dir: str | Path) -> d
         if p.is_dir() and len(p.name) >= 4
     } if media_dir.exists() else set()
 
-    con = sqlite3.connect(f"file:{ds_path / 'ads.sqlite'}?mode=ro", uri=True)
-    brands = {r[0].lower() for r in con.execute("SELECT DISTINCT brand FROM ads") if len(r[0]) >= 4}
-    con.close()
+    ads_db = (ds_path / "ads.sqlite").resolve()
+    with contextlib.closing(sqlite3.connect(f"{ads_db.as_uri()}?mode=ro", uri=True)) as con:
+        brands = {r[0].lower() for r in con.execute("SELECT DISTINCT brand FROM ads") if len(r[0]) >= 4}
     forbidden_names = brand_slugs | brands
 
     violations: list[dict[str, str]] = []

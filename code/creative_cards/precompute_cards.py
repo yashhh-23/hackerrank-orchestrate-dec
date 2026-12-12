@@ -31,13 +31,14 @@ def _has_audio_stream(video_path: Path) -> bool:
                 "stream=codec_type",
                 "-of",
                 "csv=p=0",
-                str(video_path),
+                str(video_path.resolve()),
             ],
             text=True,
+            timeout=15,
             stderr=subprocess.DEVNULL,
         )
         return bool(out.strip())
-    except Exception:
+    except (FileNotFoundError, subprocess.SubprocessError):
         return False
 
 
@@ -47,18 +48,6 @@ def _segment_ranges_for_ad(store: DataStore, ad_id: str) -> list[str]:
         for s in store.video_segments_by_delivery.get(d["delivery_id"], []):
             ranges.add(f"{_ms_to_mmss(s['segment_start_ms'])}-{_ms_to_mmss(s['segment_end_ms'])}")
     return sorted(ranges)
-
-
-def _strip_json_fence(text: str) -> str:
-    s = text.strip()
-    if s.startswith("```"):
-        lines = s.splitlines()
-        if lines[0].startswith("```"):
-            lines = lines[1:]
-        if lines and lines[-1].strip() == "```":
-            lines = lines[:-1]
-        s = "\n".join(lines).strip()
-    return s
 
 
 def main() -> None:
@@ -133,8 +122,9 @@ def main() -> None:
                         "language": w.get("language"),
                         "segments": w.get("segments"),
                     }
-                    if not card.get("spoken_language") or card["spoken_language"].lower() in ("unknown", "unclear"):
-                        card["spoken_language"] = w.get("language")
+                    if not card.get("spoken_language") or str(card["spoken_language"]).lower() in ("none", "unknown", "unclear"):
+                        if w.get("language"):
+                            card["spoken_language"] = w.get("language")
 
             card_path.write_text(json.dumps(card, indent=2, ensure_ascii=False), encoding="utf-8")
             print(f"[card] {ad_id}: {card.get('media_type')} ({resp['provider']}/{resp['model']})")

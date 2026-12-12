@@ -7,6 +7,7 @@ import hashlib
 import json
 import mimetypes
 import os
+import re
 import subprocess
 import tempfile
 import threading
@@ -22,8 +23,11 @@ from .rate_limiter import RateLimiterRegistry, RetryableHTTPError
 try:
     from dotenv import load_dotenv
 
+    _code_env = Path(__file__).resolve().parents[1] / ".env"
+    if _code_env.exists():
+        load_dotenv(_code_env)
     load_dotenv()
-except Exception:
+except ImportError:
     for _env_candidate in (Path(__file__).resolve().parents[1] / ".env", Path(".env")):
         if _env_candidate.exists():
             for _line in _env_candidate.read_text(encoding="utf-8").splitlines():
@@ -54,13 +58,17 @@ def parse_json_response(text: str) -> dict[str, Any]:
             lines = lines[:-1]
         s = "\n".join(lines).strip()
     try:
-        return json.loads(s)
+        parsed = json.loads(s)
     except json.JSONDecodeError:
         start = s.find("{")
         end = s.rfind("}")
         if start != -1 and end > start:
-            return json.loads(s[start : end + 1])
-        raise
+            parsed = json.loads(s[start : end + 1])
+        else:
+            raise
+    if not isinstance(parsed, dict):
+        raise ValueError(f"Expected JSON object, got {type(parsed).__name__}")
+    return parsed
 
 
 def _sha256_json(obj: Any) -> str:
@@ -134,6 +142,12 @@ class LLMClient:
             }
         )
 
+    def __enter__(self) -> "LLMClient":
+        return self
+
+    def __exit__(self, *_exc: object) -> None:
+        self.close()
+
     def close(self) -> None:
         self.http.close()
 
@@ -186,12 +200,20 @@ class LLMClient:
     def _cache_get(self, key: str) -> dict[str, Any] | None:
         p = self.cache_dir / f"{key}.json"
         if p.exists():
-            return json.loads(p.read_text(encoding="utf-8"))
+            try:
+                data = json.loads(p.read_text(encoding="utf-8"))
+                if isinstance(data, dict):
+                    return data
+            except (json.JSONDecodeError, OSError):
+                return None
         return None
 
     def _cache_put(self, key: str, value: dict[str, Any]) -> None:
         p = self.cache_dir / f"{key}.json"
-        p.write_text(json.dumps(value, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        tmp = p.with_suffix(".json.tmp")
+        with self._log_lock:
+            tmp.write_text(json.dumps(value, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+            tmp.replace(p)
 
     def route_for_stage(self, stage: str) -> list[tuple[str, str]]:
         """Ordered (provider, model) route chain per stage."""
@@ -456,7 +478,8 @@ class LLMClient:
         max_tokens: int,
     ) -> dict[str, Any]:
         bucket = "google_lite" if "lite" in model.lower() else "google_flash"
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={self.gemini_key}"
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        headers = {"x-goog-api-key": self.gemini_key, "Content-Type": "application/json"}
 
         system_parts: list[dict[str, str]] = []
         contents: list[dict[str, Any]] = []
@@ -478,21 +501,19 @@ class LLMClient:
                             }
                         }
                     )
-                contents.append({"role": "model", "parts": parts})
+                if parts:
+                    contents.append({"role": "model", "parts": parts})
             elif role == "tool":
-                contents.append(
-                    {
-                        "role": "user",
-                        "parts": [
-                            {
-                                "functionResponse": {
-                                    "name": msg["name"],
-                                    "response": {"result": content},
-                                }
-                            }
-                        ],
+                fr_part = {
+                    "functionResponse": {
+                        "name": msg["name"],
+                        "response": {"result": content},
                     }
-                )
+                }
+                if contents and contents[-1]["role"] == "user" and any("functionResponse" in p for p in contents[-1]["parts"]):
+                    contents[-1]["parts"].append(fr_part)
+                else:
+                    contents.append({"role": "user", "parts": [fr_part]})
             else:
                 parts = []
                 if isinstance(content, list):
@@ -526,7 +547,7 @@ class LLMClient:
                 body["tools"] = [{"functionDeclarations": decls}]
 
         def _do() -> dict[str, Any]:
-            r = self.http.post(url, json=body)
+            r = self.http.post(url, headers=headers, json=body)
             if r.status_code in (429, 500, 502, 503, 504):
                 raise RetryableHTTPError(r.status_code, r.text[:300], _parse_retry_after(r.headers))
             r.raise_for_status()
@@ -691,12 +712,14 @@ class LLMClient:
         json_mode: bool,
     ) -> dict[str, Any]:
         bucket = "google_lite" if "lite" in model.lower() else "google_flash"
-        upload_url = f"https://generativelanguage.googleapis.com/upload/v1beta/files?key={self.gemini_key}"
+        auth_headers = {"x-goog-api-key": self.gemini_key}
+        upload_url = "https://generativelanguage.googleapis.com/upload/v1beta/files"
 
         def _upload() -> dict[str, Any]:
             r = self.http.post(
                 upload_url,
                 headers={
+                    **auth_headers,
                     "X-Goog-Upload-Protocol": "raw",
                     "X-Goog-Upload-Command": "upload, finalize",
                     "Content-Type": mime,
@@ -711,47 +734,60 @@ class LLMClient:
         file_info = self.limiter.call_with_retry(bucket, _upload).get("file") or {}
         file_uri = file_info["uri"]
         file_name = file_info["name"]
+        if not re.match(r"^files/[A-Za-z0-9_-]+$", file_name):
+            raise RuntimeError(f"Unexpected Gemini file resource name: {file_name!r}")
 
-        # Poll until ACTIVE
-        status_url = f"https://generativelanguage.googleapis.com/v1beta/{file_name}?key={self.gemini_key}"
-        state = None
-        for _ in range(30):
-            r_meta = self.http.get(status_url)
+        status_url = f"https://generativelanguage.googleapis.com/v1beta/{file_name}"
+        gen_url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+
+        def _poll_status() -> dict[str, Any]:
+            r_meta = self.http.get(status_url, headers=auth_headers)
+            if r_meta.status_code in (429, 500, 502, 503, 504):
+                raise RetryableHTTPError(r_meta.status_code, r_meta.text[:300], _parse_retry_after(r_meta.headers))
             r_meta.raise_for_status()
-            meta = r_meta.json()
-            state = meta.get("state")
-            if state == "ACTIVE":
-                break
-            if state == "FAILED":
-                raise RuntimeError(f"Gemini file processing failed: {meta}")
-            time.sleep(1.5)
-        if state != "ACTIVE":
-            raise RuntimeError(f"Gemini file {file_name} did not become ACTIVE within timeout (last state={state})")
+            return r_meta.json()
 
-        gen_url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={self.gemini_key}"
-        body: dict[str, Any] = {
-            "contents": [
-                {
-                    "role": "user",
-                    "parts": [
-                        {"fileData": {"mimeType": mime, "fileUri": file_uri}},
-                        {"text": prompt},
-                    ],
-                }
-            ],
-            "generationConfig": {"temperature": 0.0, "maxOutputTokens": 2048},
-        }
-        if json_mode:
-            body["generationConfig"]["responseMimeType"] = "application/json"
+        try:
+            state = None
+            for _ in range(30):
+                meta = self.limiter.call_with_retry(bucket, _poll_status)
+                state = meta.get("state")
+                if state == "ACTIVE":
+                    break
+                if state == "FAILED":
+                    raise RuntimeError(f"Gemini file processing failed: {meta}")
+                time.sleep(1.5)
+            if state != "ACTIVE":
+                raise RuntimeError(f"Gemini file {file_name} did not become ACTIVE within timeout (last state={state})")
 
-        def _gen() -> dict[str, Any]:
-            r = self.http.post(gen_url, json=body)
-            if r.status_code in (429, 500, 502, 503, 504):
-                raise RetryableHTTPError(r.status_code, r.text[:300], _parse_retry_after(r.headers))
-            r.raise_for_status()
-            return r.json()
+            body: dict[str, Any] = {
+                "contents": [
+                    {
+                        "role": "user",
+                        "parts": [
+                            {"fileData": {"mimeType": mime, "fileUri": file_uri}},
+                            {"text": prompt},
+                        ],
+                    }
+                ],
+                "generationConfig": {"temperature": 0.0, "maxOutputTokens": 2048},
+            }
+            if json_mode:
+                body["generationConfig"]["responseMimeType"] = "application/json"
 
-        data = self.limiter.call_with_retry(bucket, _gen)
+            def _gen() -> dict[str, Any]:
+                r = self.http.post(gen_url, headers={**auth_headers, "Content-Type": "application/json"}, json=body)
+                if r.status_code in (429, 500, 502, 503, 504):
+                    raise RetryableHTTPError(r.status_code, r.text[:300], _parse_retry_after(r.headers))
+                r.raise_for_status()
+                return r.json()
+
+            data = self.limiter.call_with_retry(bucket, _gen)
+        finally:
+            try:
+                self.http.delete(status_url, headers=auth_headers)
+            except Exception:
+                pass
         parts_out = ((data.get("candidates") or [{}])[0].get("content") or {}).get("parts") or []
         text = "\n".join(p["text"] for p in parts_out if "text" in p).strip()
         usage = data.get("usageMetadata") or {}
@@ -788,14 +824,28 @@ class LLMClient:
             return {**cached, "cache_hit": True}
 
         with tempfile.TemporaryDirectory() as tmpdir:
-            wav_path = Path(tmpdir) / "audio.mp3"
+            mp3_path = Path(tmpdir) / "audio.mp3"
             subprocess.run(
-                ["ffmpeg", "-y", "-i", str(media_path), "-vn", "-ac", "1", "-ar", "16000", str(wav_path)],
+                [
+                    "ffmpeg",
+                    "-protocol_whitelist",
+                    "file,pipe",
+                    "-y",
+                    "-i",
+                    str(media_path.resolve()),
+                    "-vn",
+                    "-ac",
+                    "1",
+                    "-ar",
+                    "16000",
+                    str(mp3_path),
+                ],
                 check=True,
+                timeout=120,
                 stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
+                stderr=subprocess.PIPE,
             )
-            audio_bytes = wav_path.read_bytes()
+            audio_bytes = mp3_path.read_bytes()
 
         t0 = time.monotonic()
         url = "https://api.groq.com/openai/v1/audio/transcriptions"
@@ -866,23 +916,61 @@ class LLMClient:
 
 
 def _extract_keyframes_b64(video_path: Path, max_frames: int = 6) -> list[str]:
-    """Extract evenly spaced keyframes from a video for multi-frame VLM fallback."""
+    """Extract evenly spaced keyframes across the full video duration for multi-frame VLM fallback."""
+    resolved = str(video_path.resolve())
+    fps_expr = "fps=0.5"
+    try:
+        dur_out = subprocess.check_output(
+            [
+                "ffprobe",
+                "-v",
+                "error",
+                "-show_entries",
+                "format=duration",
+                "-of",
+                "default=noprint_wrappers=1:nokey=1",
+                resolved,
+            ],
+            text=True,
+            timeout=15,
+            stderr=subprocess.DEVNULL,
+        ).strip()
+        dur = float(dur_out)
+        if dur > 0:
+            fps_expr = f"fps={max_frames / dur:.4f}"
+    except (subprocess.SubprocessError, ValueError, FileNotFoundError):
+        pass
+
     with tempfile.TemporaryDirectory() as tmpdir:
         out_pattern = str(Path(tmpdir) / "frame_%02d.jpg")
         subprocess.run(
-            ["ffmpeg", "-y", "-i", str(video_path), "-vf", "fps=0.5", "-frames:v", str(max_frames), out_pattern],
+            [
+                "ffmpeg",
+                "-protocol_whitelist",
+                "file,pipe",
+                "-y",
+                "-i",
+                resolved,
+                "-vf",
+                fps_expr,
+                "-frames:v",
+                str(max_frames),
+                out_pattern,
+            ],
             check=True,
+            timeout=120,
             stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
         )
         frames = sorted(Path(tmpdir).glob("frame_*.jpg"))
         if not frames:
             single = Path(tmpdir) / "frame_01.jpg"
             subprocess.run(
-                ["ffmpeg", "-y", "-i", str(video_path), "-ss", "00:00:00", "-vframes", "1", str(single)],
+                ["ffmpeg", "-protocol_whitelist", "file,pipe", "-y", "-i", resolved, "-ss", "00:00:00", "-vframes", "1", str(single)],
                 check=True,
+                timeout=60,
                 stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
+                stderr=subprocess.PIPE,
             )
             frames = [single]
         return [base64.b64encode(p.read_bytes()).decode("ascii") for p in frames]

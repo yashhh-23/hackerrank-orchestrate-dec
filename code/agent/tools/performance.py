@@ -5,16 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from .calc import calc_metrics, evaluate_secondary_limit
-from .data_layer import DataStore
-
-_PARTIAL_KEYWORDS = (
-    "partial",
-    "provisional",
-    "only the first",
-    "preliminary",
-    "incomplete",
-    "placeholder",
-)
+from .data_layer import DataStore, is_provisional_outcome_def
 
 
 def _classify_outcome_status(report: dict[str, Any] | None, as_of: str) -> str:
@@ -24,8 +15,7 @@ def _classify_outcome_status(report: dict[str, Any] | None, as_of: str) -> str:
         return "pending"
     if report.get("settles_on") and report["settles_on"] > as_of:
         return "pending"
-    defn = (report.get("measurement_definition") or "").lower()
-    if any(kw in defn for kw in _PARTIAL_KEYWORDS):
+    if is_provisional_outcome_def(report.get("measurement_definition")):
         return "partial_window"
     return "confirmed"
 
@@ -318,8 +308,22 @@ def get_ab_test(
         fixed_texts = [a["held_fixed"] for a in arm_summaries]
         combined_changed = " ".join(changed_texts).lower()
         combined_fixed = " ".join(fixed_texts).lower()
-        multi_markers = ("several", "multiple", "differ in more than one", "different audience", "different placement", "different offer")
-        isolates_single = bool(combined_fixed.strip()) and not any(m in combined_changed for m in multi_markers)
+        multi_markers = (
+            "several",
+            "multiple",
+            "differ in more than one",
+            "different audience",
+            "different placement",
+            "different offer",
+            "both ",
+            "also reports",
+            "different advertised",
+        )
+        isolates_single = (
+            bool(combined_fixed.strip())
+            and not any(m in combined_changed for m in multi_markers)
+            and " and " not in combined_changed.split("changed from")[0]
+        )
 
         results.append(
             {
@@ -338,12 +342,15 @@ def get_video_segments(
     ad_id: str,
     as_of: str,
     scope_id: str | None = None,
+    case_scope_ids: set[str] | None = None,
 ) -> dict[str, Any]:
     """Return video segment retention and CTA clicks formatted as mm:ss from video start."""
     deliveries = store.deliveries_by_ad.get(ad_id, [])
     segments_out: list[dict[str, Any]] = []
     for d in sorted(deliveries, key=lambda x: x["delivery_id"]):
         if d["delivery_date"] > as_of:
+            continue
+        if case_scope_ids is not None and d["scope_id"] not in case_scope_ids:
             continue
         if scope_id and d["scope_id"] != scope_id:
             continue

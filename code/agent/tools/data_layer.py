@@ -2,11 +2,45 @@
 
 from __future__ import annotations
 
+import contextlib
 import csv
 import json
 import sqlite3
 from pathlib import Path
 from typing import Any
+
+_ALLOWED_TABLES = frozenset(
+    {
+        "ads",
+        "case_scopes",
+        "ad_limits",
+        "delivery_report",
+        "outcome_reports",
+        "secondary_reports",
+        "ab_tests",
+        "video_segment_metrics",
+    }
+)
+
+_PROVISIONAL_MARKERS = (
+    "partial",
+    "provisional",
+    "only the first",
+    "preliminary",
+    "placeholder",
+    "operational dashboard",
+    "rolling 14-day",
+    "pending model checks",
+    "may appear more than once",
+)
+
+
+def is_provisional_outcome_def(defn: str | None) -> bool:
+    """Return True if measurement_definition describes a provisional/partial/dashboard export."""
+    low = (defn or "").lower()
+    if "signed review" in low or "final unique qualifying" in low or "reconciled unique qualifying" in low:
+        return False
+    return any(m in low for m in _PROVISIONAL_MARKERS)
 
 
 def _latest_by_key(
@@ -55,7 +89,6 @@ class DataStore:
         self.scopes_by_id: dict[str, dict[str, Any]] = {}
         self.scopes_by_case: dict[str, list[dict[str, Any]]] = {}
         self.peer_scopes_by_id: dict[str, dict[str, Any]] = {}
-        self.ad_limits_all: list[dict[str, Any]] = []
         self.ad_limits_by_scope: dict[str, list[dict[str, Any]]] = {}
         self.deliveries_by_id: dict[str, dict[str, Any]] = {}
         self.deliveries_by_scope: dict[str, list[dict[str, Any]]] = {}
@@ -66,16 +99,20 @@ class DataStore:
         self.video_segments_by_delivery: dict[str, list[dict[str, Any]]] = {}
         self.briefs_by_campaign: dict[str, dict[str, Any]] = {}
         self.parsed_briefs: dict[str, dict[str, Any]] = {}
+        self._requests_cache: dict[Path, list[dict[str, Any]]] = {}
+        self._cards_cache: dict[str, dict[str, Any] | None] = {}
         self._load_all()
 
     def _read_sqlite(self, filename: str, table: str) -> list[dict[str, Any]]:
-        db_path = self.dataset_dir / filename
-        con = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
-        con.row_factory = sqlite3.Row
-        try:
+        if table not in _ALLOWED_TABLES:
+            raise ValueError(f"Disallowed SQLite table: {table!r}")
+        db_path = (self.dataset_dir / filename).resolve()
+        if not db_path.exists():
+            raise FileNotFoundError(f"Missing SQLite database: {db_path}")
+        uri = f"{db_path.as_uri()}?mode=ro"
+        with contextlib.closing(sqlite3.connect(uri, uri=True)) as con:
+            con.row_factory = sqlite3.Row
             return [dict(r) for r in con.execute(f"SELECT * FROM {table}")]
-        finally:
-            con.close()
 
     def _load_all(self) -> None:
         for row in self._read_sqlite("ads.sqlite", "ads"):
@@ -90,7 +127,6 @@ class DataStore:
                 self.peer_scopes_by_id[row["scope_id"]] = row
 
         for row in self._read_sqlite("ad_limits.sqlite", "ad_limits"):
-            self.ad_limits_all.append(row)
             self.ad_limits_by_scope.setdefault(row["scope_id"], []).append(row)
 
         for row in self._read_sqlite("delivery_report.sqlite", "delivery_report"):
@@ -130,18 +166,28 @@ class DataStore:
             self.parsed_briefs = json.loads(self.parsed_briefs_path.read_text(encoding="utf-8"))
 
     def load_requests(self, csv_filename: str = "marketing_requests.csv") -> list[dict[str, Any]]:
+        """Load and cache typed request rows from CSV."""
         path = Path(csv_filename)
         if not path.is_absolute():
             candidate = self.dataset_dir / csv_filename
             path = candidate if candidate.exists() else path
-        with path.open("r", encoding="utf-8", newline="") as f:
-            rows = list(csv.DictReader(f))
-        for r in rows:
-            r["budget_usd"] = float(r["budget_usd"])
-            r["secondary_limit_pct"] = float(r["secondary_limit_pct"])
-            r["outcome_value_usd"] = float(r["outcome_value_usd"]) if r.get("outcome_value_usd") else None
-            r["incentive_cost_usd"] = float(r["incentive_cost_usd"]) if r.get("incentive_cost_usd") else None
-        return rows
+        resolved = path.resolve()
+        if resolved in self._requests_cache:
+            return [dict(r) for r in self._requests_cache[resolved]]
+        with resolved.open("r", encoding="utf-8", newline="") as f:
+            raw_rows = list(csv.DictReader(f))
+        typed_rows: list[dict[str, Any]] = []
+        for r in raw_rows:
+            item: dict[str, Any] = dict(r)
+            item["budget_usd"] = float(r["budget_usd"])
+            item["secondary_limit_pct"] = float(r["secondary_limit_pct"])
+            ov = (r.get("outcome_value_usd") or "").strip()
+            ic = (r.get("incentive_cost_usd") or "").strip()
+            item["outcome_value_usd"] = float(ov) if ov else None
+            item["incentive_cost_usd"] = float(ic) if ic else None
+            typed_rows.append(item)
+        self._requests_cache[resolved] = typed_rows
+        return [dict(r) for r in typed_rows]
 
     def get_request(self, case_id: str, csv_filename: str = "marketing_requests.csv") -> dict[str, Any]:
         for r in self.load_requests(csv_filename):
@@ -199,9 +245,20 @@ class DataStore:
         return sorted(latest.values(), key=lambda r: (r["scope_id"], r["ad_id"]))
 
     def get_creative_card(self, ad_id: str) -> dict[str, Any] | None:
-        card_path = self.creative_cards_dir / f"{ad_id}.json"
+        """Load and cache precomputed Creative Card JSON if present."""
+        if ad_id in self._cards_cache:
+            return self._cards_cache[ad_id]
+        card_path = (self.creative_cards_dir / f"{ad_id}.json").resolve()
+        if not card_path.is_relative_to(self.creative_cards_dir.resolve()):
+            raise ValueError(f"Unsafe ad_id path: {ad_id!r}")
         if card_path.exists():
-            return json.loads(card_path.read_text(encoding="utf-8"))
+            try:
+                card = json.loads(card_path.read_text(encoding="utf-8"))
+            except json.JSONDecodeError:
+                card = None
+            self._cards_cache[ad_id] = card
+            return card
+        self._cards_cache[ad_id] = None
         return None
 
     def get_campaign_ads(self, campaign_id: str) -> list[dict[str, Any]]:
@@ -222,17 +279,32 @@ class DataStore:
     def get_latest_outcome_reports(
         self, delivery_id: str, as_of: str
     ) -> list[dict[str, Any]]:
+        """Select latest authoritative outcome snapshot per event (preferring settled over provisional)."""
         rows = [
             r
             for r in self.outcome_reports_by_delivery.get(delivery_id, [])
             if r["reported_on"] <= as_of
         ]
-        latest = _latest_by_key(
-            rows,
-            key_fields=("delivery_id", "event"),
-            order_fields=("reported_on", "report_id"),
-        )
-        return sorted(latest.values(), key=lambda r: (r["stage"], r["event"]))
+        grouped: dict[tuple[str, str], dict[str, Any]] = {}
+        for row in rows:
+            key = (row["delivery_id"], row["event"])
+            prev = grouped.get(key)
+            cur_rank = (
+                0 if is_provisional_outcome_def(row.get("measurement_definition")) else 1,
+                str(row.get("reported_on") or ""),
+                str(row.get("report_id") or ""),
+            )
+            if prev is None:
+                grouped[key] = row
+                continue
+            prev_rank = (
+                0 if is_provisional_outcome_def(prev.get("measurement_definition")) else 1,
+                str(prev.get("reported_on") or ""),
+                str(prev.get("report_id") or ""),
+            )
+            if cur_rank > prev_rank:
+                grouped[key] = row
+        return sorted(grouped.values(), key=lambda r: (r["stage"], r["event"]))
 
     def get_latest_secondary_reports(
         self, delivery_id: str, as_of: str

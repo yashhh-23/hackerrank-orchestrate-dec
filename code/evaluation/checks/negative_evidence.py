@@ -9,10 +9,33 @@ from typing import Any
 from .hard_checks import RawGroundTruth
 
 
+_LANG_ALIASES = {
+    "english": "en",
+    "spanish": "es",
+    "korean": "ko",
+    "french": "fr",
+    "hindi": "hi",
+    "vietnamese": "vi",
+    "portuguese": "pt",
+    "german": "de",
+    "japanese": "ja",
+    "chinese": "zh",
+    "mandarin": "zh",
+    "marathi": "mr",
+    "tamil": "ta",
+    "telugu": "te",
+    "bengali": "bn",
+    "arabic": "ar",
+}
+
+
 def _lang_prefix(lang: str | None) -> str:
     if not lang:
         return ""
-    return lang.strip().lower().split("-")[0].split("_")[0]
+    norm = lang.strip().lower()
+    if norm in _LANG_ALIASES:
+        return _LANG_ALIASES[norm]
+    return norm.split("-")[0].split("_")[0]
 
 
 def audit_negative_evidence_and_retrieval(
@@ -28,17 +51,25 @@ def audit_negative_evidence_and_retrieval(
 
     cid = req["case_id"]
     as_of = req["as_of"]
-    allocs = json.loads(row["allocations_json"])
-    comps = json.loads(row["comparisons_json"])
+    try:
+        allocs = json.loads(row.get("allocations_json") or "[]")
+        comps = json.loads(row.get("comparisons_json") or "[]")
+    except (json.JSONDecodeError, TypeError):
+        return {"negative_evidence_flags": ["malformed_json"], "retrieval_gaps": [], "passed": False}
 
     gt_metrics = gt.placement_metrics(req)
 
     # 1. Funded placement with pending/partial_window outcome or secondary
     for a in allocs:
-        aid = a["ad_variant_id"]
-        sid = a["scope"]["scope_id"]
-        amt = float(a["allocation_usd"])
-        if amt <= 0:
+        if not isinstance(a, dict):
+            continue
+        aid = a.get("ad_variant_id")
+        sid = (a.get("scope") or {}).get("scope_id") if isinstance(a.get("scope"), dict) else None
+        try:
+            amt = float(a.get("allocation_usd") or 0)
+        except (TypeError, ValueError):
+            continue
+        if amt <= 0 or not aid or not sid or aid not in gt.ads:
             continue
         m = gt_metrics.get((aid, sid))
         if m:
@@ -50,8 +81,8 @@ def audit_negative_evidence_and_retrieval(
         # Language mismatch check using Creative Card
         sc = gt.scopes.get(sid, {})
         scope_lang = _lang_prefix(sc.get("language"))
-        card_path = cards_dir / f"{aid}.json"
-        if scope_lang and card_path.exists():
+        card_path = (cards_dir / f"{aid}.json").resolve()
+        if scope_lang and card_path.is_relative_to(cards_dir.resolve()) and card_path.exists():
             card = json.loads(card_path.read_text(encoding="utf-8"))
             spoken = _lang_prefix(card.get("spoken_language"))
             text_l = _lang_prefix(card.get("text_language"))

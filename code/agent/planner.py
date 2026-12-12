@@ -128,25 +128,6 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
 ]
 
 
-def _extract_json(text: str) -> dict[str, Any]:
-    s = text.strip()
-    if s.startswith("```"):
-        lines = s.splitlines()
-        if lines[0].startswith("```"):
-            lines = lines[1:]
-        if lines and lines[-1].strip() == "```":
-            lines = lines[:-1]
-        s = "\n".join(lines).strip()
-    try:
-        return json.loads(s)
-    except json.JSONDecodeError:
-        start = s.find("{")
-        end = s.rfind("}")
-        if start != -1 and end > start:
-            return json.loads(s[start : end + 1])
-        raise
-
-
 def _compact_bundle_for_prompt(bundle: dict[str, Any]) -> dict[str, Any]:
     brief = bundle["brief"]
     return {
@@ -202,47 +183,60 @@ class CampaignPlanner:
             res = get_ab_test(self.store, req)
             tool_outputs["get_ab_test"] = res
         elif name == "get_video_segments":
-            res = get_video_segments(
-                self.store,
-                ad_id=args["ad_id"],
-                as_of=req["as_of"],
-                scope_id=args.get("scope_id"),
-            )
-            tool_outputs.setdefault("get_video_segments", {})[args["ad_id"]] = res
+            try:
+                ad_id_arg = args["ad_id"]
+                case_scope_ids = {s["scope_id"] for s in bundle["scopes"]["case_scopes"]}
+                res = get_video_segments(
+                    self.store,
+                    ad_id=ad_id_arg,
+                    as_of=req["as_of"],
+                    scope_id=args.get("scope_id"),
+                    case_scope_ids=case_scope_ids,
+                )
+                tool_outputs.setdefault("get_video_segments", {})[f"{ad_id_arg}:{args.get('scope_id') or 'all'}"] = res
+            except (KeyError, TypeError, ValueError) as exc:
+                res = {"error": f"Invalid get_video_segments arguments: {exc}"}
         elif name == "inspect_creative":
-            res = inspect_creative(
-                self.store,
-                ad_id=args["ad_id"],
-                question=args.get("question"),
-                llm_client=self.llm if args.get("question") else None,
-                case_id=req["case_id"],
-            )
-            tool_outputs.setdefault("inspect_creative", {})[args["ad_id"]] = res
+            try:
+                ad_id_arg = args["ad_id"]
+                res = inspect_creative(
+                    self.store,
+                    ad_id=ad_id_arg,
+                    question=args.get("question"),
+                    llm_client=self.llm if args.get("question") else None,
+                    case_id=req["case_id"],
+                )
+                tool_outputs.setdefault("inspect_creative", {})[ad_id_arg] = res
+            except (KeyError, TypeError, ValueError) as exc:
+                res = {"error": f"Invalid inspect_creative arguments: {exc}"}
         elif name == "peer_benchmark":
             res = peer_benchmark(self.store, req)
             tool_outputs["peer_benchmark"] = res
         elif name == "calc":
-            action = args.get("action")
-            if action == "metrics":
-                res = calc_metrics(
-                    objective=args.get("objective") or req["objective"],
-                    spend_usd=float(args["spend_usd"]),
-                    outcomes=args.get("outcomes"),
-                    outcome_value_usd=args.get("outcome_value_usd"),
-                    incentive_cost_usd=args.get("incentive_cost_usd"),
-                )
-            else:
-                res = calc_test_feasibility(
-                    request_budget_usd=float(args.get("request_budget_usd", req["budget_usd"])),
-                    allocated_usd=float(args.get("allocated_usd", 0.0)),
-                    arm1_cost_usd=float(args.get("arm1_cost_usd", 0.0)),
-                    arm2_cost_usd=float(args.get("arm2_cost_usd", 0.0)),
-                    one_time_fee_usd=float(args.get("one_time_fee_usd", 0.0)),
-                    delivery_days=int(args.get("delivery_days", 0)),
-                    reporting_lag_days=int(args.get("reporting_lag_days", 0)),
-                    as_of=args.get("as_of") or req["as_of"],
-                    test_deadline=args.get("test_deadline"),
-                )
+            try:
+                action = args.get("action")
+                if action == "metrics":
+                    res = calc_metrics(
+                        objective=args.get("objective") or req["objective"],
+                        spend_usd=float(args["spend_usd"]),
+                        outcomes=args.get("outcomes"),
+                        outcome_value_usd=args.get("outcome_value_usd", req.get("outcome_value_usd")),
+                        incentive_cost_usd=args.get("incentive_cost_usd", req.get("incentive_cost_usd")),
+                    )
+                else:
+                    res = calc_test_feasibility(
+                        request_budget_usd=float(args.get("request_budget_usd", req["budget_usd"])),
+                        allocated_usd=float(args.get("allocated_usd", 0.0)),
+                        arm1_cost_usd=float(args.get("arm1_cost_usd", 0.0)),
+                        arm2_cost_usd=float(args.get("arm2_cost_usd", 0.0)),
+                        one_time_fee_usd=float(args.get("one_time_fee_usd", 0.0)),
+                        delivery_days=int(args.get("delivery_days", 0)),
+                        reporting_lag_days=int(args.get("reporting_lag_days", 0)),
+                        as_of=args.get("as_of") or req["as_of"],
+                        test_deadline=args.get("test_deadline"),
+                    )
+            except (KeyError, TypeError, ValueError) as exc:
+                res = {"error": f"Invalid calc arguments: {exc}"}
         elif name == "validate_plan":
             res = validate_plan(args.get("plan") or {}, bundle, ledger=ledger)
         else:
@@ -314,9 +308,9 @@ class CampaignPlanner:
 
             if resp.get("content"):
                 try:
-                    plan = _extract_json(resp["content"])
+                    plan = parse_json_response(resp["content"])
                     break
-                except Exception:
+                except (json.JSONDecodeError, ValueError):
                     messages.append({"role": "assistant", "content": resp["content"]})
                     messages.append(
                         {
@@ -324,6 +318,8 @@ class CampaignPlanner:
                             "content": "Return ONLY a valid single JSON object matching the required output schema.",
                         }
                     )
+            else:
+                break
 
         if plan is None:
             # Force final structured synthesis without tools
@@ -335,7 +331,7 @@ class CampaignPlanner:
                 json_mode=True,
                 case_id=case_id,
             )
-            plan = _extract_json(resp["content"])
+            plan = parse_json_response(resp["content"])
 
         # Stage 5 pre-check & Stage 4 Conditional Critic (max 2 loops)
         plan = ledger.hydrate_plan_from_ledger(plan)
@@ -413,7 +409,9 @@ class CampaignPlanner:
             "validator_result": val_res,
             "plan": plan,
         }
-        trace_path.write_text(
+        tmp_path = trace_path.with_suffix(".json.tmp")
+        tmp_path.write_text(
             json.dumps(trace, indent=2, ensure_ascii=False), encoding="utf-8"
         )
+        tmp_path.replace(trace_path)
         return trace

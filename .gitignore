@@ -1,10 +1,13 @@
 # Logs, transcripts, and generated submission archives
 log.txt
+agent-trace/
 agent-trace.zip
 chat_transcript.zip
 code.zip
 output.csv
 submission-stage/
+code/traces/
+code/evaluation/evaluation.jsonl
 
 # Environment & secrets
 .env

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 from .ledger import EvidenceLedger
@@ -49,8 +50,10 @@ def validate_plan(
 
     try:
         unallocated = float(plan["unallocated_budget_usd"])
+        if not math.isfinite(unallocated):
+            raise ValueError("non-finite")
     except (TypeError, ValueError):
-        errors.append("unallocated_budget_usd must be numeric")
+        errors.append("unallocated_budget_usd must be a finite number")
         unallocated = -1.0
 
     if unallocated < -1e-6:
@@ -73,8 +76,10 @@ def validate_plan(
             continue
         try:
             amt = float(amt_raw)
+            if not math.isfinite(amt):
+                raise ValueError("non-finite")
         except (TypeError, ValueError):
-            errors.append(f"allocations_json[{idx}] allocation_usd is not numeric: {amt_raw!r}")
+            errors.append(f"allocations_json[{idx}] allocation_usd is not a finite number: {amt_raw!r}")
             continue
         if amt < 0:
             errors.append(f"allocations_json[{idx}] negative allocation {amt}")
@@ -101,6 +106,15 @@ def validate_plan(
                 errors.append(
                     f"Allocation ({ad_id}, {sid})=${amt} violates remaining_capacity=0 ({lim['limit_id']})"
                 )
+
+        if ledger and amt > 0 and (ad_id, sid) in ledger.placements:
+            led_p = ledger.placements[(ad_id, sid)]
+            if led_p["secondary"]["meets_limit"] is False:
+                errors.append(f"Funded ({ad_id}, {sid}) even though secondary limit failed (meets_limit=False)")
+            elif led_p["secondary"]["meets_limit"] is None:
+                warnings.append(f"Funded ({ad_id}, {sid}) while secondary meets_limit is None/pending")
+            if led_p["primary"]["status"] in ("pending", "partial_window", "unavailable"):
+                warnings.append(f"Funded ({ad_id}, {sid}) with primary status={led_p['primary']['status']}")
 
         scope_totals[sid] = scope_totals.get(sid, 0.0) + amt
         total_allocated += amt
@@ -137,33 +151,34 @@ def validate_plan(
                     errors.append(
                         f"decision_metrics ({aid},{sid}) primary status {p_got.get('status')} != ledger {p_exp['status']}"
                     )
-                if p_exp["value"] is not None and p_got.get("value") is not None:
-                    if abs(float(p_got["value"]) - float(p_exp["value"])) > 0.05:
-                        errors.append(
-                            f"decision_metrics ({aid},{sid}) primary value {p_got.get('value')} != ledger {p_exp['value']}"
-                        )
+                if p_exp["value"] is not None and p_got.get("value") is not None and req["objective"] != "net_value":
+                    try:
+                        pv = float(p_got["value"])
+                        if not math.isfinite(pv) or abs(pv - float(p_exp["value"])) > 0.05:
+                            errors.append(
+                                f"decision_metrics ({aid},{sid}) primary value {p_got.get('value')} != ledger {p_exp['value']}"
+                            )
+                    except (TypeError, ValueError):
+                        errors.append(f"decision_metrics ({aid},{sid}) primary value non-numeric: {p_got.get('value')!r}")
                 if s_got.get("status") != s_exp["status"]:
                     errors.append(
                         f"decision_metrics ({aid},{sid}) secondary status {s_got.get('status')} != ledger {s_exp['status']}"
                     )
+                if s_exp["value"] is not None and s_got.get("value") is not None:
+                    try:
+                        sv = float(s_got["value"])
+                        if not math.isfinite(sv) or abs(sv - float(s_exp["value"])) > 0.05:
+                            errors.append(
+                                f"decision_metrics ({aid},{sid}) secondary value {s_got.get('value')} != ledger {s_exp['value']}"
+                            )
+                    except (TypeError, ValueError):
+                        errors.append(f"decision_metrics ({aid},{sid}) secondary value non-numeric: {s_got.get('value')!r}")
                 if s_got.get("meets_limit") != s_exp["meets_limit"]:
                     errors.append(
                         f"decision_metrics ({aid},{sid}) meets_limit {s_got.get('meets_limit')} != ledger {s_exp['meets_limit']}"
                     )
 
-                # Warn if allocating to a placement that fails or has pending/partial secondary limit
-                alloc_amt = sum(
-                    float(a.get("allocation_usd") or 0)
-                    for a in allocs
-                    if a.get("ad_variant_id") == aid and (a.get("scope") or {}).get("scope_id") == sid
-                )
-                if alloc_amt > 0:
-                    if s_exp["meets_limit"] is False:
-                        errors.append(f"Funded ({aid}, {sid}) even though secondary limit failed (meets_limit=False)")
-                    elif s_exp["meets_limit"] is None:
-                        warnings.append(f"Funded ({aid}, {sid}) while secondary meets_limit is None/pending")
-                    if p_exp["status"] in ("pending", "partial_window", "unavailable"):
-                        warnings.append(f"Funded ({aid}, {sid}) with primary status={p_exp['status']}")
+                # Secondary/primary funding checks already enforced on all allocations above
 
     # Verify evidence_refs_json source IDs exist in ledger
     if ledger and isinstance(plan.get("evidence_refs_json"), list):
@@ -191,14 +206,19 @@ def validate_plan(
                 if not comp.get("decision_rule"):
                     errors.append("Proposed comparison must include a non-empty decision_rule")
                 if "estimated_cost_usd" in comp and "available_for_test_usd" in comp:
-                    est = float(comp["estimated_cost_usd"])
-                    avail = float(comp["available_for_test_usd"])
-                    if abs(avail - unallocated) > 0.02:
-                        errors.append(
-                            f"Proposed test available_for_test_usd={avail} != unallocated_budget_usd={unallocated}"
-                        )
-                    if "fits_budget" in comp and bool(comp["fits_budget"]) != (est <= avail + 1e-6):
-                        errors.append("Proposed test fits_budget disagrees with estimated_cost_usd <= available_for_test_usd")
+                    try:
+                        est = float(comp["estimated_cost_usd"])
+                        avail = float(comp["available_for_test_usd"])
+                        if not (math.isfinite(est) and math.isfinite(avail)):
+                            raise ValueError("non-finite")
+                        if abs(avail - unallocated) > 0.02:
+                            errors.append(
+                                f"Proposed test available_for_test_usd={avail} != unallocated_budget_usd={unallocated}"
+                            )
+                        if "fits_budget" in comp and bool(comp["fits_budget"]) != (est <= avail + 1e-6):
+                            errors.append("Proposed test fits_budget disagrees with estimated_cost_usd <= available_for_test_usd")
+                    except (TypeError, ValueError):
+                        errors.append("Proposed test non-numeric cost/availability")
 
     if not str(plan.get("rationale") or "").strip():
         errors.append("rationale must be non-empty")

@@ -32,15 +32,17 @@ def main() -> None:
     if args.case_ids:
         wanted = {c.strip() for c in args.case_ids.split(",") if c.strip()}
         requests = [r for r in requests if r["case_id"] in wanted]
-    if args.limit:
+    if args.limit is not None:
+        if args.limit < 0:
+            raise ValueError("--limit must be non-negative")
         requests = requests[: args.limit]
 
-    llm = LLMClient()
-    planner = CampaignPlanner(store=store, llm=llm, traces_dir=args.traces_dir)
-    plans_by_case = {}
+    traces_dir = Path(args.traces_dir)
+    plans_by_case: dict[str, dict] = {}
     ordered_ids = [r["case_id"] for r in requests]
 
-    try:
+    with LLMClient(usage_log_path=traces_dir / "usage_log.jsonl") as llm:
+        planner = CampaignPlanner(store=store, llm=llm, traces_dir=traces_dir)
         for idx, req in enumerate(requests, 1):
             cid = req["case_id"]
             print(f"[{idx}/{len(requests)}] Running {cid} ({req['campaign_id']}, as_of={req['as_of']})...")
@@ -48,8 +50,6 @@ def main() -> None:
             plans_by_case[cid] = trace["plan"]
             status = "VALID" if trace["validator_result"]["valid"] else f"INVALID: {trace['validator_result']['errors']}"
             print(f"  -> {cid}: {status} (risk_flags={trace['risk_flags']})")
-    finally:
-        llm.close()
 
     out_path = write_output_csv(plans_by_case, ordered_ids, args.out)
     print(f"Wrote {len(ordered_ids)} plans to {out_path}")

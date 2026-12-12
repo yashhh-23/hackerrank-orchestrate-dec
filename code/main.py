@@ -1,0 +1,59 @@
+"""Entry point: python3 code/main.py -> ../output.csv (or repo root output.csv)."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+CODE_DIR = Path(__file__).resolve().parent
+ROOT_DIR = CODE_DIR.parent
+if str(CODE_DIR) not in sys.path:
+    sys.path.insert(0, str(CODE_DIR))
+
+from agent.llm import LLMClient
+from agent.planner import CampaignPlanner
+from agent.tools.data_layer import DataStore
+from agent.writer import write_output_csv
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Run marketing budget allocation agent.")
+    parser.add_argument("--csv", default="marketing_requests.csv", help="Input requests CSV inside dataset/ or path")
+    parser.add_argument("--out", default=str(ROOT_DIR / "output.csv"), help="Output CSV path")
+    parser.add_argument("--limit", type=int, default=None, help="Run only first N requests")
+    parser.add_argument("--case-ids", default="", help="Comma-separated case_ids to run")
+    parser.add_argument("--force", action="store_true", help="Ignore existing trace checkpoints")
+    parser.add_argument("--traces-dir", default=str(CODE_DIR / "traces"), help="Trace checkpoint directory")
+    args = parser.parse_args()
+
+    store = DataStore(dataset_dir=ROOT_DIR / "dataset")
+    requests = store.load_requests(args.csv)
+    if args.case_ids:
+        wanted = {c.strip() for c in args.case_ids.split(",") if c.strip()}
+        requests = [r for r in requests if r["case_id"] in wanted]
+    if args.limit:
+        requests = requests[: args.limit]
+
+    llm = LLMClient()
+    planner = CampaignPlanner(store=store, llm=llm, traces_dir=args.traces_dir)
+    plans_by_case = {}
+    ordered_ids = [r["case_id"] for r in requests]
+
+    try:
+        for idx, req in enumerate(requests, 1):
+            cid = req["case_id"]
+            print(f"[{idx}/{len(requests)}] Running {cid} ({req['campaign_id']}, as_of={req['as_of']})...")
+            trace = planner.run_case(cid, csv_filename=args.csv, force=args.force)
+            plans_by_case[cid] = trace["plan"]
+            status = "VALID" if trace["validator_result"]["valid"] else f"INVALID: {trace['validator_result']['errors']}"
+            print(f"  -> {cid}: {status} (risk_flags={trace['risk_flags']})")
+    finally:
+        llm.close()
+
+    out_path = write_output_csv(plans_by_case, ordered_ids, args.out)
+    print(f"Wrote {len(ordered_ids)} plans to {out_path}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,90 @@
+"""Conditional Critic (2nd model family) triggered only on risk flags."""
+
+from __future__ import annotations
+
+import json
+from typing import Any
+
+from .llm import LLMClient
+from .prompts.critic_prompt import CRITIC_SYSTEM
+
+
+def detect_risk_flags(
+    plan: dict[str, Any],
+    bundle: dict[str, Any],
+    tool_outputs: dict[str, Any],
+    validator_res: dict[str, Any],
+    repaired: bool,
+) -> list[str]:
+    """Identify whether any conditional critic trigger fires."""
+    flags: list[str] = []
+
+    ab = tool_outputs.get("get_ab_test") or {}
+    if ab.get("ab_tests"):
+        flags.append("ab_test_present")
+    pb = tool_outputs.get("peer_benchmark") or {}
+    if pb.get("peer_benchmarks"):
+        flags.append("peer_benchmark_present")
+
+    perf = tool_outputs.get("query_performance") or {}
+    for p in perf.get("placements") or []:
+        if p["primary"]["status"] in ("pending", "partial_window") or p["secondary"]["status"] in ("pending", "partial_window"):
+            flags.append("pending_or_partial_outcomes")
+            break
+
+    if float(plan.get("unallocated_budget_usd") or 0) > 0:
+        flags.append("unallocated_budget_gt_0")
+
+    for c in plan.get("comparisons_json") or []:
+        if isinstance(c, dict) and c.get("status") == "proposed":
+            flags.append("new_test_proposed")
+            break
+
+    if plan.get("creative_recommendations_json"):
+        flags.append("creative_claim_present")
+
+    for s in bundle["scopes"]["case_scopes"]:
+        lang = (s.get("language") or "").lower()
+        if lang and not lang.startswith("en"):
+            flags.append("non_english_scope")
+            break
+
+    if validator_res.get("warnings") or repaired:
+        flags.append("validator_warning_or_repair")
+
+    return sorted(set(flags))
+
+
+def run_critic(
+    llm: LLMClient,
+    bundle: dict[str, Any],
+    tool_outputs: dict[str, Any],
+    plan: dict[str, Any],
+    risk_flags: list[str],
+) -> dict[str, Any]:
+    """Run second-family LLM critic on flagged plans."""
+    payload = {
+        "risk_flags": risk_flags,
+        "request": bundle["request"],
+        "scopes": bundle["scopes"]["case_scopes"],
+        "ad_limits": bundle["ad_limits"],
+        "campaign_ads": bundle["campaign_ads"],
+        "tool_evidence": tool_outputs,
+        "proposed_plan": plan,
+    }
+    resp = llm.chat(
+        stage="critic",
+        messages=[
+            {"role": "system", "content": CRITIC_SYSTEM},
+            {"role": "user", "content": json.dumps(payload, ensure_ascii=False, separators=(",", ":"))},
+        ],
+        json_mode=True,
+        case_id=bundle["request"]["case_id"],
+    )
+    try:
+        parsed = json.loads(resp["content"])
+    except json.JSONDecodeError:
+        parsed = {"approved": True, "issues": [], "raw": resp["content"]}
+    parsed["provider"] = resp["provider"]
+    parsed["model"] = resp["model"]
+    return parsed

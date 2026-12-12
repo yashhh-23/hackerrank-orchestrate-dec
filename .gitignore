@@ -1,0 +1,20 @@
+# Logs, transcripts, and generated submission archives
+log.txt
+agent-trace.zip
+chat_transcript.zip
+code.zip
+output.csv
+submission-stage/
+
+# Environment & secrets
+.env
+code/.env
+
+# Caches & virtualenvs
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+node_modules/
+code/.cache/

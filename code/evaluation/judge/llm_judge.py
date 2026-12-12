@@ -140,8 +140,14 @@ def run_llm_judge(
     )
     try:
         parsed = parse_json_response(resp["content"])
-    except json.JSONDecodeError:
-        parsed = {"verdict": "WARN", "notes": f"Unparseable judge output: {resp['content'][:200]}"}
+    except (json.JSONDecodeError, ValueError):
+        parsed = {
+            "verdict": "FAIL",
+            "evidence_score": 1,
+            "reasoning_score": 1,
+            "decision_score": 1,
+            "notes": f"Unparseable judge output: {resp['content'][:200]}",
+        }
     parsed["provider"] = resp["provider"]
     parsed["model"] = resp["model"]
     return parsed
@@ -198,13 +204,16 @@ def run_scoped_vlm_recheck(
         )
         try:
             v = parse_json_response(resp["content"])
+            cache_write = True
         except (json.JSONDecodeError, ValueError):
             v = {"supported": False, "detail": f"Unparseable VLM recheck output: {resp['content'][:200]}"}
+            cache_write = False
         v["ad_id"] = ad_id
         v["reference"] = ts_range
         v["provider"] = resp["provider"]
         v["model"] = resp["model"]
-        cache_file.write_text(json.dumps(v, ensure_ascii=False), encoding="utf-8")
+        if cache_write:
+            cache_file.write_text(json.dumps(v, ensure_ascii=False), encoding="utf-8")
         verdicts.append(v)
 
     return verdicts

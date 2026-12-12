@@ -166,6 +166,10 @@ class CampaignPlanner:
         ledger: EvidenceLedger,
         tool_outputs: dict[str, Any],
     ) -> Any:
+        if not isinstance(args, dict) or "_malformed_json" in args or "_raw" in args:
+            res = {"error": f"Malformed tool arguments JSON for {name}: expected valid JSON object"}
+            ledger.record_tool_call(name, {}, res)
+            return res
         req = bundle["request"]
         if name == "query_performance":
             res = query_performance(
@@ -223,7 +227,7 @@ class CampaignPlanner:
                         outcome_value_usd=args.get("outcome_value_usd", req.get("outcome_value_usd")),
                         incentive_cost_usd=args.get("incentive_cost_usd", req.get("incentive_cost_usd")),
                     )
-                else:
+                elif action == "test_feasibility":
                     res = calc_test_feasibility(
                         request_budget_usd=float(args.get("request_budget_usd", req["budget_usd"])),
                         allocated_usd=float(args.get("allocated_usd", 0.0)),
@@ -235,6 +239,8 @@ class CampaignPlanner:
                         as_of=args.get("as_of") or req["as_of"],
                         test_deadline=args.get("test_deadline"),
                     )
+                else:
+                    res = {"error": f"Unknown calc action: {action!r}"}
             except (KeyError, TypeError, ValueError) as exc:
                 res = {"error": f"Invalid calc arguments: {exc}"}
         elif name == "validate_plan":
@@ -334,7 +340,6 @@ class CampaignPlanner:
             plan = parse_json_response(resp["content"])
 
         # Stage 5 pre-check & Stage 4 Conditional Critic (max 2 loops)
-        plan = ledger.hydrate_plan_from_ledger(plan)
         val_res = validate_plan(plan, bundle, ledger=ledger)
         repaired = False
         critic_history: list[dict[str, Any]] = []
@@ -344,8 +349,10 @@ class CampaignPlanner:
             for _critic_iter in range(2):
                 critique = run_critic(self.llm, bundle, tool_outputs, plan, risk_flags)
                 critic_history.append(critique)
-                if critique.get("approved", True) or not critique.get("issues"):
+                if critique.get("approved") is True and not critique.get("issues"):
                     break
+                if critique.get("error"):
+                    continue
                 # Send critic issues back to planner for revision
                 messages.append({"role": "assistant", "content": json.dumps(plan, ensure_ascii=False)})
                 messages.append(
@@ -353,7 +360,7 @@ class CampaignPlanner:
                         "role": "user",
                         "content": (
                             "An independent QA critic flagged these issues in your plan:\n"
-                            + json.dumps(critique["issues"], ensure_ascii=False)
+                            + json.dumps(critique.get("issues") or [], ensure_ascii=False)
                             + "\nFix any valid issues using the ledger facts and return ONLY the corrected plan JSON."
                         ),
                     }
@@ -365,7 +372,7 @@ class CampaignPlanner:
                     json_mode=True,
                     case_id=case_id,
                 )
-                plan = ledger.hydrate_plan_from_ledger(parse_json_response(rev["content"]))
+                plan = parse_json_response(rev["content"])
                 val_res = validate_plan(plan, bundle, ledger=ledger)
 
         # Stage 5: Deterministic Validator + Repair Loop (max 2 repairs)
@@ -393,8 +400,13 @@ class CampaignPlanner:
                 json_mode=True,
                 case_id=case_id,
             )
-            plan = ledger.hydrate_plan_from_ledger(parse_json_response(rep_resp["content"]))
+            plan = parse_json_response(rep_resp["content"])
             val_res = validate_plan(plan, bundle, ledger=ledger)
+
+        if val_res["valid"]:
+            plan = ledger.hydrate_plan_from_ledger(plan)
+            val_res = validate_plan(plan, bundle, ledger=ledger)
+        risk_flags = detect_risk_flags(plan, bundle, tool_outputs, val_res, repaired=repaired)
 
         trace = {
             "case_id": case_id,

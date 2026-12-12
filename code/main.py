@@ -31,6 +31,10 @@ def main() -> None:
     requests = store.load_requests(args.csv)
     if args.case_ids:
         wanted = {c.strip() for c in args.case_ids.split(",") if c.strip()}
+        available = {r["case_id"] for r in requests}
+        missing = sorted(wanted - available)
+        if missing:
+            raise ValueError(f"Unknown --case-ids: {missing}")
         requests = [r for r in requests if r["case_id"] in wanted]
     if args.limit is not None:
         if args.limit < 0:
@@ -41,6 +45,7 @@ def main() -> None:
     plans_by_case: dict[str, dict] = {}
     ordered_ids = [r["case_id"] for r in requests]
 
+    invalid_cases: list[str] = []
     with LLMClient(usage_log_path=traces_dir / "usage_log.jsonl") as llm:
         planner = CampaignPlanner(store=store, llm=llm, traces_dir=traces_dir)
         for idx, req in enumerate(requests, 1):
@@ -48,11 +53,17 @@ def main() -> None:
             print(f"[{idx}/{len(requests)}] Running {cid} ({req['campaign_id']}, as_of={req['as_of']})...")
             trace = planner.run_case(cid, csv_filename=args.csv, force=args.force)
             plans_by_case[cid] = trace["plan"]
-            status = "VALID" if trace["validator_result"]["valid"] else f"INVALID: {trace['validator_result']['errors']}"
+            valid = trace["validator_result"]["valid"]
+            if not valid:
+                invalid_cases.append(cid)
+            status = "VALID" if valid else f"INVALID: {trace['validator_result']['errors']}"
             print(f"  -> {cid}: {status} (risk_flags={trace['risk_flags']})")
 
     out_path = write_output_csv(plans_by_case, ordered_ids, args.out)
     print(f"Wrote {len(ordered_ids)} plans to {out_path}")
+    if invalid_cases:
+        print(f"ERROR: {len(invalid_cases)} cases failed validation: {invalid_cases}", file=sys.stderr)
+        sys.exit(1)
 
 
 if __name__ == "__main__":

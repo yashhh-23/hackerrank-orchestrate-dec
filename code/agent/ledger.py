@@ -32,7 +32,8 @@ class EvidenceLedger:
             self.valid_sources[ad["ad_id"]] = f"ad {ad['brand']} ({ad['ad_source']})"
 
     def record_tool_call(self, name: str, args: dict[str, Any], result: Any) -> None:
-        self.tools_invoked.append({"tool": name, "args": args})
+        ok = not (isinstance(result, dict) and "error" in result)
+        self.tools_invoked.append({"tool": name, "args": args, "ok": ok})
         if not isinstance(result, dict):
             return
 
@@ -120,17 +121,12 @@ class EvidenceLedger:
                     dm["secondary"]["limit"] = exp_s["limit"]
                     dm["secondary"]["meets_limit"] = exp_s["meets_limit"]
 
-        # 2. Keep only valid as_of source_ids in evidence_refs_json; ensure baseline + funded refs exist
+        # 2. Supplement missing baseline/funded source_ids (invalid citations are caught by validate_plan first)
         refs = plan.get("evidence_refs_json")
-        clean_refs: list[dict[str, str]] = []
-        seen_ids: set[str] = set()
-        if isinstance(refs, list):
-            for r in refs:
-                if isinstance(r, dict) and r.get("source_id") in self.valid_sources:
-                    sid_ref = r["source_id"]
-                    if sid_ref not in seen_ids:
-                        seen_ids.add(sid_ref)
-                        clean_refs.append({"source_id": sid_ref, "detail": str(r.get("detail") or self.valid_sources[sid_ref])})
+        clean_refs: list[dict[str, str]] = list(refs) if isinstance(refs, list) else []
+        seen_ids: set[str] = {
+            r["source_id"] for r in clean_refs if isinstance(r, dict) and r.get("source_id")
+        }
 
         if self.case_id not in seen_ids:
             seen_ids.add(self.case_id)

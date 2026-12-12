@@ -8,6 +8,8 @@ import time
 from collections.abc import Callable
 from typing import TypeVar
 
+import httpx
+
 T = TypeVar("T")
 
 
@@ -70,11 +72,11 @@ class RateLimiterRegistry:
             self.bucket(bucket_key).acquire()
             try:
                 return fn()
-            except RetryableHTTPError as exc:
+            except (RetryableHTTPError, httpx.TimeoutException, httpx.ConnectError, httpx.RemoteProtocolError) as exc:
                 last_exc = exc
                 if attempt >= max_retries:
                     raise
-                if exc.retry_after is not None:
+                if isinstance(exc, RetryableHTTPError) and exc.retry_after is not None:
                     delay = max(0.0, float(exc.retry_after)) + random.uniform(0.1, 0.8)
                 else:
                     delay = min(90.0, (2.0 ** attempt) * 2.0 + random.uniform(0.2, 1.5))

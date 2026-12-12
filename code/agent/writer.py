@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import json
+import math
 from pathlib import Path
 from typing import Any
 
@@ -20,11 +21,13 @@ OUTPUT_COLUMNS = [
 
 
 def _compact_json(value: Any) -> str:
-    return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
 
 
 def _format_number(val: float | int) -> str:
     f = float(val)
+    if not math.isfinite(f):
+        raise ValueError(f"Non-finite number cannot be written to output.csv: {val!r}")
     if f.is_integer():
         return str(int(f))
     return f"{round(f, 2)}"
@@ -35,14 +38,18 @@ def write_output_csv(
     ordered_case_ids: list[str],
     output_path: str | Path,
 ) -> Path:
-    """Write output.csv in exact request order using UTF-8 and LF line endings."""
+    """Write output.csv atomically in exact request order using UTF-8 and LF line endings."""
     out = Path(output_path)
     out.parent.mkdir(parents=True, exist_ok=True)
-    with out.open("w", encoding="utf-8", newline="") as f:
+    tmp = out.with_suffix(".csv.tmp")
+    with tmp.open("w", encoding="utf-8", newline="") as f:
         writer = csv.writer(f, lineterminator="\n")
         writer.writerow(OUTPUT_COLUMNS)
         for cid in ordered_case_ids:
             plan = plans_by_case[cid]
+            rationale = plan.get("rationale")
+            if rationale is None or not str(rationale).strip():
+                raise ValueError(f"Empty/None rationale for {cid}")
             writer.writerow(
                 [
                     cid,
@@ -52,7 +59,8 @@ def write_output_csv(
                     _compact_json(plan["creative_recommendations_json"]),
                     _compact_json(plan["comparisons_json"]),
                     _compact_json(plan["evidence_refs_json"]),
-                    str(plan["rationale"]).replace("\r", " ").replace("\n", " ").strip(),
+                    str(rationale).replace("\r", " ").replace("\n", " ").strip(),
                 ]
             )
+    tmp.replace(out)
     return out

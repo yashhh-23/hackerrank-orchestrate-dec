@@ -83,9 +83,10 @@ def run_critic(
     )
     try:
         parsed = parse_json_response(resp["content"])
-    except json.JSONDecodeError:
+    except (json.JSONDecodeError, ValueError):
         parsed = {
             "approved": False,
+            "error": True,
             "issues": ["Critic response was unparseable JSON; re-verify plan compliance."],
             "raw": resp["content"],
         }

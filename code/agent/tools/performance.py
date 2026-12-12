@@ -254,16 +254,18 @@ def get_ab_test(
 
     tests_by_id: dict[str, list[dict[str, Any]]] = {}
     for row in store.ab_tests_all:
-        if row["reported_on"] > as_of:
-            continue
-        d = store.deliveries_by_id.get(row["delivery_id"])
-        if not d or d["delivery_date"] > as_of:
-            continue
-        if d["scope_id"] in case_scope_ids or d["ad_id"] in campaign_ad_ids:
-            tests_by_id.setdefault(row["comparison_id"], []).append(row)
+        tests_by_id.setdefault(row["comparison_id"], []).append(row)
 
     results: list[dict[str, Any]] = []
     for comp_id, rows in sorted(tests_by_id.items()):
+        # Exclude entire comparison unless ALL rows & deliveries are settled by as_of
+        if not all(
+            r["reported_on"] <= as_of
+            and (d := store.deliveries_by_id.get(r["delivery_id"])) is not None
+            and d["delivery_date"] <= as_of
+            for r in rows
+        ):
+            continue
         # Only include tests that touch at least one delivery in this case's scopes
         in_case = any(
             store.deliveries_by_id[r["delivery_id"]]["scope_id"] in case_scope_ids

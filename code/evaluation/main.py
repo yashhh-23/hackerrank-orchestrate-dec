@@ -40,12 +40,24 @@ def main() -> None:
         requests = requests[: args.limit]
 
     out_path = Path(args.output_csv)
+    raw_bytes = out_path.read_bytes()
+    lf_ok = b"\r\n" not in raw_bytes
     with out_path.open("r", encoding="utf-8", newline="") as f:
         reader = csv.DictReader(f)
         header = list(reader.fieldnames or [])
-        out_rows = {r["case_id"]: r for r in reader}
+        all_rows = list(reader)
 
-    header_ok = header == EXPECTED_HEADER
+    duplicate_ids: list[str] = []
+    out_rows: dict[str, dict[str, Any]] = {}
+    for r in all_rows:
+        cid_r = r.get("case_id", "")
+        if cid_r in out_rows:
+            duplicate_ids.append(cid_r)
+        out_rows[cid_r] = r
+
+    expected_ids = {r["case_id"] for r in requests}
+    extra_ids = sorted(set(out_rows.keys()) - expected_ids)
+    header_ok = header == EXPECTED_HEADER and lf_ok and not duplicate_ids and not extra_ids
     lint_res = run_anti_hardcoding_lint(CODE_DIR, ROOT_DIR / "dataset")
 
     traces_dir = Path(args.traces_dir)
@@ -90,9 +102,11 @@ def main() -> None:
                 vlm_res = run_scoped_vlm_recheck(llm, gt, row, cache_dir=vlm_cache_dir)
 
             vlm_failed = any(v.get("supported") is False for v in vlm_res)
-            if not hc["passed"] or vlm_failed or (judge_res and judge_res.get("verdict") == "FAIL"):
+            j_verdict = judge_res.get("verdict") if judge_res else None
+            j_invalid = judge_res is not None and j_verdict not in ("PASS", "WARN", "FAIL")
+            if not hc["passed"] or vlm_failed or j_verdict == "FAIL" or j_invalid:
                 verdict = "FAIL"
-            elif ne["negative_evidence_flags"] or ne["retrieval_gaps"] or (judge_res and judge_res.get("verdict") == "WARN"):
+            elif ne["negative_evidence_flags"] or ne["retrieval_gaps"] or j_verdict == "WARN":
                 verdict = "WARN"
             else:
                 verdict = "PASS"
@@ -102,9 +116,9 @@ def main() -> None:
                 {
                     "case_id": cid,
                     "verdict": verdict,
-                    "evidence_score": 1 if ne["retrieval_gaps"] else (3 if ne["negative_evidence_flags"] else (judge_res.get("evidence_score", 5) if judge_res else 5)),
-                    "reasoning_score": judge_res.get("reasoning_score", 5) if judge_res else (5 if hc["passed"] else 1),
-                    "decision_score": judge_res.get("decision_score", 5) if judge_res else (5 if hc["passed"] else 1),
+                    "evidence_score": 1 if (not hc["passed"] or ne["retrieval_gaps"]) else (3 if ne["negative_evidence_flags"] else (judge_res.get("evidence_score", 1) if judge_res else 5)),
+                    "reasoning_score": judge_res.get("reasoning_score", 1) if judge_res else (5 if hc["passed"] else 1),
+                    "decision_score": judge_res.get("decision_score", 1) if judge_res else (5 if hc["passed"] else 1),
                     "errors": hc["errors"],
                     "negative_evidence_flags": ne["negative_evidence_flags"],
                     "retrieval_gaps": ne["retrieval_gaps"],
@@ -150,6 +164,8 @@ def main() -> None:
         num_requests=len(requests),
     )
     print(f"Evaluated {len(results)} cases: PASS={counts['PASS']} WARN={counts['WARN']} FAIL={counts['FAIL']}")
+    if not header_ok or not lint_res["passed"] or counts["FAIL"] > 0:
+        sys.exit(1)
 
 
 if __name__ == "__main__":

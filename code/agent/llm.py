@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import logging
 import mimetypes
 import os
 import re
@@ -37,7 +38,12 @@ except ImportError:
                     os.environ.setdefault(_k.strip(), _v.strip().strip('"').strip("'"))
 
 
-# Approximate list prices (USD per 1M tokens) for equivalent cost estimation in usage_report.md
+_LOGGER = logging.getLogger(__name__)
+
+
+def _sanitize_error_msg(exc: Exception) -> str:
+    msg = f"{type(exc).__name__}: {exc!r}"
+    return re.sub(r"([?&]key=)[^&\s'\"]+", r"\1[REDACTED]", msg)
 _LIST_PRICING_PER_1M: dict[str, tuple[float, float]] = {
     "gemini-flash": (0.15, 0.60),
     "gemini-lite": (0.075, 0.30),
@@ -322,6 +328,7 @@ class LLMClient:
             return {**cached, "cache_hit": True}
 
         errors: list[str] = []
+        last_exc: Exception | None = None
         for provider, model in routes:
             t0 = time.monotonic()
             try:
@@ -344,12 +351,16 @@ class LLMClient:
                         temperature=temperature,
                         max_tokens=max_tokens,
                     )
+                content_val = resp.get("content") or ""
+                tcs_val = resp.get("tool_calls") or []
+                if not content_val.strip() and not tcs_val:
+                    raise RuntimeError(f"Empty completion from {provider}/{model}")
                 latency_ms = int((time.monotonic() - t0) * 1000)
                 payload = {
                     "provider": provider,
                     "model": model,
-                    "content": resp.get("content", ""),
-                    "tool_calls": resp.get("tool_calls", []),
+                    "content": content_val,
+                    "tool_calls": tcs_val,
                     "input_tokens": resp.get("input_tokens", 0),
                     "output_tokens": resp.get("output_tokens", 0),
                     "latency_ms": latency_ms,
@@ -367,11 +378,14 @@ class LLMClient:
                     cache_hit=False,
                 )
                 return payload
-            except Exception as exc:
-                errors.append(f"{provider}/{model}: {exc}")
+            except (httpx.HTTPError, RetryableHTTPError, RuntimeError, ValueError, KeyError) as exc:
+                last_exc = exc
+                err_s = _sanitize_error_msg(exc)
+                _LOGGER.warning("LLM route %s/%s failed for stage=%s: %s", provider, model, stage, err_s)
+                errors.append(f"{provider}/{model}: {err_s}")
                 continue
 
-        raise RuntimeError(f"All routes failed for stage={stage}: {'; '.join(errors)}")
+        raise RuntimeError(f"All routes failed for stage={stage}: {'; '.join(errors)}") from last_exc
 
     def _call_openai_compat(
         self,
@@ -443,7 +457,10 @@ class LLMClient:
             return r.json()
 
         data = self.limiter.call_with_retry(bucket, _do)
-        choice = data["choices"][0]["message"]
+        choices = data.get("choices") or []
+        if not choices:
+            raise RuntimeError(f"Empty choices in {provider}/{model} response")
+        choice = choices[0].get("message") or {}
         usage = data.get("usage") or {}
         tool_calls = []
         for tc in choice.get("tool_calls") or []:
@@ -451,8 +468,11 @@ class LLMClient:
             raw_args = fn.get("arguments") or "{}"
             try:
                 parsed_args = json.loads(raw_args) if isinstance(raw_args, str) else raw_args
-            except json.JSONDecodeError:
-                parsed_args = {"_raw": raw_args}
+                if not isinstance(parsed_args, dict):
+                    raise ValueError("tool arguments must be a JSON object")
+            except (json.JSONDecodeError, ValueError) as exc:
+                _LOGGER.warning("Malformed tool-call arguments from %s/%s: %s", provider, model, exc)
+                parsed_args = {"_malformed_json": True, "_raw": raw_args}
             tool_calls.append(
                 {
                     "id": tc.get("id") or f"call_{len(tool_calls)}",
@@ -554,8 +574,17 @@ class LLMClient:
             return r.json()
 
         data = self.limiter.call_with_retry(bucket, _do)
-        cand = (data.get("candidates") or [{}])[0]
+        block_reason = (data.get("promptFeedback") or {}).get("blockReason")
+        if block_reason:
+            raise RuntimeError(f"Gemini blocked prompt: blockReason={block_reason}")
+        cands = data.get("candidates") or []
+        if not cands:
+            raise RuntimeError(f"Gemini returned no candidates for model={model}")
+        cand = cands[0] or {}
+        finish_reason = cand.get("finishReason")
         parts_out = (cand.get("content") or {}).get("parts") or []
+        if not parts_out and finish_reason in ("SAFETY", "RECITATION", "MALFORMED_FUNCTION_CALL"):
+            raise RuntimeError(f"Gemini candidate stopped with finishReason={finish_reason}")
         text_chunks: list[str] = []
         tool_calls: list[dict[str, Any]] = []
         for p in parts_out:
@@ -594,6 +623,10 @@ class LLMClient:
         mime = mime or ("video/mp4" if media_path.suffix.lower() == ".mp4" else "image/jpeg")
 
         routes = self.route_for_stage(stage)
+        if not routes:
+            raise RuntimeError(
+                f"No API keys configured for media stage={stage!r}. Set GEMINI_API_KEY / OPENROUTER_API_KEY / NVIDIA_API_KEY."
+            )
         cache_key = _sha256_json(
             {"stage": stage, "routes": routes, "media_sha": media_sha, "prompt": prompt, "json_mode": json_mode}
         )
@@ -675,11 +708,14 @@ class LLMClient:
                         temperature=0.0,
                         max_tokens=2048,
                     )
+                content_val = (resp.get("content") or "").strip()
+                if not content_val:
+                    raise RuntimeError(f"Empty media response from {provider}/{model}")
                 latency_ms = int((time.monotonic() - t0) * 1000)
                 payload = {
                     "provider": provider,
                     "model": model,
-                    "content": resp.get("content", ""),
+                    "content": content_val,
                     "input_tokens": resp.get("input_tokens", 0),
                     "output_tokens": resp.get("output_tokens", 0),
                     "latency_ms": latency_ms,
@@ -697,10 +733,13 @@ class LLMClient:
                     cache_hit=False,
                 )
                 return payload
-            except Exception as exc:
-                errors.append(f"{provider}/{model}: {exc}")
+            except (httpx.HTTPError, RetryableHTTPError, RuntimeError, ValueError, KeyError) as exc:
+                last_exc = exc
+                err_s = _sanitize_error_msg(exc)
+                _LOGGER.warning("Media route %s/%s failed for stage=%s: %s", provider, model, stage, err_s)
+                errors.append(f"{provider}/{model}: {err_s}")
                 continue
-        raise RuntimeError(f"Media analysis failed: {'; '.join(errors)}")
+        raise RuntimeError(f"Media analysis failed: {'; '.join(errors)}") from last_exc
 
     def _call_google_video(
         self,
@@ -785,9 +824,10 @@ class LLMClient:
             data = self.limiter.call_with_retry(bucket, _gen)
         finally:
             try:
-                self.http.delete(status_url, headers=auth_headers)
-            except Exception:
-                pass
+                r_del = self.http.delete(status_url, headers=auth_headers)
+                r_del.raise_for_status()
+            except Exception as exc:
+                _LOGGER.warning("Failed to delete Gemini file %s: %s", file_name, _sanitize_error_msg(exc))
         parts_out = ((data.get("candidates") or [{}])[0].get("content") or {}).get("parts") or []
         text = "\n".join(p["text"] for p in parts_out if "text" in p).strip()
         usage = data.get("usageMetadata") or {}

@@ -314,10 +314,18 @@ def get_ab_test(
                 }
             )
 
+        changed_texts = [a["changed_element"] for a in arm_summaries]
+        fixed_texts = [a["held_fixed"] for a in arm_summaries]
+        combined_changed = " ".join(changed_texts).lower()
+        combined_fixed = " ".join(fixed_texts).lower()
+        multi_markers = ("several", "multiple", "differ in more than one", "different audience", "different placement", "different offer")
+        isolates_single = bool(combined_fixed.strip()) and not any(m in combined_changed for m in multi_markers)
+
         results.append(
             {
                 "comparison_id": comp_id,
                 "reported_on": max(r["reported_on"] for r in rows),
+                "isolates_single_element": isolates_single,
                 "arms": arm_summaries,
             }
         )

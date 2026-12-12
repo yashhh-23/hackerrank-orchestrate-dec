@@ -12,7 +12,7 @@ CODE_DIR = Path(__file__).resolve().parents[1]
 if str(CODE_DIR) not in sys.path:
     sys.path.insert(0, str(CODE_DIR))
 
-from agent.llm import LLMClient
+from agent.llm import LLMClient, parse_json_response
 from agent.prompts.precompute_prompt import BRIEF_PARSE_SYSTEM
 from agent.tools.data_layer import DataStore
 
@@ -60,7 +60,7 @@ def main() -> None:
                 json_mode=True,
                 case_id=f"precompute_{cid}",
             )
-            parsed = json.loads(resp["content"])
+            parsed = parse_json_response(resp["content"])
             parsed["campaign_id"] = cid
             parsed["cross_check_warnings"] = cross_check_brief(parsed, brief["raw_markdown"])
             existing[cid] = parsed

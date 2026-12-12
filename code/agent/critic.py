@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from .llm import LLMClient
+from .llm import LLMClient, parse_json_response
 from .prompts.critic_prompt import CRITIC_SYSTEM
 
 
@@ -49,7 +49,7 @@ def detect_risk_flags(
             flags.append("non_english_scope")
             break
 
-    if validator_res.get("warnings") or repaired:
+    if validator_res.get("warnings") or validator_res.get("errors") or repaired:
         flags.append("validator_warning_or_repair")
 
     return sorted(set(flags))
@@ -82,9 +82,13 @@ def run_critic(
         case_id=bundle["request"]["case_id"],
     )
     try:
-        parsed = json.loads(resp["content"])
+        parsed = parse_json_response(resp["content"])
     except json.JSONDecodeError:
-        parsed = {"approved": True, "issues": [], "raw": resp["content"]}
+        parsed = {
+            "approved": False,
+            "issues": ["Critic response was unparseable JSON; re-verify plan compliance."],
+            "raw": resp["content"],
+        }
     parsed["provider"] = resp["provider"]
     parsed["model"] = resp["model"]
     return parsed

@@ -29,11 +29,9 @@ def audit_negative_evidence_and_retrieval(
     cid = req["case_id"]
     as_of = req["as_of"]
     allocs = json.loads(row["allocations_json"])
-    dm_list = json.loads(row["decision_metrics_json"])
     comps = json.loads(row["comparisons_json"])
 
     gt_metrics = gt.placement_metrics(req)
-    limits_map = gt.active_ad_limits(cid, as_of)
 
     # 1. Funded placement with pending/partial_window outcome or secondary
     for a in allocs:
@@ -84,7 +82,12 @@ def audit_negative_evidence_and_retrieval(
         if any(k in q_lower for k in ("video", "timestamp", "opening", "scene", "audio", "spoken")):
             if "get_video_segments" not in tools and "inspect_creative" not in tools:
                 retrieval_gaps.append("missing_creative_or_video_inspection")
-        if any(k in q_lower for k in ("image", "copy", "language", "spanish", "korean", "french")):
+        has_non_english_scope = any(
+            (gt.scopes[sid].get("language") or "").lower() not in ("", "en", "en-us", "en-gb")
+            and not (gt.scopes[sid].get("language") or "").lower().startswith("en")
+            for sid in case_scope_ids
+        )
+        if has_non_english_scope or any(k in q_lower for k in ("image", "copy", "language")):
             if "inspect_creative" not in tools:
                 retrieval_gaps.append("missing_tool:inspect_creative")
         if "peer" in q_lower or "competitor" in q_lower or "benchmark" in q_lower:

@@ -8,7 +8,7 @@ from typing import Any
 
 from .critic import detect_risk_flags, run_critic
 from .ledger import EvidenceLedger
-from .llm import LLMClient
+from .llm import LLMClient, parse_json_response
 from .prompts.planner_prompt import PLANNER_SYSTEM
 from .tools import (
     DataStore,
@@ -193,7 +193,11 @@ class CampaignPlanner:
                 scope_id=args.get("scope_id"),
                 ad_id=args.get("ad_id"),
             )
-            tool_outputs["query_performance"] = res
+            existing_qp = tool_outputs.setdefault("query_performance", {"case_id": req["case_id"], "as_of": req["as_of"], "placements": []})
+            by_pair = {(p["ad_id"], p["scope_id"]): p for p in existing_qp["placements"]}
+            for p in res.get("placements") or []:
+                by_pair[(p["ad_id"], p["scope_id"])] = p
+            existing_qp["placements"] = [by_pair[k] for k in sorted(by_pair)]
         elif name == "get_ab_test":
             res = get_ab_test(self.store, req)
             tool_outputs["get_ab_test"] = res
@@ -211,6 +215,7 @@ class CampaignPlanner:
                 ad_id=args["ad_id"],
                 question=args.get("question"),
                 llm_client=self.llm if args.get("question") else None,
+                case_id=req["case_id"],
             )
             tool_outputs.setdefault("inspect_creative", {})[args["ad_id"]] = res
         elif name == "peer_benchmark":
@@ -333,11 +338,12 @@ class CampaignPlanner:
             plan = _extract_json(resp["content"])
 
         # Stage 5 pre-check & Stage 4 Conditional Critic (max 2 loops)
+        plan = ledger.hydrate_plan_from_ledger(plan)
         val_res = validate_plan(plan, bundle, ledger=ledger)
         repaired = False
         critic_history: list[dict[str, Any]] = []
 
-        risk_flags = detect_risk_flags(plan, bundle, tool_outputs, val_res, repaired=False)
+        risk_flags = detect_risk_flags(plan, bundle, tool_outputs, val_res, repaired=repaired)
         if risk_flags:
             for _critic_iter in range(2):
                 critique = run_critic(self.llm, bundle, tool_outputs, plan, risk_flags)
@@ -363,7 +369,7 @@ class CampaignPlanner:
                     json_mode=True,
                     case_id=case_id,
                 )
-                plan = _extract_json(rev["content"])
+                plan = ledger.hydrate_plan_from_ledger(parse_json_response(rev["content"]))
                 val_res = validate_plan(plan, bundle, ledger=ledger)
 
         # Stage 5: Deterministic Validator + Repair Loop (max 2 repairs)
@@ -391,7 +397,7 @@ class CampaignPlanner:
                 json_mode=True,
                 case_id=case_id,
             )
-            plan = _extract_json(rep_resp["content"])
+            plan = ledger.hydrate_plan_from_ledger(parse_json_response(rep_resp["content"]))
             val_res = validate_plan(plan, bundle, ledger=ledger)
 
         trace = {

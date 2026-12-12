@@ -13,6 +13,7 @@ def inspect_creative(
     ad_id: str,
     question: str | None = None,
     llm_client: Any | None = None,
+    case_id: str | None = None,
 ) -> dict[str, Any]:
     """Return cached Creative Card; invoke VLM only when a targeted follow-up question is needed."""
     ad = store.ads_by_id.get(ad_id)
@@ -41,6 +42,7 @@ def inspect_creative(
             media_path=media_abs,
             creative_card=card,
             question=question,
+            case_id=case_id,
         )
         result["followup_vlm_answer"] = vlm_resp
 

@@ -85,3 +85,72 @@ class EvidenceLedger:
             "valid_source_ids": sorted(self.valid_sources.keys()),
             "tools_invoked": [t["tool"] for t in self.tools_invoked],
         }
+
+    def hydrate_plan_from_ledger(self, plan: dict[str, Any]) -> dict[str, Any]:
+        """Deterministically stamp exact ledger metrics and filter/supplement evidence_refs_json."""
+        if not isinstance(plan, dict):
+            return plan
+
+        # 1. Stamp exact primary & secondary metrics from ledger.placements
+        dm_list = plan.get("decision_metrics_json")
+        if isinstance(dm_list, list):
+            for dm in dm_list:
+                if not isinstance(dm, dict):
+                    continue
+                aid = dm.get("ad_variant_id")
+                sid = (dm.get("scope") or {}).get("scope_id") if isinstance(dm.get("scope"), dict) else None
+                if (aid, sid) not in self.placements:
+                    continue
+                p_led = self.placements[(aid, sid)]
+                exp_p = p_led["primary"]
+                exp_s = p_led["secondary"]
+                if isinstance(dm.get("primary"), dict):
+                    # Preserve custom net_value only when question overrides per-ad terms
+                    if self.request.get("objective") != "net_value" or exp_p["status"] != "confirmed":
+                        dm["primary"]["value"] = exp_p["value"]
+                    dm["primary"]["status"] = exp_p["status"]
+                    dm["primary"]["unit"] = exp_p["unit"]
+                    dm["primary"]["name"] = exp_p["name"]
+                if isinstance(dm.get("secondary"), dict):
+                    dm["secondary"]["value"] = exp_s["value"]
+                    dm["secondary"]["status"] = exp_s["status"]
+                    dm["secondary"]["unit"] = exp_s["unit"]
+                    dm["secondary"]["name"] = exp_s["name"]
+                    dm["secondary"]["operator"] = exp_s["operator"]
+                    dm["secondary"]["limit"] = exp_s["limit"]
+                    dm["secondary"]["meets_limit"] = exp_s["meets_limit"]
+
+        # 2. Keep only valid as_of source_ids in evidence_refs_json; ensure baseline + funded refs exist
+        refs = plan.get("evidence_refs_json")
+        clean_refs: list[dict[str, str]] = []
+        seen_ids: set[str] = set()
+        if isinstance(refs, list):
+            for r in refs:
+                if isinstance(r, dict) and r.get("source_id") in self.valid_sources:
+                    sid_ref = r["source_id"]
+                    if sid_ref not in seen_ids:
+                        seen_ids.add(sid_ref)
+                        clean_refs.append({"source_id": sid_ref, "detail": str(r.get("detail") or self.valid_sources[sid_ref])})
+
+        if self.case_id not in seen_ids:
+            seen_ids.add(self.case_id)
+            clean_refs.insert(0, {"source_id": self.case_id, "detail": self.valid_sources[self.case_id]})
+
+        for a in plan.get("allocations_json") or []:
+            if not isinstance(a, dict):
+                continue
+            aid = a.get("ad_variant_id")
+            sid = (a.get("scope") or {}).get("scope_id") if isinstance(a.get("scope"), dict) else None
+            if sid and sid in self.valid_sources and sid not in seen_ids:
+                seen_ids.add(sid)
+                clean_refs.append({"source_id": sid, "detail": self.valid_sources[sid]})
+            if (aid, sid) in self.placements:
+                for d in self.placements[(aid, sid)].get("deliveries") or []:
+                    for rep_key in ("matched_outcome_report", "matched_secondary_report"):
+                        rep = d.get(rep_key)
+                        if rep and rep["report_id"] in self.valid_sources and rep["report_id"] not in seen_ids:
+                            seen_ids.add(rep["report_id"])
+                            clean_refs.append({"source_id": rep["report_id"], "detail": self.valid_sources[rep["report_id"]]})
+
+        plan["evidence_refs_json"] = clean_refs
+        return plan

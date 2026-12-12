@@ -12,7 +12,7 @@ CODE_DIR = Path(__file__).resolve().parents[1]
 if str(CODE_DIR) not in sys.path:
     sys.path.insert(0, str(CODE_DIR))
 
-from agent.llm import LLMClient
+from agent.llm import LLMClient, parse_json_response
 from agent.prompts.precompute_prompt import IMAGE_CARD_PROMPT, VIDEO_CARD_PROMPT
 from agent.tools.data_layer import DataStore
 from agent.tools.performance import _ms_to_mmss
@@ -114,14 +114,15 @@ def main() -> None:
                 json_mode=True,
                 case_id=f"card_{ad_id}",
             )
-            card: dict[str, Any] = json.loads(_strip_json_fence(resp["content"]))
+            card: dict[str, Any] = parse_json_response(resp["content"])
             card["ad_id"] = ad_id
             card["media_path"] = media_rel
 
-            # Audio fallback via Groq whisper-large-v3-turbo if video audio is unclear or missing
+            # Audio fallback via Groq whisper-large-v3-turbo if non-Gemini VLM or unclear/missing audio
             if is_video and _has_audio_stream(media_abs):
                 needs_whisper = (
-                    not card.get("transcript_clear", True)
+                    resp.get("provider") != "google"
+                    or not card.get("transcript_clear", True)
                     or not card.get("spoken_transcript")
                     or (card.get("spoken_language") or "").lower() in ("", "unknown", "unclear")
                 )

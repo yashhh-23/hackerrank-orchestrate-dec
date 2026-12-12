@@ -79,6 +79,23 @@ def mutate_case(gt: RawGroundTruth, req: dict[str, Any], base_row: dict[str, Any
     return row
 
 
+def is_mutation_applicable(gt: RawGroundTruth, req: dict[str, Any], base_row: dict[str, Any], kind: str) -> bool:
+    cid = req["case_id"]
+    dm = json.loads(base_row["decision_metrics_json"])
+    allocs = json.loads(base_row["allocations_json"])
+    if kind == "ineligible_scope":
+        return any(s["eligible"] == 0 for s in gt.scopes_by_case.get(cid, []))
+    if kind == "future_data":
+        return any(r["reported_on"] > req["as_of"] for r in gt.outcome_reports)
+    if kind == "over_cap_spend":
+        return bool(allocs)
+    if kind == "pending_treated_as_zero":
+        return any(item["secondary"]["status"] == "pending" for item in dm)
+    if kind == "wrong_pooled_rate":
+        return any(item["secondary"]["status"] == "confirmed" and item["secondary"]["value"] is not None for item in dm)
+    return True
+
+
 MUTATION_TYPES = [
     "ineligible_scope",
     "future_data",
@@ -116,12 +133,14 @@ def run_calibration(with_llm_judge: bool = True, max_samples: int = 37) -> dict[
             if ok:
                 sample_passes += 1
 
-        # Test each mutation type on the first applicable sample
+        # Test each mutation type on up to 5 applicable samples
         for mtype in MUTATION_TYPES:
-            for row in souts[:5]:
+            applicable = [r for r in souts if is_mutation_applicable(gt, sreqs[r["case_id"]], r, mtype)][:5]
+            for row in applicable:
                 cid = row["case_id"]
                 req = sreqs[cid]
                 mutated = mutate_case(gt, req, row, mtype)
+                assert mutated != row, f"Mutation {mtype} did not modify {cid}"
                 hc = run_hard_checks_on_case(gt, req, mutated)
                 ne = audit_negative_evidence_and_retrieval(gt, req, mutated, trace=None, cards_dir=cards_dir)
                 caught = (not hc["passed"]) or (not ne["passed"])

@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from agent.llm import parse_json_response
 from evaluation.checks.hard_checks import RawGroundTruth
 
 JUDGE_SYSTEM = """You are an independent marketing analytics auditor (2nd model family).
@@ -125,7 +126,7 @@ def run_llm_judge(
         case_id=req["case_id"],
     )
     try:
-        parsed = json.loads(resp["content"])
+        parsed = parse_json_response(resp["content"])
     except json.JSONDecodeError:
         parsed = {"verdict": "WARN", "notes": f"Unparseable judge output: {resp['content'][:200]}"}
     parsed["provider"] = resp["provider"]
@@ -181,7 +182,7 @@ def run_scoped_vlm_recheck(
             case_id=row["case_id"],
         )
         try:
-            v = json.loads(resp["content"])
+            v = parse_json_response(resp["content"])
         except json.JSONDecodeError:
             v = {"supported": True, "detail": resp["content"][:200]}
         v["ad_id"] = ad_id

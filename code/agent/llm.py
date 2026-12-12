@@ -43,6 +43,26 @@ _LIST_PRICING_PER_1M: dict[str, tuple[float, float]] = {
 }
 
 
+def parse_json_response(text: str) -> dict[str, Any]:
+    """Strip optional markdown code fences and parse JSON object."""
+    s = (text or "").strip()
+    if s.startswith("```"):
+        lines = s.splitlines()
+        if lines[0].startswith("```"):
+            lines = lines[1:]
+        if lines and lines[-1].strip() == "```":
+            lines = lines[:-1]
+        s = "\n".join(lines).strip()
+    try:
+        return json.loads(s)
+    except json.JSONDecodeError:
+        start = s.find("{")
+        end = s.rfind("}")
+        if start != -1 and end > start:
+            return json.loads(s[start : end + 1])
+        raise
+
+
 def _sha256_json(obj: Any) -> str:
     payload = json.dumps(obj, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
@@ -185,7 +205,17 @@ class LLMClient:
                 routes.extend(("openrouter", m) for m in self.openrouter_models)
             return routes
 
-        if stage in ("brief_parse", "creative_card"):
+        if stage == "brief_parse":
+            routes = []
+            if self.gemini_key:
+                routes.append(("google", self.gemini_lite_model))
+            if self.groq_key:
+                routes.extend(("groq", m) for m in self.groq_models)
+            if self.openrouter_key:
+                routes.extend(("openrouter", m) for m in self.openrouter_models)
+            return routes
+
+        if stage == "creative_card":
             routes = []
             if self.gemini_key:
                 routes.append(("google", self.gemini_lite_model))
@@ -347,10 +377,33 @@ class LLMClient:
         else:
             raise ValueError(f"Unknown OpenAI-compat provider: {provider}")
 
+        norm_messages: list[dict[str, Any]] = []
+        for m in messages:
+            nm = dict(m)
+            if nm.get("role") == "assistant" and nm.get("tool_calls"):
+                norm_tcs = []
+                for tc in nm["tool_calls"]:
+                    if "function" in tc:
+                        norm_tcs.append(tc)
+                    else:
+                        args_val = tc.get("arguments") or {}
+                        args_str = args_val if isinstance(args_val, str) else json.dumps(args_val, ensure_ascii=False)
+                        norm_tcs.append(
+                            {
+                                "id": tc.get("id") or f"call_{len(norm_tcs)}",
+                                "type": "function",
+                                "function": {"name": tc["name"], "arguments": args_str},
+                            }
+                        )
+                nm["tool_calls"] = norm_tcs
+            elif nm.get("role") == "tool" and not isinstance(nm.get("content"), str):
+                nm["content"] = json.dumps(nm.get("content"), ensure_ascii=False)
+            norm_messages.append(nm)
+
         headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
         body: dict[str, Any] = {
             "model": model,
-            "messages": messages,
+            "messages": norm_messages,
             "temperature": temperature,
             "max_tokens": max_tokens,
         }
@@ -585,20 +638,17 @@ class LLMClient:
                         max_tokens=2048,
                     )
                 else:
-                    # Extract keyframe image via ffmpeg for image-only VLM fallback
-                    frame_b64 = _extract_keyframe_b64(media_path)
+                    # Extract multiple keyframes via ffmpeg for image-only VLM fallback
+                    frames_b64 = _extract_keyframes_b64(media_path, max_frames=6)
+                    content_parts: list[dict[str, Any]] = [
+                        {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}}
+                        for b64 in frames_b64
+                    ]
+                    content_parts.append({"type": "text", "text": prompt})
                     resp = self._call_openai_compat(
                         provider=provider,
                         model=model,
-                        messages=[
-                            {
-                                "role": "user",
-                                "content": [
-                                    {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{frame_b64}"}},
-                                    {"type": "text", "text": prompt},
-                                ],
-                            }
-                        ],
+                        messages=[{"role": "user", "content": content_parts}],
                         tools=None,
                         json_mode=json_mode,
                         temperature=0.0,
@@ -664,14 +714,19 @@ class LLMClient:
 
         # Poll until ACTIVE
         status_url = f"https://generativelanguage.googleapis.com/v1beta/{file_name}?key={self.gemini_key}"
+        state = None
         for _ in range(30):
-            meta = self.http.get(status_url).json()
+            r_meta = self.http.get(status_url)
+            r_meta.raise_for_status()
+            meta = r_meta.json()
             state = meta.get("state")
             if state == "ACTIVE":
                 break
             if state == "FAILED":
                 raise RuntimeError(f"Gemini file processing failed: {meta}")
             time.sleep(1.5)
+        if state != "ACTIVE":
+            raise RuntimeError(f"Gemini file {file_name} did not become ACTIVE within timeout (last state={state})")
 
         gen_url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={self.gemini_key}"
         body: dict[str, Any] = {
@@ -810,13 +865,24 @@ class LLMClient:
         )
 
 
-def _extract_keyframe_b64(video_path: Path) -> str:
+def _extract_keyframes_b64(video_path: Path, max_frames: int = 6) -> list[str]:
+    """Extract evenly spaced keyframes from a video for multi-frame VLM fallback."""
     with tempfile.TemporaryDirectory() as tmpdir:
-        jpg = Path(tmpdir) / "frame.jpg"
+        out_pattern = str(Path(tmpdir) / "frame_%02d.jpg")
         subprocess.run(
-            ["ffmpeg", "-y", "-i", str(video_path), "-ss", "00:00:01", "-vframes", "1", str(jpg)],
+            ["ffmpeg", "-y", "-i", str(video_path), "-vf", "fps=0.5", "-frames:v", str(max_frames), out_pattern],
             check=True,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )
-        return base64.b64encode(jpg.read_bytes()).decode("ascii")
+        frames = sorted(Path(tmpdir).glob("frame_*.jpg"))
+        if not frames:
+            single = Path(tmpdir) / "frame_01.jpg"
+            subprocess.run(
+                ["ffmpeg", "-y", "-i", str(video_path), "-ss", "00:00:00", "-vframes", "1", str(single)],
+                check=True,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            frames = [single]
+        return [base64.b64encode(p.read_bytes()).decode("ascii") for p in frames]

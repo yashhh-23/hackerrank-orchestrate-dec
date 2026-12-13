@@ -226,24 +226,65 @@ def _compact_tool_result_for_llm(name: str, res: Any) -> Any:
     return res
 
 
+def _compact_tool_outputs_dict(tool_outputs: dict[str, Any]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    for k, v in tool_outputs.items():
+        if k in ("get_video_segments", "inspect_creative") and isinstance(v, dict):
+            out[k] = {sub_k: _compact_tool_result_for_llm(k, sub_v) for sub_k, sub_v in v.items()}
+        else:
+            out[k] = _compact_tool_result_for_llm(k, v)
+    return out
+
+
 def _compact_bundle_for_prompt(bundle: dict[str, Any]) -> dict[str, Any]:
     brief = bundle["brief"]
     parsed = brief.get("parsed")
     brief_compact = (
-        {k: parsed.get(k) for k in ("total_budget_usd", "testing_allowance_usd", "decision_deadline_text", "primary_metric_definition")}
+        {
+            k: parsed.get(k)
+            for k in (
+                "total_budget_usd",
+                "testing_allowance_usd",
+                "decision_deadline_text",
+                "primary_metric_definition",
+                "qualifying_outcome_definition",
+                "attribution_windows",
+            )
+        }
         if isinstance(parsed, dict)
-        else {"raw_markdown": brief.get("raw_markdown", "")[:800]}
+        else {"raw_markdown": brief.get("raw_markdown", "")[:1000]}
     )
     return {
         "request": bundle["request"],
         "brief": brief_compact,
         "case_scopes": [
-            {k: s.get(k) for k in ("scope_id", "country", "region", "language", "eligible", "max_spend_usd")}
+            {
+                k: s.get(k)
+                for k in (
+                    "scope_id",
+                    "country",
+                    "region",
+                    "audience",
+                    "platform",
+                    "channel",
+                    "language",
+                    "eligible",
+                    "max_spend_usd",
+                )
+            }
             for s in bundle["scopes"]["case_scopes"]
         ],
+        "peer_scopes_count": len(bundle["scopes"]["peer_scopes"]),
         "ad_limits": bundle["ad_limits"],
         "campaign_ads": [
-            {k: a.get(k) for k in ("ad_id", "ad_source", "brand", "cta", "media_path")}
+            {
+                "ad_id": a.get("ad_id"),
+                "ad_source": a.get("ad_source"),
+                "brand": a.get("brand"),
+                "ad_copy": (a.get("ad_copy") or "")[:160],
+                "cta": a.get("cta"),
+                "media_path": a.get("media_path"),
+            }
             for a in bundle["campaign_ads"]
         ],
     }
@@ -429,7 +470,7 @@ class CampaignPlanner:
                 "role": "user",
                 "content": (
                     "Retrieved tool evidence:\n"
-                    + json.dumps(tool_outputs, ensure_ascii=False, separators=(",", ":"))
+                    + json.dumps(_compact_tool_outputs_dict(tool_outputs), ensure_ascii=False, separators=(",", ":"))
                     + "\n\nOutput ONLY a single valid JSON object matching the required output schema."
                 ),
             },
@@ -474,7 +515,8 @@ class CampaignPlanner:
             messages[1],
             {
                 "role": "user",
-                "content": "Retrieved tool evidence:\n" + json.dumps(tool_outputs, ensure_ascii=False, separators=(",", ":")),
+                "content": "Retrieved tool evidence:\n"
+                + json.dumps(_compact_tool_outputs_dict(tool_outputs), ensure_ascii=False, separators=(",", ":")),
             },
         ]
         for _critic_iter in range(2):
@@ -483,7 +525,7 @@ class CampaignPlanner:
             if critique.get("approved") is True and not critique.get("issues"):
                 break
             if critique.get("error"):
-                continue
+                break
             rev_messages.append({"role": "assistant", "content": json.dumps(plan, ensure_ascii=False)})
             rev_messages.append(
                 {
@@ -514,12 +556,18 @@ class CampaignPlanner:
         case_id: str,
         bundle: dict[str, Any],
         ledger: EvidenceLedger,
+        tool_outputs: dict[str, Any],
         messages: list[dict[str, Any]],
         plan: dict[str, Any],
         val_res: dict[str, Any],
     ) -> tuple[dict[str, Any], dict[str, Any], list[dict[str, Any]], bool]:
         repaired = False
         repair_history: list[dict[str, Any]] = []
+        evidence_msg = {
+            "role": "user",
+            "content": "Retrieved tool evidence:\n"
+            + json.dumps(_compact_tool_outputs_dict(tool_outputs), ensure_ascii=False, separators=(",", ":")),
+        }
         for _rep_iter in range(2):
             if val_res["valid"]:
                 break
@@ -537,6 +585,7 @@ class CampaignPlanner:
                 messages=[
                     messages[0],
                     messages[1],
+                    evidence_msg,
                     {"role": "assistant", "content": json.dumps(plan, ensure_ascii=False)},
                     {"role": "user", "content": repair_prompt},
                 ],
@@ -545,7 +594,7 @@ class CampaignPlanner:
                 case_id=case_id,
             )
             try:
-                plan = parse_json_response(rep_resp["content"])
+                plan = ledger.hydrate_plan_from_ledger(parse_json_response(rep_resp["content"]))
                 val_res = validate_plan(plan, bundle, ledger=ledger)
             except (json.JSONDecodeError, ValueError) as exc:
                 repair_history.append({"valid": False, "errors": [f"Repair JSON parse error: {exc}"], "warnings": []})
@@ -578,18 +627,14 @@ class CampaignPlanner:
             },
         ]
 
-        plan = self._run_evidence_loop(case_id, bundle, ledger, tool_outputs, messages)
+        plan = ledger.hydrate_plan_from_ledger(self._run_evidence_loop(case_id, bundle, ledger, tool_outputs, messages))
         val_res = validate_plan(plan, bundle, ledger=ledger)
         plan, val_res, critic_history = self._run_critic_loop(
             case_id, bundle, ledger, tool_outputs, messages, plan, val_res
         )
         plan, val_res, repair_history, repaired = self._run_repair_loop(
-            case_id, bundle, ledger, messages, plan, val_res
+            case_id, bundle, ledger, tool_outputs, messages, plan, val_res
         )
-
-        if val_res["valid"]:
-            plan = ledger.hydrate_plan_from_ledger(plan)
-            val_res = validate_plan(plan, bundle, ledger=ledger)
         risk_flags = detect_risk_flags(plan, bundle, tool_outputs, val_res, repaired=repaired)
 
         trace = {

@@ -51,6 +51,48 @@ _OPENAI_COMPAT_ENDPOINTS: dict[str, tuple[str, str]] = {
 }
 
 
+_SCHEMA_KEYS = frozenset({"allocations_json", "approved", "verdict", "supported"})
+
+
+def _extract_last_schema_json(text: str) -> str | None:
+    """Return the last balanced JSON object in reasoning text matching an expected output schema."""
+    if not text or "{" not in text:
+        return None
+    end = text.rfind("}")
+    while end != -1:
+        depth = 0
+        in_str = False
+        esc = False
+        for i in range(end, -1, -1):
+            ch = text[i]
+            if esc:
+                esc = False
+                continue
+            if ch == "\\" and in_str:
+                esc = True
+                continue
+            if ch == '"':
+                in_str = not in_str
+                continue
+            if in_str:
+                continue
+            if ch == "}":
+                depth += 1
+            elif ch == "{":
+                depth -= 1
+                if depth == 0:
+                    snippet = text[i : end + 1]
+                    try:
+                        obj = json.loads(snippet)
+                        if isinstance(obj, dict) and (_SCHEMA_KEYS & set(obj.keys())):
+                            return snippet
+                    except json.JSONDecodeError:
+                        pass
+                    break
+        end = text.rfind("}", 0, end)
+    return None
+
+
 def _sanitize_error_msg(exc: Exception) -> str:
     msg = f"{type(exc).__name__}: {exc!r}"
     return re.sub(r"([?&]key=)[^&\s'\"]+", r"\1[REDACTED]", msg)
@@ -179,8 +221,9 @@ def _parse_openai_response(data: dict[str, Any], provider: str, model: str) -> d
     content_str = choice.get("content") or ""
     if not content_str.strip() and not tool_calls:
         reasoning_str = choice.get("reasoning") or choice.get("reasoning_content") or ""
-        if "{" in reasoning_str and "}" in reasoning_str:
-            content_str = reasoning_str
+        candidate = _extract_last_schema_json(reasoning_str)
+        if candidate is not None:
+            content_str = candidate
     return {
         "content": content_str,
         "tool_calls": tool_calls,
@@ -476,9 +519,9 @@ class LLMClient:
             ("google", self.gemini_key, [self.gemini_planner_model]),
         ]
         critic_chain = ollama_judge + [
-            ("groq", self.groq_key, self.groq_models),
             ("openrouter", self.openrouter_key, self.openrouter_models),
             ("nim", self.nvidia_key, self.nim_models),
+            ("groq", self.groq_key, self.groq_models),
         ]
         specs: dict[str, list[tuple[str, str, list[str]]]] = {
             "planner": planner_chain,
@@ -538,7 +581,7 @@ class LLMClient:
         cache_key = _sha256_json(
             {
                 "stage": stage,
-                "routes": routes,
+                "preferred_routes": preferred_routes,
                 "messages": messages,
                 "tools": tools,
                 "json_mode": json_mode,
@@ -593,7 +636,9 @@ class LLMClient:
             except (httpx.HTTPError, RetryableHTTPError, RuntimeError, ValueError, KeyError) as exc:
                 last_exc = exc
                 err_s = _sanitize_error_msg(exc)
-                if "404" in err_s or "410" in err_s or "Quota exceeded" in err_s:
+                if (isinstance(exc, httpx.HTTPStatusError) and exc.response.status_code in (404, 410)) or (
+                    isinstance(exc, RetryableHTTPError) and exc.status_code == 429 and "Quota exceeded" in str(exc)
+                ):
                     self._disabled_routes.add((provider, model))
                 _LOGGER.warning("LLM route %s/%s failed for stage=%s: %s", provider, model, stage, err_s)
                 errors.append(f"{provider}/{model}: {err_s}")

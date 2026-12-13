@@ -3,7 +3,7 @@
 ## Architecture
 
 - **Deterministic Baseline & `as_of`-Gated Data Layer** (`agent/tools/data_layer.py`, `performance.py`, `calc.py`, `creative.py`): Filters every record by `reported_on <= as_of` (and `effective_on <= as_of` for `ad_limits`) with deterministic latest-snapshot tie-breaking.
-- **Rate-Limited Multi-Provider Client** (`agent/llm.py`, `agent/rate_limiter.py`): Token-bucket throttling per provider, `Retry-After` + exponential backoff with jitter, input-hash disk caching (`.cache/llm/`), `temperature=0`, and per-call token/cost logging (`traces/usage_log.jsonl`).
+- **Rate-Limited Multi-Provider Client** (`agent/llm.py`, `agent/rate_limiter.py`): Token-bucket throttling per provider, `Retry-After` + exponential backoff with jitter, input-hash disk caching (`.cache/llm/`), `temperature=0`, and per-call token/cost logging (`traces/usage_log.jsonl`). Supports local **Ollama** (`OLLAMA_BASE_URL`, e.g., Kaggle 2x T4 with `qwen3.8:27b` planner + `gemma4:26b-a4b`/`gpt-oss:20b` critic/judge) as well as cloud free-tier routing (**Groq** → **OpenRouter** → **Google AI Studio** for planner/repair; **OpenRouter** → **NVIDIA NIM** → **Groq** for 2nd-family critic/judge; **Google Flash-Lite** + Groq `whisper-large-v3-turbo` for creative cards).
 - **Precomputed Briefs & Creative Cards** (`creative_cards/precompute_briefs.py`, `precompute_cards.py`): Parses campaign briefs with verbatim number/date cross-checking and builds multimodal Creative Cards (native Gemini video+audio, with Groq `whisper-large-v3-turbo` fallback).
 - **Agent Loop, Ledger, Conditional Critic & Validator** (`agent/planner.py`, `ledger.py`, `critic.py`, `validator.py`, `writer.py`):
   - Evidence Ledger verifies every number and cited `source_id`.

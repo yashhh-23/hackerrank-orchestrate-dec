@@ -114,7 +114,10 @@ def audit_negative_evidence_and_retrieval(
         card_path = (cards_dir / f"{aid}.json").resolve()
         if scope_lang and card_path.is_relative_to(resolved_cards_dir) and card_path.exists():
             card = json.loads(card_path.read_text(encoding="utf-8"))
-            spoken = _lang_prefix(card.get("spoken_language")) if card.get("spoken_transcript") else ""
+            has_speech = bool(card.get("spoken_transcript")) or bool(
+                (card.get("whisper_fallback") or {}).get("text")
+            )
+            spoken = _lang_prefix(card.get("spoken_language")) if has_speech else ""
             text_l = _lang_prefix(card.get("text_language"))
             if spoken and spoken not in ("none", "unknown", scope_lang):
                 flags.append(f"ignored_spoken_language_mismatch:{aid}/{sid}:spoken={spoken}!=scope={scope_lang}")

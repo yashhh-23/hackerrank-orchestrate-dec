@@ -424,7 +424,7 @@ class CampaignPlanner:
         tool_outputs: dict[str, Any],
         messages: list[dict[str, Any]],
     ) -> dict[str, Any]:
-        for _turn in range(8):
+        for _turn in range(5):
             resp = self.llm.chat(
                 stage="planner",
                 messages=messages,
@@ -613,11 +613,52 @@ class CampaignPlanner:
                 )
         return plan, val_res, repair_history, repaired
 
+    def _prefetch_and_synthesize_fast(
+        self,
+        case_id: str,
+        bundle: dict[str, Any],
+        ledger: EvidenceLedger,
+        tool_outputs: dict[str, Any],
+        messages: list[dict[str, Any]],
+    ) -> dict[str, Any]:
+        """Deterministically pre-fetch all as_of-gated tools and synthesize in 1 LLM call."""
+        self._execute_tool("query_performance", {}, bundle, ledger, tool_outputs)
+        self._execute_tool("get_ab_test", {}, bundle, ledger, tool_outputs)
+        self._execute_tool("peer_benchmark", {}, bundle, ledger, tool_outputs)
+        for ad in bundle["campaign_ads"]:
+            ad_id = ad["ad_id"]
+            self._execute_tool("inspect_creative", {"ad_id": ad_id}, bundle, ledger, tool_outputs)
+            media_path = str(ad.get("media_path") or "").lower()
+            if any(ext in media_path for ext in (".mp4", ".mov", ".webm", ".avi")):
+                self._execute_tool("get_video_segments", {"ad_id": ad_id}, bundle, ledger, tool_outputs)
+
+        fast_messages = [
+            messages[0],
+            {
+                "role": "user",
+                "content": (
+                    messages[1]["content"]
+                    + "\n\nPre-fetched as_of-gated tool evidence:\n"
+                    + json.dumps(_compact_tool_outputs_dict(tool_outputs), ensure_ascii=False, separators=(",", ":"))
+                    + "\n\nAll relevant evidence is above. Output ONLY the final plan JSON."
+                ),
+            },
+        ]
+        synth = self.llm.chat(
+            stage="planner",
+            messages=fast_messages,
+            tools=None,
+            json_mode=True,
+            case_id=case_id,
+        )
+        return _safe_parse_plan_json(synth["content"])
+
     def run_case(
         self,
         case_id: str,
         csv_filename: str = "marketing_requests.csv",
         force: bool = False,
+        fast_mode: bool = False,
     ) -> dict[str, Any]:
         trace_path = (self.traces_dir / f"{case_id}.json").resolve()
         if not trace_path.is_relative_to(self.traces_dir.resolve()):
@@ -645,11 +686,18 @@ class CampaignPlanner:
             },
         ]
 
-        plan = ledger.hydrate_plan_from_ledger(self._run_evidence_loop(case_id, bundle, ledger, tool_outputs, messages))
+        if fast_mode:
+            raw_plan = self._prefetch_and_synthesize_fast(case_id, bundle, ledger, tool_outputs, messages)
+        else:
+            raw_plan = self._run_evidence_loop(case_id, bundle, ledger, tool_outputs, messages)
+        plan = ledger.hydrate_plan_from_ledger(raw_plan)
         val_res = validate_plan(plan, bundle, ledger=ledger)
-        plan, val_res, critic_history = self._run_critic_loop(
-            case_id, bundle, ledger, tool_outputs, messages, plan, val_res
-        )
+        if fast_mode:
+            critic_history = []
+        else:
+            plan, val_res, critic_history = self._run_critic_loop(
+                case_id, bundle, ledger, tool_outputs, messages, plan, val_res
+            )
         plan, val_res, repair_history, repaired = self._run_repair_loop(
             case_id, bundle, ledger, tool_outputs, messages, plan, val_res
         )

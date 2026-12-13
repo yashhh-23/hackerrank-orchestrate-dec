@@ -64,7 +64,7 @@ class RateLimiterRegistry:
         self,
         bucket_key: str,
         fn: Callable[[], T],
-        max_retries: int = 5,
+        max_retries: int = 1,
     ) -> T:
         """Acquire a rate-limit token and retry transient 429/5xx errors with Retry-After + jitter."""
         last_exc: Exception | None = None

@@ -45,6 +45,7 @@ _load_dotenv_files()
 _LOGGER = logging.getLogger(__name__)
 _RETRYABLE_STATUS_CODES = frozenset({429, 500, 502, 503, 504})
 _OPENAI_COMPAT_ENDPOINTS: dict[str, tuple[str, str]] = {
+    "cerebras": ("https://api.cerebras.ai/v1/chat/completions", "cerebras_key"),
     "groq": ("https://api.groq.com/openai/v1/chat/completions", "groq_key"),
     "openrouter": ("https://openrouter.ai/api/v1/chat/completions", "openrouter_key"),
     "nim": ("https://integrate.api.nvidia.com/v1/chat/completions", "nvidia_key"),
@@ -326,11 +327,13 @@ class LLMClient:
             timeout_sec = 300.0
         self.http = httpx.Client(timeout=timeout_sec)
 
+        self.cerebras_key = os.environ.get("CEREBRAS_API_KEY") or ""
         self.gemini_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or ""
         self.groq_key = os.environ.get("GROQ_API_KEY") or ""
         self.openrouter_key = os.environ.get("OPENROUTER_API_KEY") or ""
         self.nvidia_key = os.environ.get("NVIDIA_API_KEY") or os.environ.get("NIM_API_KEY") or ""
 
+        self.cerebras_models = _csv_env("CEREBRAS_MODELS", ["llama-3.3-70b", "qwen-3-32b"])
         self.gemini_planner_model = os.environ.get("GEMINI_PLANNER_MODEL", "gemini-3.8-flash")
         self.gemini_lite_model = os.environ.get("GEMINI_LITE_MODEL", "gemini-3.5-flash-lite")
         self.groq_models = _csv_env("GROQ_MODELS", ["openai/gpt-oss-120b", "qwen/qwen3.8-27b"])
@@ -353,6 +356,7 @@ class LLMClient:
 
         self.limiter = RateLimiterRegistry(
             {
+                "cerebras": float(os.environ.get("CEREBRAS_RPM", 30)),
                 "google_flash": float(os.environ.get("GEMINI_FLASH_RPM", 5)),
                 "google_lite": float(os.environ.get("GEMINI_LITE_RPM", 15)),
                 "groq": float(os.environ.get("GROQ_RPM", 10)),
@@ -502,12 +506,16 @@ class LLMClient:
         """Ordered (provider, model) route chain per stage."""
         ollama_planner = [("ollama", self.ollama_base_url, [self.ollama_planner_model])] if self.ollama_base_url else []
         ollama_judge = [("ollama", self.ollama_base_url, [self.ollama_judge_model])] if self.ollama_base_url else []
+        fast_nim_models = ["nvidia/nemotron-3.5-lightning-30b-a3b"]
         planner_chain = ollama_planner + [
-            ("groq", self.groq_key, self.groq_models),
+            ("cerebras", self.cerebras_key, self.cerebras_models),
+            ("nim", self.nvidia_key, fast_nim_models),
             ("openrouter", self.openrouter_key, self.openrouter_models),
+            ("groq", self.groq_key, self.groq_models),
             ("google", self.gemini_key, [self.gemini_planner_model]),
         ]
         critic_chain = ollama_judge + [
+            ("cerebras", self.cerebras_key, self.cerebras_models),
             ("openrouter", self.openrouter_key, self.openrouter_models),
             ("nim", self.nvidia_key, self.nim_models),
             ("groq", self.groq_key, self.groq_models),

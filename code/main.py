@@ -26,7 +26,8 @@ def main() -> None:
     parser.add_argument("--limit", type=int, default=None, help="Run only first N requests")
     parser.add_argument("--case-ids", default="", help="Comma-separated case_ids to run")
     parser.add_argument("--force", action="store_true", help="Ignore existing trace checkpoints")
-    parser.add_argument("--workers", type=int, default=8, help="Concurrent worker threads (default 8)")
+    parser.add_argument("--workers", type=int, default=10, help="Concurrent worker threads (default 10)")
+    parser.add_argument("--fast", action="store_true", help="Pre-fetch evidence deterministically and synthesize in 1 LLM call")
     parser.add_argument("--traces-dir", default=str(CODE_DIR / "traces"), help="Trace checkpoint directory")
     args = parser.parse_args()
 
@@ -56,7 +57,7 @@ def main() -> None:
 
         def _run_one(req: dict) -> tuple[str, dict]:
             cid = req["case_id"]
-            trace = planner.run_case(cid, csv_filename=args.csv, force=args.force)
+            trace = planner.run_case(cid, csv_filename=args.csv, force=args.force, fast_mode=args.fast)
             return cid, trace
 
         done_count = 0

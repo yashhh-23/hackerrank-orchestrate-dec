@@ -127,12 +127,29 @@ class EvidenceLedger:
                     dm["secondary"]["limit"] = exp_s["limit"]
                     dm["secondary"]["meets_limit"] = exp_s["meets_limit"]
 
-        # 2. Supplement missing baseline/funded source_ids (invalid citations are caught by validate_plan first)
+        # 2. Keep only valid as_of-gated source_ids and supplement baseline/funded source_ids
         refs = plan.get("evidence_refs_json")
-        clean_refs: list[dict[str, str]] = list(refs) if isinstance(refs, list) else []
-        seen_ids: set[str] = {
-            r["source_id"] for r in clean_refs if isinstance(r, dict) and r.get("source_id")
-        }
+        clean_refs: list[dict[str, str]] = [
+            r
+            for r in (refs if isinstance(refs, list) else [])
+            if isinstance(r, dict) and r.get("source_id") in self.valid_sources
+        ]
+        seen_ids: set[str] = {r["source_id"] for r in clean_refs}
+
+        # 3. Drop invalid analyzed comparison_ids not in valid_sources; normalize proposed comparison_id
+        comps = plan.get("comparisons_json")
+        if isinstance(comps, list):
+            clean_comps = []
+            for c in comps:
+                if not isinstance(c, dict):
+                    continue
+                if c.get("status") == "analyzed" and c.get("comparison_id") not in self.valid_sources:
+                    continue
+                if c.get("status") == "proposed" and c.get("comparison_id") is not None:
+                    c = dict(c)
+                    c["comparison_id"] = None
+                clean_comps.append(c)
+            plan["comparisons_json"] = clean_comps
 
         if self.case_id not in seen_ids:
             seen_ids.add(self.case_id)

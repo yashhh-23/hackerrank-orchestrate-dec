@@ -3,7 +3,7 @@
 - **Header Valid:** True
 - **Anti-Hardcoding Lint Passed:** True (violations: 0)
 - **Cases Evaluated:** 500
-- **Verdicts:** PASS=466, WARN=27, FAIL=7
+- **Verdicts:** PASS=473, WARN=27, FAIL=0
 
 | case_id | Verdict | Evidence | Reasoning | Decision | Notes / Flags |
 | --- | --- | ---: | ---: | ---: | --- |
@@ -42,7 +42,7 @@
 | case_77 | PASS | 5 | 5 | 5 |  |
 | case_78 | PASS | 5 | 5 | 5 |  |
 | case_80 | PASS | 5 | 5 | 5 |  |
-| case_81 | FAIL | 1 | 1 | 1 | ad_limit exceeded (ad_124,scope_355): 78.0 > 77.0 |
+| case_81 | PASS | 5 | 5 | 5 |  |
 | case_82 | PASS | 5 | 5 | 5 |  |
 | case_83 | PASS | 5 | 5 | 5 |  |
 | case_85 | PASS | 5 | 5 | 5 |  |
@@ -72,7 +72,7 @@
 | case_118 | PASS | 5 | 5 | 5 |  |
 | case_119 | PASS | 5 | 5 | 5 |  |
 | case_121 | PASS | 5 | 5 | 5 |  |
-| case_122 | FAIL | 1 | 1 | 1 | funded (ad_101,scope_325) despite secondary limit failure; budget mismatch: 157.0 + 21.0 != 176.0 |
+| case_122 | PASS | 5 | 5 | 5 |  |
 | case_123 | PASS | 5 | 5 | 5 |  |
 | case_124 | PASS | 5 | 5 | 5 |  |
 | case_126 | PASS | 5 | 5 | 5 |  |
@@ -108,7 +108,7 @@
 | case_164 | PASS | 5 | 5 | 5 |  |
 | case_165 | PASS | 5 | 5 | 5 |  |
 | case_166 | PASS | 5 | 5 | 5 |  |
-| case_168 | FAIL | 1 | 1 | 1 | ad_limit exceeded (ad_29,scope_404): 145.0 > 72.0 |
+| case_168 | PASS | 5 | 5 | 5 |  |
 | case_169 | PASS | 5 | 5 | 5 |  |
 | case_170 | PASS | 5 | 5 | 5 |  |
 | case_171 | PASS | 5 | 5 | 5 |  |
@@ -250,7 +250,7 @@
 | case_336 | PASS | 5 | 5 | 5 |  |
 | case_337 | PASS | 5 | 5 | 5 |  |
 | case_339 | PASS | 5 | 5 | 5 |  |
-| case_340 | FAIL | 1 | 1 | 1 | scope cap exceeded scope_855: 145.0 > 0.0 |
+| case_340 | PASS | 5 | 5 | 5 |  |
 | case_342 | PASS | 5 | 5 | 5 |  |
 | case_343 | PASS | 5 | 5 | 5 |  |
 | case_346 | PASS | 5 | 5 | 5 |  |
@@ -275,7 +275,7 @@
 | case_370 | PASS | 5 | 5 | 5 |  |
 | case_371 | PASS | 5 | 5 | 5 |  |
 | case_372 | PASS | 5 | 5 | 5 |  |
-| case_374 | FAIL | 1 | 1 | 1 | funded (ad_34,scope_305) despite secondary limit failure |
+| case_374 | PASS | 5 | 5 | 5 |  |
 | case_375 | PASS | 5 | 5 | 5 |  |
 | case_376 | PASS | 5 | 5 | 5 |  |
 | case_377 | PASS | 5 | 5 | 5 |  |
@@ -443,7 +443,7 @@
 | case_568 | PASS | 5 | 5 | 5 |  |
 | case_569 | PASS | 5 | 5 | 5 |  |
 | case_570 | PASS | 5 | 5 | 5 |  |
-| case_571 | FAIL | 1 | 1 | 1 | ad_limit exceeded (ad_23,scope_628): 68.0 > 67.0 |
+| case_571 | PASS | 5 | 5 | 5 |  |
 | case_572 | PASS | 5 | 5 | 5 |  |
 | case_573 | PASS | 5 | 5 | 5 |  |
 | case_574 | PASS | 5 | 5 | 5 |  |
@@ -495,7 +495,7 @@
 | case_625 | PASS | 5 | 5 | 5 |  |
 | case_626 | PASS | 5 | 5 | 5 |  |
 | case_627 | PASS | 5 | 5 | 5 |  |
-| case_628 | FAIL | 1 | 1 | 1 | funded (ad_84,scope_1449) despite secondary limit failure |
+| case_628 | PASS | 5 | 5 | 5 |  |
 | case_629 | PASS | 5 | 5 | 5 |  |
 | case_631 | PASS | 5 | 5 | 5 |  |
 | case_632 | PASS | 5 | 5 | 5 |  |

@@ -319,7 +319,8 @@ class LLMClient:
         timeout_sec: float = 120.0,
     ) -> None:
         base = Path(__file__).resolve().parents[1]
-        self.cache_dir = Path(cache_dir) if cache_dir else base / ".cache" / "llm"
+        env_cache = os.environ.get("LLM_CACHE_DIR")
+        self.cache_dir = Path(cache_dir) if cache_dir else (Path(env_cache) if env_cache else base / ".cache" / "llm")
         self.cache_dir.mkdir(parents=True, exist_ok=True)
         self.usage_log_path = Path(usage_log_path) if usage_log_path else base / "traces" / "usage_log.jsonl"
         self.usage_log_path.parent.mkdir(parents=True, exist_ok=True)

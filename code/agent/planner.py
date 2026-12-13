@@ -272,6 +272,7 @@ def _compact_bundle_for_prompt(bundle: dict[str, Any]) -> dict[str, Any]:
                     "language",
                     "eligible",
                     "max_spend_usd",
+                    "remaining_capacity_usd",
                 )
             }
             for s in bundle["scopes"]["case_scopes"]
@@ -589,6 +590,7 @@ class CampaignPlanner:
             repair_prompt = (
                 "Your plan failed deterministic validation with these errors:\n"
                 + json.dumps(val_res["errors"], ensure_ascii=False)
+                + "\nIf a scope or ad_limit has cap $0.0, is ineligible, or fails secondary limits, remove its allocation and move that amount to unallocated_budget_usd so sum(allocations) + unallocated_budget_usd == budget_usd."
                 + "\nValid source_ids in ledger: "
                 + json.dumps(sorted(ledger.valid_sources.keys()))
                 + "\nFix ALL errors and return ONLY the repaired plan JSON."

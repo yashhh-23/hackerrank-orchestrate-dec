@@ -55,6 +55,45 @@ def detect_risk_flags(
     return sorted(set(flags))
 
 
+def _compact_critic_evidence(tool_outputs: dict[str, Any]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    qp = tool_outputs.get("query_performance")
+    if isinstance(qp, dict):
+        out["query_performance"] = [
+            {
+                "ad_id": p["ad_id"],
+                "scope_id": p["scope_id"],
+                "eligible": p["eligible"],
+                "lang": p.get("scope_language"),
+                "primary": p["primary"],
+                "secondary": p["secondary"],
+            }
+            for p in qp.get("placements") or []
+        ]
+    ab = tool_outputs.get("get_ab_test")
+    if isinstance(ab, dict):
+        out["ab_tests"] = [
+            {
+                "comparison_id": t["comparison_id"],
+                "isolates_single_element": t.get("isolates_single_element"),
+                "arms": [
+                    {
+                        "arm_id": a["arm_id"],
+                        "changed_element": a["changed_element"],
+                        "held_fixed": a["held_fixed"],
+                        "primary": a["primary"],
+                        "secondary": a["secondary"],
+                    }
+                    for a in t.get("arms") or []
+                ],
+            }
+            for t in ab.get("ab_tests") or []
+        ]
+    if "peer_benchmark" in tool_outputs:
+        out["peer_benchmark"] = tool_outputs["peer_benchmark"]
+    return out
+
+
 def run_critic(
     llm: LLMClient,
     bundle: dict[str, Any],
@@ -66,10 +105,12 @@ def run_critic(
     payload = {
         "risk_flags": risk_flags,
         "request": bundle["request"],
-        "scopes": bundle["scopes"]["case_scopes"],
+        "scopes": [
+            {k: s.get(k) for k in ("scope_id", "country", "region", "language", "eligible", "max_spend_usd")}
+            for s in bundle["scopes"]["case_scopes"]
+        ],
         "ad_limits": bundle["ad_limits"],
-        "campaign_ads": bundle["campaign_ads"],
-        "tool_evidence": tool_outputs,
+        "tool_evidence": _compact_critic_evidence(tool_outputs),
         "proposed_plan": plan,
     }
     resp = llm.chat(

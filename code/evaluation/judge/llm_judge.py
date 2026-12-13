@@ -174,7 +174,8 @@ def run_scoped_vlm_recheck(
         media_rel = ad.get("media_path") or ""
         if not media_rel:
             continue
-        media_abs = gt.dataset_dir / media_rel
+        first_rel = media_rel.splitlines()[0].strip()
+        media_abs = gt.dataset_dir / first_rel
         if not media_abs.exists():
             continue
 

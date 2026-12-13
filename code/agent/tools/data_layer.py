@@ -46,19 +46,16 @@ def is_provisional_outcome_def(defn: str | None) -> bool:
 def _latest_by_key(
     rows: list[dict[str, Any]],
     key_fields: tuple[str, ...],
-    order_fields: tuple[str, ...],
+    order_fields: tuple[str, ...] = (),
+    rank_fn: Any | None = None,
 ) -> dict[tuple[Any, ...], dict[str, Any]]:
     """Select the single latest snapshot per group using deterministic descending order."""
     grouped: dict[tuple[Any, ...], dict[str, Any]] = {}
+    scorer = rank_fn or (lambda r: tuple(str(r.get(f) or "") for f in order_fields))
     for row in rows:
         key = tuple(row[k] for k in key_fields)
         prev = grouped.get(key)
-        if prev is None:
-            grouped[key] = row
-            continue
-        cur_ord = tuple(str(row.get(f) or "") for f in order_fields)
-        prev_ord = tuple(str(prev.get(f) or "") for f in order_fields)
-        if cur_ord > prev_ord:
+        if prev is None or scorer(row) > scorer(prev):
             grouped[key] = row
     return grouped
 
@@ -251,15 +248,14 @@ class DataStore:
         card_path = (self.creative_cards_dir / f"{ad_id}.json").resolve()
         if not card_path.is_relative_to(self.creative_cards_dir.resolve()):
             raise ValueError(f"Unsafe ad_id path: {ad_id!r}")
+        card: dict[str, Any] | None = None
         if card_path.exists():
             try:
                 card = json.loads(card_path.read_text(encoding="utf-8"))
             except json.JSONDecodeError:
                 card = None
-            self._cards_cache[ad_id] = card
-            return card
-        self._cards_cache[ad_id] = None
-        return None
+        self._cards_cache[ad_id] = card
+        return card
 
     def get_campaign_ads(self, campaign_id: str) -> list[dict[str, Any]]:
         ads = []
@@ -285,26 +281,16 @@ class DataStore:
             for r in self.outcome_reports_by_delivery.get(delivery_id, [])
             if r["reported_on"] <= as_of
         ]
-        grouped: dict[tuple[str, str], dict[str, Any]] = {}
-        for row in rows:
-            key = (row["delivery_id"], row["event"])
-            prev = grouped.get(key)
-            cur_rank = (
-                0 if is_provisional_outcome_def(row.get("measurement_definition")) else 1,
-                str(row.get("reported_on") or ""),
-                str(row.get("report_id") or ""),
-            )
-            if prev is None:
-                grouped[key] = row
-                continue
-            prev_rank = (
-                0 if is_provisional_outcome_def(prev.get("measurement_definition")) else 1,
-                str(prev.get("reported_on") or ""),
-                str(prev.get("report_id") or ""),
-            )
-            if cur_rank > prev_rank:
-                grouped[key] = row
-        return sorted(grouped.values(), key=lambda r: (r["stage"], r["event"]))
+        latest = _latest_by_key(
+            rows,
+            key_fields=("delivery_id", "event"),
+            rank_fn=lambda r: (
+                0 if is_provisional_outcome_def(r.get("measurement_definition")) else 1,
+                str(r.get("reported_on") or ""),
+                str(r.get("report_id") or ""),
+            ),
+        )
+        return sorted(latest.values(), key=lambda r: (r["stage"], r["event"]))
 
     def get_latest_secondary_reports(
         self, delivery_id: str, as_of: str

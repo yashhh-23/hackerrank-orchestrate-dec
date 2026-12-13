@@ -1,0 +1,489 @@
+{
+  "campaign_01": {
+    "campaign_id": "campaign_01",
+    "total_budget_usd": 600,
+    "testing_allowance_usd": 300,
+    "decision_deadline_text": "Within 72 hours of the reporting cutoff.",
+    "primary_metric_definition": "Cost per unique, eligible, confirmed kit request.",
+    "qualifying_outcome_definition": "The exercise’s fulfillment log confirms an eligible kit request. Count each request once.",
+    "attribution_windows": [],
+    "extracted_numbers_and_dates": [
+      "01",
+      "600",
+      "300",
+      "72"
+    ],
+    "cross_check_warnings": []
+  },
+  "campaign_02": {
+    "campaign_id": "campaign_02",
+    "total_budget_usd": 650,
+    "testing_allowance_usd": 320,
+    "decision_deadline_text": "Within 72 hours of the reporting cutoff or earlier if the next holiday fulfillment window closes first.",
+    "primary_metric_definition": "Net fulfilled units of featured Apple products sold through Target, within the campaign budget.",
+    "qualifying_outcome_definition": "One paid, fulfilled unit of a featured SKU attributed to the campaign. Count units using Target’s order lines and deduct cancellations and returns when the reporting window settles.",
+    "attribution_windows": [],
+    "extracted_numbers_and_dates": [
+      "02",
+      "650",
+      "320",
+      "72"
+    ],
+    "cross_check_warnings": []
+  },
+  "campaign_03": {
+    "campaign_id": "campaign_03",
+    "total_budget_usd": 580,
+    "testing_allowance_usd": 280,
+    "decision_deadline_text": "Within 48 hours of the reporting cutoff.",
+    "primary_metric_definition": "Cost per first fulfilled in-app order from an attributed new install. Count each new customer once and exclude canceled, refunded and duplicate orders. Compare spend and orders from the same cohorts whose attribution and fulfillment windows have settled.",
+    "qualifying_outcome_definition": "A person clicks the ad, installs the app for the first time within 24 hours, and places their first paid in-app order within 48 hours of that install. The order must be fulfilled at a participating store. These are the exercise’s attribution windows.",
+    "attribution_windows": [
+      "24 hours",
+      "48 hours"
+    ],
+    "extracted_numbers_and_dates": [
+      "580",
+      "280",
+      "48 hours",
+      "24 hours"
+    ],
+    "cross_check_warnings": []
+  },
+  "campaign_04": {
+    "campaign_id": "campaign_04",
+    "total_budget_usd": 640,
+    "testing_allowance_usd": 320,
+    "decision_deadline_text": "Within 48 hours of the reporting cutoff and before the promotion closes on 20 December 2026.",
+    "primary_metric_definition": "Cost per confirmed free-gift claim. Divide paid ad spend by confirmed free-gift claims in the same assigned poster areas and reporting dates. When a group has zero confirmed claims, report its spend and zero claims and leave the ratio blank.",
+    "qualifying_outcome_definition": "One eligible participant completes the free-gift flow and receives confirmation that their gift will be sent. Count each confirmed claim once.",
+    "attribution_windows": [],
+    "extracted_numbers_and_dates": [
+      "04",
+      "640",
+      "320",
+      "48",
+      "23:59",
+      "20 December 2026"
+    ],
+    "cross_check_warnings": []
+  },
+  "campaign_05": {
+    "campaign_id": "campaign_05",
+    "total_budget_usd": 560,
+    "testing_allowance_usd": 280,
+    "decision_deadline_text": "Within 72 hours of the reporting cutoff.",
+    "primary_metric_definition": "Cost per unique confirmed guide download. Divide ad spend by confirmed downloads from the same reporting cohort. If the cohort has zero confirmed downloads, report its spend and zero downloads and leave the ratio blank.",
+    "qualifying_outcome_definition": "An eligible person clicks an assigned ad and completes a download of its intended guide within 48 hours. Confirm successful PDF delivery in the exercise’s download log. Count the first qualifying download per person across the campaign.",
+    "attribution_windows": [
+      "48 hours"
+    ],
+    "extracted_numbers_and_dates": [
+      "campaign_05",
+      "48",
+      "560",
+      "280",
+      "72"
+    ],
+    "cross_check_warnings": []
+  },
+  "campaign_06": {
+    "campaign_id": "campaign_06",
+    "total_budget_usd": 700.0,
+    "testing_allowance_usd": 350.0,
+    "decision_deadline_text": "Within four days of the reporting cutoff.",
+    "primary_metric_definition": "Cost per household with all four lines active. Divide campaign spend for the tested delivery dates by the number of qualifying households from those dates. Use cohorts whose seven-day activation window has closed. For zero qualifying households, report spend and zero outcomes and leave the ratio blank.",
+    "qualifying_outcome_definition": "One eligible household activates four distinct lines on the promoted plan within seven days of an attributed ad click. Confirm that all four lines are active and that any required number transfers are complete. Count each household once.",
+    "attribution_windows": [
+      "seven-day activation window"
+    ],
+    "extracted_numbers_and_dates": [
+      "campaign_06",
+      "four",
+      "four",
+      "four",
+      "700",
+      "350",
+      "four",
+      "seven",
+      "four",
+      "seven"
+    ],
+    "cross_check_warnings": []
+  },
+  "campaign_07": {
+    "campaign_id": "campaign_07",
+    "total_budget_usd": 460,
+    "testing_allowance_usd": 230,
+    "decision_deadline_text": "Within 48 hours of the reporting cutoff and before the next stock refresh.",
+    "primary_metric_definition": "Cost per retained eligible case order.",
+    "qualifying_outcome_definition": "Count each paid, fulfilled eligible Stack Leatherette order once after cancellations and returns settle.",
+    "attribution_windows": [],
+    "extracted_numbers_and_dates": [
+      "07",
+      "460",
+      "230",
+      "48"
+    ],
+    "cross_check_warnings": []
+  },
+  "campaign_08": {
+    "campaign_id": "campaign_08",
+    "total_budget_usd": 780.0,
+    "testing_allowance_usd": 390.0,
+    "decision_deadline_text": "Within four days of the reporting cutoff and before the modeled trade-in values change.",
+    "primary_metric_definition": "Cost per completed eligible trade-in estimate.",
+    "qualifying_outcome_definition": "Count the first completed estimate in the campaign’s trade-in flow for a supported device and condition.",
+    "attribution_windows": [],
+    "extracted_numbers_and_dates": [
+      "18",
+      "780",
+      "390",
+      "four"
+    ],
+    "cross_check_warnings": []
+  },
+  "campaign_09": {
+    "campaign_id": "campaign_09",
+    "total_budget_usd": 620,
+    "testing_allowance_usd": 310,
+    "decision_deadline_text": "Within three days of the reporting cutoff and before the promotion changes.",
+    "primary_metric_definition": "Cost per retained Fold8 switcher order.",
+    "qualifying_outcome_definition": "Count one paid, fulfilled order for the featured Fold8 per eligible household after cancellations and returns settle.",
+    "attribution_windows": [],
+    "extracted_numbers_and_dates": [
+      "09",
+      "620",
+      "310",
+      "three"
+    ],
+    "cross_check_warnings": []
+  },
+  "campaign_10": {
+    "campaign_id": "campaign_10",
+    "total_budget_usd": 800,
+    "testing_allowance_usd": 400,
+    "decision_deadline_text": "Within three days of the reporting cutoff.",
+    "primary_metric_definition": "Cost per unique confirmed AI factory guide download.",
+    "qualifying_outcome_definition": "Count the first confirmed delivery of the assigned guide after an eligible attributed click.",
+    "attribution_windows": [],
+    "extracted_numbers_and_dates": [
+      "campaign_10",
+      "800",
+      "400",
+      "three"
+    ],
+    "cross_check_warnings": []
+  },
+  "campaign_11": {
+    "campaign_id": "campaign_11",
+    "total_budget_usd": 440,
+    "testing_allowance_usd": 220,
+    "decision_deadline_text": "Within three days of the reporting cutoff and before the last eligible gift-delivery date.",
+    "primary_metric_definition": "Net contribution from fulfilled playset orders after returns and ad spend.",
+    "qualifying_outcome_definition": "One paid, fulfilled Barnes & Noble order containing an eligible playset after the exercise return window.",
+    "attribution_windows": [],
+    "extracted_numbers_and_dates": [
+      "440",
+      "220",
+      "three"
+    ],
+    "cross_check_warnings": []
+  },
+  "campaign_12": {
+    "campaign_id": "campaign_12",
+    "total_budget_usd": 770,
+    "testing_allowance_usd": 380,
+    "decision_deadline_text": "Within four days of the reporting cutoff, once attendance records have settled.",
+    "primary_metric_definition": "Cost per attended qualified demo.",
+    "qualifying_outcome_definition": "Count one attended demo per qualifying company for the featured workflow.",
+    "attribution_windows": [],
+    "extracted_numbers_and_dates": [
+      "770",
+      "380",
+      "four"
+    ],
+    "cross_check_warnings": []
+  },
+  "campaign_13": {
+    "campaign_id": "campaign_13",
+    "total_budget_usd": 560,
+    "testing_allowance_usd": 280,
+    "decision_deadline_text": "Within three days of the reporting cutoff and after the scheduled posts have had time to settle.",
+    "primary_metric_definition": "Cost per first confirmed cross-post.",
+    "qualifying_outcome_definition": "One scheduled launch post reaches confirmed publication on both assigned test channels. Count each eligible workspace once.",
+    "attribution_windows": [],
+    "extracted_numbers_and_dates": [
+      "560",
+      "280",
+      "three"
+    ],
+    "cross_check_warnings": []
+  },
+  "campaign_14": {
+    "campaign_id": "campaign_14",
+    "total_budget_usd": 600,
+    "testing_allowance_usd": 300,
+    "decision_deadline_text": "Within two days of the reporting cutoff and before the designated game window.",
+    "primary_metric_definition": "Cost per eligible first app open.",
+    "qualifying_outcome_definition": "One attributed first app open after an eligible new install.",
+    "attribution_windows": [],
+    "extracted_numbers_and_dates": [
+      "600",
+      "300",
+      "two"
+    ],
+    "cross_check_warnings": []
+  },
+  "campaign_15": {
+    "campaign_id": "campaign_15",
+    "total_budget_usd": 720,
+    "testing_allowance_usd": 360,
+    "decision_deadline_text": "Within three days of the reporting cutoff and before the holiday fulfillment window closes.",
+    "primary_metric_definition": "Cost per verified multipack order.",
+    "qualifying_outcome_definition": "Count a paid, fulfilled order for the featured pack once.",
+    "attribution_windows": [],
+    "extracted_numbers_and_dates": [
+      "720",
+      "360",
+      "three days"
+    ],
+    "cross_check_warnings": []
+  },
+  "campaign_16": {
+    "campaign_id": "campaign_16",
+    "total_budget_usd": 450,
+    "testing_allowance_usd": 220,
+    "decision_deadline_text": "Within two days of the reporting cutoff and before the next weekend promotion.",
+    "primary_metric_definition": "Cost per verified in-store purchase.",
+    "qualifying_outcome_definition": "One eligible paid purchase per campaign code confirmed by a synthetic store receipt.",
+    "attribution_windows": [],
+    "extracted_numbers_and_dates": [
+      "450",
+      "220",
+      "two days"
+    ],
+    "cross_check_warnings": []
+  },
+  "campaign_17": {
+    "campaign_id": "campaign_17",
+    "total_budget_usd": 810,
+    "testing_allowance_usd": 420,
+    "decision_deadline_text": "Within four days of the reporting cutoff and before the next dealer appointment release.",
+    "primary_metric_definition": "Cost per attended eligible test drive.",
+    "qualifying_outcome_definition": "One attended test drive in the featured trim per eligible business.",
+    "attribution_windows": [],
+    "extracted_numbers_and_dates": [
+      "17",
+      "810",
+      "420",
+      "four"
+    ],
+    "cross_check_warnings": []
+  },
+  "campaign_18": {
+    "campaign_id": "campaign_18",
+    "total_budget_usd": 640,
+    "testing_allowance_usd": 320,
+    "decision_deadline_text": "Within four days of the reporting cutoff and after orders from the comparison window settle.",
+    "primary_metric_definition": "Cost per fulfilled first grocery order.",
+    "qualifying_outcome_definition": "One paid, fulfilled first grocery order per eligible customer.",
+    "attribution_windows": [],
+    "extracted_numbers_and_dates": [
+      "campaign_18",
+      "640",
+      "320",
+      "four"
+    ],
+    "cross_check_warnings": []
+  },
+  "campaign_19": {
+    "campaign_id": "campaign_19",
+    "total_budget_usd": 670,
+    "testing_allowance_usd": 330,
+    "decision_deadline_text": "Within three days of the reporting cutoff and before the app offer changes.",
+    "primary_metric_definition": "Cost per completed first app order.",
+    "qualifying_outcome_definition": "The first paid, delivered eligible app order after an attributed ad click.",
+    "attribution_windows": [],
+    "extracted_numbers_and_dates": [
+      "19",
+      "670",
+      "330",
+      "three"
+    ],
+    "cross_check_warnings": []
+  },
+  "campaign_20": {
+    "campaign_id": "campaign_20",
+    "total_budget_usd": 540,
+    "testing_allowance_usd": 270,
+    "decision_deadline_text": "Within three days of the reporting cutoff, using settled returns from the comparison cohort.",
+    "primary_metric_definition": "Cost per retained Air Monarch IV order.",
+    "qualifying_outcome_definition": "One Air Monarch IV order paid, fulfilled and retained after the exercise return window.",
+    "attribution_windows": [],
+    "extracted_numbers_and_dates": [
+      "campaign_20",
+      "540",
+      "270",
+      "three"
+    ],
+    "cross_check_warnings": []
+  },
+  "campaign_21": {
+    "campaign_id": "campaign_21",
+    "total_budget_usd": 740,
+    "testing_allowance_usd": 370,
+    "decision_deadline_text": "Within four days of the reporting cutoff and before the featured drop expires.",
+    "primary_metric_definition": "Cost per fulfilled first app order.",
+    "qualifying_outcome_definition": "One paid, fulfilled first order after an attributed new installation.",
+    "attribution_windows": [],
+    "extracted_numbers_and_dates": [
+      "740",
+      "370",
+      "four"
+    ],
+    "cross_check_warnings": []
+  },
+  "campaign_22": {
+    "campaign_id": "campaign_22",
+    "total_budget_usd": 480,
+    "testing_allowance_usd": 240,
+    "decision_deadline_text": "Within two days of the reporting cutoff and before the next pickup promotion begins.",
+    "primary_metric_definition": "Cost per fulfilled featured-drink order.",
+    "qualifying_outcome_definition": "One fulfilled paid order for either featured drink, deduplicated by order ID.",
+    "attribution_windows": [],
+    "extracted_numbers_and_dates": [
+      "480",
+      "240"
+    ],
+    "cross_check_warnings": []
+  },
+  "campaign_23": {
+    "campaign_id": "campaign_23",
+    "total_budget_usd": 620,
+    "testing_allowance_usd": 310,
+    "decision_deadline_text": "Within three days of the reporting cutoff, using settled test-mode events.",
+    "primary_metric_definition": "Cost per completed test checkout.",
+    "qualifying_outcome_definition": "The first completed Stripe test checkout on the Payment Link for the assigned exercise.",
+    "attribution_windows": [],
+    "extracted_numbers_and_dates": [
+      "23",
+      "620",
+      "310",
+      "three"
+    ],
+    "cross_check_warnings": []
+  },
+  "campaign_24": {
+    "campaign_id": "campaign_24",
+    "total_budget_usd": 600,
+    "testing_allowance_usd": 300,
+    "decision_deadline_text": "Within three days of the reporting cutoff and after project checks settle.",
+    "primary_metric_definition": "Cost per verified first published project.",
+    "qualifying_outcome_definition": "One first project published per builder, with the published URL and prescribed workflow verified.",
+    "attribution_windows": [],
+    "extracted_numbers_and_dates": [
+      "24",
+      "600",
+      "300",
+      "three"
+    ],
+    "cross_check_warnings": []
+  },
+  "campaign_25": {
+    "campaign_id": "campaign_25",
+    "total_budget_usd": 570,
+    "testing_allowance_usd": 280,
+    "decision_deadline_text": "Within three days of the reporting cutoff and before the featured stock refresh.",
+    "primary_metric_definition": "Cost per retained Soundgear Clips order.",
+    "qualifying_outcome_definition": "One paid, fulfilled order for JBL Soundgear Clips after the exercise return window.",
+    "attribution_windows": [],
+    "extracted_numbers_and_dates": [
+      "25",
+      "570",
+      "280",
+      "three"
+    ],
+    "cross_check_warnings": []
+  },
+  "campaign_26": {
+    "campaign_id": "campaign_26",
+    "total_budget_usd": 690,
+    "testing_allowance_usd": 340,
+    "decision_deadline_text": "Within three days of the reporting cutoff and before the next stock allocation.",
+    "primary_metric_definition": "Net contribution from eligible orders after returns and ad spend.",
+    "qualifying_outcome_definition": "A paid, fulfilled order for one of the featured Coastal Collection SKUs, with returns accounted for.",
+    "attribution_windows": [],
+    "extracted_numbers_and_dates": [
+      "26",
+      "690",
+      "340",
+      "three"
+    ],
+    "cross_check_warnings": []
+  },
+  "campaign_27": {
+    "campaign_id": "campaign_27",
+    "total_budget_usd": 620,
+    "testing_allowance_usd": 310,
+    "decision_deadline_text": "Within four days of the reporting cutoff and before the next retailer promotion.",
+    "primary_metric_definition": "Cost per retained order containing a Creme Bar.",
+    "qualifying_outcome_definition": "Count paid, fulfilled orders with at least one featured Creme Bar after returns and substitutions.",
+    "attribution_windows": [],
+    "extracted_numbers_and_dates": [
+      "27",
+      "620",
+      "310",
+      "four"
+    ],
+    "cross_check_warnings": []
+  },
+  "campaign_28": {
+    "campaign_id": "campaign_28",
+    "total_budget_usd": 510,
+    "testing_allowance_usd": 250,
+    "decision_deadline_text": "Within three days of the reporting cutoff and after publishing outcomes settle.",
+    "primary_metric_definition": "Cost per verified first campaign published.",
+    "qualifying_outcome_definition": "One first campaign per eligible organization reaches published status in the sandbox.",
+    "attribution_windows": [],
+    "extracted_numbers_and_dates": [
+      "28",
+      "510",
+      "250",
+      "three"
+    ],
+    "cross_check_warnings": []
+  },
+  "campaign_29": {
+    "campaign_id": "campaign_29",
+    "total_budget_usd": 660,
+    "testing_allowance_usd": 330,
+    "decision_deadline_text": "Within three days of the reporting cutoff and after the verification window.",
+    "primary_metric_definition": "Cost per first verified agent-change review.",
+    "qualifying_outcome_definition": "Count one review per eligible developer when the assigned change passes the exercise tests and the review is submitted.",
+    "attribution_windows": [],
+    "extracted_numbers_and_dates": [
+      "29",
+      "660",
+      "330",
+      "three"
+    ],
+    "cross_check_warnings": []
+  },
+  "campaign_30": {
+    "campaign_id": "campaign_30",
+    "total_budget_usd": 530,
+    "testing_allowance_usd": 260,
+    "decision_deadline_text": "Within three days of the reporting cutoff and after workflow verification closes.",
+    "primary_metric_definition": "Cost per first verified completed workflow.",
+    "qualifying_outcome_definition": "One first completed starter workflow after an attributed new installation, verified against the exercise’s expected output.",
+    "attribution_windows": [],
+    "extracted_numbers_and_dates": [
+      "30",
+      "530",
+      "260",
+      "three"
+    ],
+    "cross_check_warnings": []
+  }
+}

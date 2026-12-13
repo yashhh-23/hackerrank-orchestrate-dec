@@ -37,6 +37,72 @@ def _ms_to_mmss(ms: int) -> str:
     return f"{secs // 60:02d}:{secs % 60:02d}"
 
 
+def _pool_primary_metric(
+    *,
+    objective: str,
+    total_spend: float,
+    confirmed_spend: float,
+    confirmed_outcomes: int,
+    has_confirmed: bool,
+    statuses: set[str],
+    outcome_value_usd: float | None,
+    incentive_cost_usd: float | None,
+) -> dict[str, Any]:
+    unit = "USD" if objective in ("cost_per_outcome", "net_value") else "outcomes"
+    if "pending" in statuses:
+        return calc_metrics(objective, total_spend, None)
+    if "partial_window" in statuses:
+        return {"name": objective, "value": None, "unit": unit, "status": "partial_window"}
+    if not has_confirmed:
+        return {"name": objective, "value": None, "unit": unit, "status": "unavailable"}
+    primary = calc_metrics(
+        objective=objective,
+        spend_usd=confirmed_spend,
+        outcomes=confirmed_outcomes,
+        outcome_value_usd=outcome_value_usd,
+        incentive_cost_usd=incentive_cost_usd,
+    )
+    if len(statuses) > 1:
+        primary["note"] = f"Pooled only confirmed deliveries; mixed statuses={sorted(statuses)}"
+    return primary
+
+
+def _pool_secondary_metric(
+    *,
+    metric: str,
+    operator: str,
+    limit_pct: float,
+    statuses: set[str],
+    has_confirmed: bool,
+    num: int,
+    den: int,
+) -> dict[str, Any]:
+    base: dict[str, Any] = {
+        "name": metric,
+        "value": None,
+        "unit": "percent",
+        "operator": operator,
+        "limit": limit_pct,
+        "meets_limit": None,
+    }
+    if "pending" in statuses:
+        return {**base, "status": "pending"}
+    if not has_confirmed or den <= 0:
+        return {**base, "status": "unavailable"}
+    sec_val = round(100.0 * num / den, 2)
+    result = {
+        **base,
+        "value": sec_val,
+        "status": "confirmed",
+        "meets_limit": evaluate_secondary_limit(sec_val, operator, limit_pct),
+        "numerator": num,
+        "denominator": den,
+    }
+    if len(statuses) > 1:
+        result["note"] = f"Pooled only confirmed deliveries; mixed statuses={sorted(statuses)}"
+    return result
+
+
 def _summarize_delivery_group(
     deliveries: list[dict[str, Any]],
     store: DataStore,
@@ -99,85 +165,28 @@ def _summarize_delivery_group(
             }
         )
 
-    # Pooled primary metric
-    if has_confirmed_outcome and len(outcome_statuses) == 1:
-        primary = calc_metrics(
-            objective=objective,
-            spend_usd=confirmed_spend,
-            outcomes=confirmed_outcomes,
-            outcome_value_usd=outcome_value_usd,
-            incentive_cost_usd=incentive_cost_usd,
-        )
-    elif "pending" in outcome_statuses:
-        primary = calc_metrics(objective, sum(float(d["spend_usd"]) for d in deliveries), None)
-    elif "partial_window" in outcome_statuses:
-        unit = "USD" if objective in ("cost_per_outcome", "net_value") else "outcomes"
-        primary = {"name": objective, "value": None, "unit": unit, "status": "partial_window"}
-    elif has_confirmed_outcome:
-        # Mixed confirmed + pending/unavailable deliveries: report confirmed subset clearly
-        primary = calc_metrics(
-            objective=objective,
-            spend_usd=confirmed_spend,
-            outcomes=confirmed_outcomes,
-            outcome_value_usd=outcome_value_usd,
-            incentive_cost_usd=incentive_cost_usd,
-        )
-        primary["note"] = f"Pooled only confirmed deliveries; mixed statuses={sorted(outcome_statuses)}"
-    else:
-        unit = "USD" if objective in ("cost_per_outcome", "net_value") else "outcomes"
-        primary = {"name": objective, "value": None, "unit": unit, "status": "unavailable"}
-
-    # Pooled secondary metric
-    if has_confirmed_sec and sec_den > 0 and len(sec_statuses) == 1:
-        sec_val = round(100.0 * sec_num / sec_den, 2)
-        secondary = {
-            "name": secondary_metric,
-            "value": sec_val,
-            "unit": "percent",
-            "status": "confirmed",
-            "operator": secondary_operator,
-            "limit": secondary_limit_pct,
-            "meets_limit": evaluate_secondary_limit(sec_val, secondary_operator, secondary_limit_pct),
-            "numerator": sec_num,
-            "denominator": sec_den,
-        }
-    elif "pending" in sec_statuses:
-        secondary = {
-            "name": secondary_metric,
-            "value": None,
-            "unit": "percent",
-            "status": "pending",
-            "operator": secondary_operator,
-            "limit": secondary_limit_pct,
-            "meets_limit": None,
-        }
-    elif has_confirmed_sec and sec_den > 0:
-        sec_val = round(100.0 * sec_num / sec_den, 2)
-        secondary = {
-            "name": secondary_metric,
-            "value": sec_val,
-            "unit": "percent",
-            "status": "confirmed",
-            "operator": secondary_operator,
-            "limit": secondary_limit_pct,
-            "meets_limit": evaluate_secondary_limit(sec_val, secondary_operator, secondary_limit_pct),
-            "numerator": sec_num,
-            "denominator": sec_den,
-            "note": f"Pooled only confirmed deliveries; mixed statuses={sorted(sec_statuses)}",
-        }
-    else:
-        secondary = {
-            "name": secondary_metric,
-            "value": None,
-            "unit": "percent",
-            "status": "unavailable",
-            "operator": secondary_operator,
-            "limit": secondary_limit_pct,
-            "meets_limit": None,
-        }
-
+    total_spend = sum(float(d["spend_usd"]) for d in deliveries)
+    primary = _pool_primary_metric(
+        objective=objective,
+        total_spend=total_spend,
+        confirmed_spend=confirmed_spend,
+        confirmed_outcomes=confirmed_outcomes,
+        has_confirmed=has_confirmed_outcome,
+        statuses=outcome_statuses,
+        outcome_value_usd=outcome_value_usd,
+        incentive_cost_usd=incentive_cost_usd,
+    )
+    secondary = _pool_secondary_metric(
+        metric=secondary_metric,
+        operator=secondary_operator,
+        limit_pct=secondary_limit_pct,
+        statuses=sec_statuses,
+        has_confirmed=has_confirmed_sec,
+        num=sec_num,
+        den=sec_den,
+    )
     return {
-        "spend_usd_total": round(sum(float(d["spend_usd"]) for d in deliveries), 2),
+        "spend_usd_total": round(total_spend, 2),
         "confirmed_spend_usd": round(confirmed_spend, 2),
         "confirmed_outcomes": confirmed_outcomes if has_confirmed_outcome else None,
         "primary": primary,
@@ -243,6 +252,29 @@ def query_performance(
     }
 
 
+_MULTI_ELEMENT_MARKERS = (
+    "several",
+    "multiple",
+    "differ in more than one",
+    "different audience",
+    "different placement",
+    "different offer",
+    "both ",
+    "also reports",
+    "different advertised",
+)
+
+
+def _isolates_single_element(arm_summaries: list[dict[str, Any]]) -> bool:
+    combined_changed = " ".join(a["changed_element"] for a in arm_summaries).lower()
+    combined_fixed = " ".join(a["held_fixed"] for a in arm_summaries).lower()
+    return (
+        bool(combined_fixed.strip())
+        and not any(m in combined_changed for m in _MULTI_ELEMENT_MARKERS)
+        and " and " not in combined_changed.split("changed from")[0]
+    )
+
+
 def get_ab_test(
     store: DataStore,
     request: dict[str, Any],
@@ -250,7 +282,6 @@ def get_ab_test(
     """Return as_of-gated A/B comparisons relevant to the case's scopes or campaign ads."""
     as_of = request["as_of"]
     case_scope_ids = {s["scope_id"] for s in store.scopes_by_case.get(request["case_id"], [])}
-    campaign_ad_ids = {a["ad_id"] for a in store.ads_by_campaign.get(request["campaign_id"], [])}
 
     tests_by_id: dict[str, list[dict[str, Any]]] = {}
     for row in store.ab_tests_all:
@@ -267,11 +298,7 @@ def get_ab_test(
         ):
             continue
         # Only include tests that touch at least one delivery in this case's scopes
-        in_case = any(
-            store.deliveries_by_id[r["delivery_id"]]["scope_id"] in case_scope_ids
-            for r in rows
-        )
-        if not in_case:
+        if not any(store.deliveries_by_id[r["delivery_id"]]["scope_id"] in case_scope_ids for r in rows):
             continue
 
         arms_map: dict[str, list[dict[str, Any]]] = {}
@@ -306,37 +333,41 @@ def get_ab_test(
                 }
             )
 
-        changed_texts = [a["changed_element"] for a in arm_summaries]
-        fixed_texts = [a["held_fixed"] for a in arm_summaries]
-        combined_changed = " ".join(changed_texts).lower()
-        combined_fixed = " ".join(fixed_texts).lower()
-        multi_markers = (
-            "several",
-            "multiple",
-            "differ in more than one",
-            "different audience",
-            "different placement",
-            "different offer",
-            "both ",
-            "also reports",
-            "different advertised",
-        )
-        isolates_single = (
-            bool(combined_fixed.strip())
-            and not any(m in combined_changed for m in multi_markers)
-            and " and " not in combined_changed.split("changed from")[0]
-        )
-
         results.append(
             {
                 "comparison_id": comp_id,
                 "reported_on": max(r["reported_on"] for r in rows),
-                "isolates_single_element": isolates_single,
+                "isolates_single_element": _isolates_single_element(arm_summaries),
                 "arms": arm_summaries,
             }
         )
 
     return {"case_id": request["case_id"], "as_of": as_of, "ab_tests": results}
+
+
+def _format_video_segment(seg: dict[str, Any]) -> dict[str, Any]:
+    start_s = _ms_to_mmss(seg["segment_start_ms"])
+    end_s = _ms_to_mmss(seg["segment_end_ms"])
+    p_start = seg["playbacks_at_start"]
+    p_end = seg["playbacks_at_end"]
+    ret_pct = round(100.0 * p_end / p_start, 2) if p_start > 0 else None
+    ctr_pct = (
+        round(100.0 * seg["cta_clicks"] / p_start, 2)
+        if (seg["cta_clicks"] is not None and p_start > 0)
+        else None
+    )
+    return {
+        "segment_report_id": seg["segment_report_id"],
+        "time_range": f"{start_s}–{end_s}",
+        "segment_start_ms": seg["segment_start_ms"],
+        "segment_end_ms": seg["segment_end_ms"],
+        "playbacks_at_start": p_start,
+        "playbacks_at_end": p_end,
+        "retention_pct": ret_pct,
+        "cta_clicks": seg["cta_clicks"],
+        "cta_click_rate_pct": ctr_pct,
+        "reported_on": seg["reported_on"],
+    }
 
 
 def get_video_segments(
@@ -364,34 +395,12 @@ def get_video_segments(
         if not segs:
             continue
         segs.sort(key=lambda s: (s["segment_start_ms"], s["segment_end_ms"], s["segment_report_id"]))
-        formatted = []
-        for s in segs:
-            start_s = _ms_to_mmss(s["segment_start_ms"])
-            end_s = _ms_to_mmss(s["segment_end_ms"])
-            p_start = s["playbacks_at_start"]
-            p_end = s["playbacks_at_end"]
-            ret_pct = round(100.0 * p_end / p_start, 2) if p_start > 0 else None
-            ctr_pct = round(100.0 * s["cta_clicks"] / p_start, 2) if (s["cta_clicks"] is not None and p_start > 0) else None
-            formatted.append(
-                {
-                    "segment_report_id": s["segment_report_id"],
-                    "time_range": f"{start_s}–{end_s}",
-                    "segment_start_ms": s["segment_start_ms"],
-                    "segment_end_ms": s["segment_end_ms"],
-                    "playbacks_at_start": p_start,
-                    "playbacks_at_end": p_end,
-                    "retention_pct": ret_pct,
-                    "cta_clicks": s["cta_clicks"],
-                    "cta_click_rate_pct": ctr_pct,
-                    "reported_on": s["reported_on"],
-                }
-            )
         segments_out.append(
             {
                 "delivery_id": d["delivery_id"],
                 "scope_id": d["scope_id"],
                 "delivery_date": d["delivery_date"],
-                "segments": formatted,
+                "segments": [_format_video_segment(s) for s in segs],
             }
         )
     return {"ad_id": ad_id, "as_of": as_of, "deliveries": segments_out}

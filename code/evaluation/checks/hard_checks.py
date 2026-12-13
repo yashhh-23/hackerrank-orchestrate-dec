@@ -40,6 +40,66 @@ def _is_provisional_def(defn: str | None) -> bool:
     return any(m in low for m in _PROVISIONAL_MARKERS)
 
 
+def _group_by(rows: list[dict[str, Any]], key: str) -> dict[str, list[dict[str, Any]]]:
+    grouped: dict[str, list[dict[str, Any]]] = {}
+    for row in rows:
+        grouped.setdefault(row[key], []).append(row)
+    return grouped
+
+
+def _parse_finite_float(raw: Any) -> float:
+    val = float(raw)
+    if not math.isfinite(val):
+        raise ValueError("non-finite")
+    return val
+
+
+def _extract_scope_id(obj: dict[str, Any]) -> str | None:
+    scope = obj.get("scope")
+    return scope.get("scope_id") if isinstance(scope, dict) else None
+
+
+def _pool_gt_primary(
+    obj: str,
+    out_statuses: set[str],
+    c_spend: float,
+    c_outcomes: int,
+    ov: float | None,
+    ic: float | None,
+) -> dict[str, Any]:
+    if "pending" in out_statuses:
+        return {"value": None, "status": "pending"}
+    if "partial_window" in out_statuses:
+        return {"value": None, "status": "partial_window"}
+    if "confirmed" not in out_statuses:
+        return {"value": None, "status": "unavailable"}
+    if obj == "cost_per_outcome":
+        return (
+            {"value": round(c_spend / c_outcomes, 2), "status": "confirmed"}
+            if c_outcomes > 0
+            else {"value": None, "status": "unavailable"}
+        )
+    if obj == "max_confirmed_outcomes":
+        return {"value": c_outcomes, "status": "confirmed"}
+    return {"value": round(c_outcomes * ((ov or 0.0) - (ic or 0.0)) - c_spend, 2), "status": "confirmed"}
+
+
+def _pool_gt_secondary(
+    sec_statuses: set[str],
+    s_num: int,
+    s_den: int,
+    sec_op: str,
+    sec_lim: float,
+) -> dict[str, Any]:
+    if "pending" in sec_statuses:
+        return {"value": None, "status": "pending", "meets_limit": None}
+    if "confirmed" not in sec_statuses or s_den <= 0:
+        return {"value": None, "status": "unavailable", "meets_limit": None}
+    s_val = round(100.0 * s_num / s_den, 2)
+    meets = (s_val <= sec_lim + 1e-9) if sec_op == "<=" else (s_val >= sec_lim - 1e-9)
+    return {"value": s_val, "status": "confirmed", "meets_limit": meets}
+
+
 class RawGroundTruth:
     """Independent ground-truth evidence builder directly from dataset/ SQLite & CSVs."""
 
@@ -47,33 +107,22 @@ class RawGroundTruth:
         self.dataset_dir = Path(dataset_dir)
         self.ads = {r["ad_id"]: r for r in self._q("ads.sqlite", "ads")}
         self.scopes = {r["scope_id"]: r for r in self._q("case_scopes.sqlite", "case_scopes")}
-        self.scopes_by_case: dict[str, list[dict[str, Any]]] = {}
-        for s in self.scopes.values():
-            if s["case_id"]:
-                self.scopes_by_case.setdefault(s["case_id"], []).append(s)
+        self.scopes_by_case = _group_by([s for s in self.scopes.values() if s["case_id"]], "case_id")
 
         self.ad_limits = self._q("ad_limits.sqlite", "ad_limits")
         self.deliveries = {r["delivery_id"]: r for r in self._q("delivery_report.sqlite", "delivery_report")}
-        self.deliveries_by_scope: dict[str, list[dict[str, Any]]] = {}
-        for d in self.deliveries.values():
-            self.deliveries_by_scope.setdefault(d["scope_id"], []).append(d)
+        self.deliveries_by_scope = _group_by(list(self.deliveries.values()), "scope_id")
 
         self.outcome_reports = self._q("outcome_reports.sqlite", "outcome_reports")
         self.outcomes_by_id = {r["report_id"]: r for r in self.outcome_reports}
-        self.outcomes_by_del: dict[str, list[dict[str, Any]]] = {}
-        for r in self.outcome_reports:
-            self.outcomes_by_del.setdefault(r["delivery_id"], []).append(r)
+        self.outcomes_by_del = _group_by(self.outcome_reports, "delivery_id")
 
         self.secondary_reports = self._q("secondary_reports.sqlite", "secondary_reports")
         self.secondaries_by_id = {r["report_id"]: r for r in self.secondary_reports}
-        self.secondaries_by_del: dict[str, list[dict[str, Any]]] = {}
-        for r in self.secondary_reports:
-            self.secondaries_by_del.setdefault(r["delivery_id"], []).append(r)
+        self.secondaries_by_del = _group_by(self.secondary_reports, "delivery_id")
 
         self.ab_tests = self._q("ab_tests.sqlite", "ab_tests")
-        self.ab_by_id: dict[str, list[dict[str, Any]]] = {}
-        for r in self.ab_tests:
-            self.ab_by_id.setdefault(r["comparison_id"], []).append(r)
+        self.ab_by_id = _group_by(self.ab_tests, "comparison_id")
 
         self.video_segments = self._q("video_segment_metrics.sqlite", "video_segment_metrics")
         self.vid_by_id = {r["segment_report_id"]: r for r in self.video_segments}
@@ -175,37 +224,9 @@ class RawGroundTruth:
                     s_num += int(latest_sec["numerator"])
                     s_den += int(latest_sec["denominator"])
 
-            # Primary calc
-            if "confirmed" in out_statuses and (len(out_statuses) == 1 or ("pending" not in out_statuses and "partial_window" not in out_statuses)):
-                if obj == "cost_per_outcome":
-                    p_val = round(c_spend / c_outcomes, 2) if c_outcomes > 0 else None
-                    p_status = "confirmed" if c_outcomes > 0 else "unavailable"
-                elif obj == "max_confirmed_outcomes":
-                    p_val = c_outcomes
-                    p_status = "confirmed"
-                else:
-                    p_val = round(c_outcomes * ((ov or 0.0) - (ic or 0.0)) - c_spend, 2)
-                    p_status = "confirmed"
-            elif "pending" in out_statuses:
-                p_val, p_status = None, "pending"
-            elif "partial_window" in out_statuses:
-                p_val, p_status = None, "partial_window"
-            else:
-                p_val, p_status = None, "unavailable"
-
-            # Secondary calc
-            if "confirmed" in sec_statuses and s_den > 0 and (len(sec_statuses) == 1 or "pending" not in sec_statuses):
-                s_val = round(100.0 * s_num / s_den, 2)
-                s_status = "confirmed"
-                meets = (s_val <= sec_lim + 1e-9) if sec_op == "<=" else (s_val >= sec_lim - 1e-9)
-            elif "pending" in sec_statuses:
-                s_val, s_status, meets = None, "pending", None
-            else:
-                s_val, s_status, meets = None, "unavailable", None
-
             out[(ad_id, sid)] = {
-                "primary": {"value": p_val, "status": p_status},
-                "secondary": {"value": s_val, "status": s_status, "meets_limit": meets},
+                "primary": _pool_gt_primary(obj, out_statuses, c_spend, c_outcomes, ov, ic),
+                "secondary": _pool_gt_secondary(sec_statuses, s_num, s_den, sec_op, sec_lim),
             }
         return out
 
@@ -239,18 +260,7 @@ class RawGroundTruth:
         return False, f"unknown source_id {source_id!r}"
 
 
-def run_hard_checks_on_case(
-    gt: RawGroundTruth,
-    req: dict[str, Any],
-    row: dict[str, Any],
-) -> dict[str, Any]:
-    """Run all deterministic hard checks on one output.csv row."""
-    errors: list[str] = []
-    cid = req["case_id"]
-    as_of = req["as_of"]
-    budget = float(req["budget_usd"])
-
-    # Parse JSON cells
+def _parse_output_row(row: dict[str, Any], errors: list[str]) -> dict[str, Any]:
     parsed: dict[str, Any] = {}
     for col in EXPECTED_HEADER[1:]:
         raw_val = row.get(col)
@@ -266,10 +276,7 @@ def run_hard_checks_on_case(
                 parsed[col] = []
         elif col == "unallocated_budget_usd":
             try:
-                fval = float(raw_val)
-                if not math.isfinite(fval):
-                    raise ValueError("non-finite")
-                parsed[col] = fval
+                parsed[col] = _parse_finite_float(raw_val)
             except (TypeError, ValueError):
                 errors.append(f"unallocated_budget_usd invalid float: {raw_val!r}")
                 parsed[col] = -1.0
@@ -277,11 +284,21 @@ def run_hard_checks_on_case(
             parsed[col] = raw_val or ""
             if not str(parsed[col]).strip():
                 errors.append("rationale is empty")
+    return parsed
 
-    # Eligibility, caps, budget reconciliation
+
+def _check_allocations_and_budget(
+    gt: RawGroundTruth,
+    req: dict[str, Any],
+    parsed: dict[str, Any],
+    gt_metrics: dict[tuple[str, str], dict[str, Any]],
+    errors: list[str],
+) -> None:
+    cid = req["case_id"]
+    as_of = req["as_of"]
+    budget = float(req["budget_usd"])
     scopes_map = {s["scope_id"]: s for s in gt.scopes_by_case.get(cid, [])}
     limits_map = gt.active_ad_limits(cid, as_of)
-    gt_metrics = gt.placement_metrics(req)
     scope_totals: dict[str, float] = {}
     alloc_sum = 0.0
 
@@ -290,12 +307,10 @@ def run_hard_checks_on_case(
             errors.append(f"allocations_json[{idx}] not object")
             continue
         aid = a.get("ad_variant_id")
-        sid = (a.get("scope") or {}).get("scope_id") if isinstance(a.get("scope"), dict) else None
+        sid = _extract_scope_id(a)
         raw_amt = a.get("allocation_usd")
         try:
-            amt = float(raw_amt)
-            if not math.isfinite(amt):
-                raise ValueError("non-finite")
+            amt = _parse_finite_float(raw_amt)
         except (TypeError, ValueError):
             errors.append(f"allocations_json[{idx}] invalid allocation_usd: {raw_amt!r}")
             continue
@@ -314,9 +329,8 @@ def run_hard_checks_on_case(
             if lim["remaining_capacity"] == 0 and amt > 1e-6:
                 errors.append(f"remaining_capacity=0 violated ({aid},{sid})")
         # Enforce secondary limit check on ALL funded placements even if omitted from decision_metrics_json
-        if amt > 0 and (aid, sid) in gt_metrics:
-            if gt_metrics[(aid, sid)]["secondary"]["meets_limit"] is False:
-                errors.append(f"funded ({aid},{sid}) despite secondary limit failure")
+        if amt > 0 and (aid, sid) in gt_metrics and gt_metrics[(aid, sid)]["secondary"]["meets_limit"] is False:
+            errors.append(f"funded ({aid},{sid}) despite secondary limit failure")
         if sid:
             scope_totals[sid] = scope_totals.get(sid, 0.0) + amt
         alloc_sum += amt
@@ -333,58 +347,91 @@ def run_hard_checks_on_case(
     ):
         errors.append(f"budget mismatch: {alloc_sum} + {parsed['unallocated_budget_usd']} != {budget}")
 
-    # Independent metric recomputation check
-    for dm in parsed["decision_metrics_json"]:
+
+def _check_gt_metric_side(
+    aid: Any,
+    sid: Any,
+    label: str,
+    got: dict[str, Any],
+    expected: dict[str, Any],
+    *,
+    check_value: bool,
+    errors: list[str],
+) -> None:
+    if got.get("status") != expected["status"]:
+        errors.append(f"metric {label} status mismatch ({aid},{sid}): {got.get('status')} != {expected['status']}")
+    if check_value and expected["value"] is not None and got.get("value") is not None:
+        try:
+            val = _parse_finite_float(got["value"])
+            if abs(val - float(expected["value"])) > 0.05:
+                errors.append(f"metric {label} value mismatch ({aid},{sid}): {got['value']} != {expected['value']}")
+        except (TypeError, ValueError):
+            errors.append(f"metric {label} non-numeric ({aid},{sid}): {got['value']!r}")
+
+
+def _check_decision_metrics(
+    dm_list: list[Any],
+    gt_metrics: dict[tuple[str, str], dict[str, Any]],
+    objective: str,
+    errors: list[str],
+) -> None:
+    for dm in dm_list:
         if not isinstance(dm, dict):
             continue
         aid = dm.get("ad_variant_id")
-        sid = (dm.get("scope") or {}).get("scope_id") if isinstance(dm.get("scope"), dict) else None
-        if (aid, sid) in gt_metrics:
-            exp = gt_metrics[(aid, sid)]
-            p = dm.get("primary") or {}
-            s = dm.get("secondary") or {}
-            if p.get("status") != exp["primary"]["status"]:
-                errors.append(f"metric primary status mismatch ({aid},{sid}): {p.get('status')} != {exp['primary']['status']}")
-            if exp["primary"]["value"] is not None and p.get("value") is not None and req["objective"] != "net_value":
-                try:
-                    pv = float(p["value"])
-                    if not math.isfinite(pv) or abs(pv - float(exp["primary"]["value"])) > 0.05:
-                        errors.append(f"metric primary value mismatch ({aid},{sid}): {p['value']} != {exp['primary']['value']}")
-                except (TypeError, ValueError):
-                    errors.append(f"metric primary non-numeric ({aid},{sid}): {p['value']!r}")
-            if s.get("status") != exp["secondary"]["status"]:
-                errors.append(f"metric secondary status mismatch ({aid},{sid}): {s.get('status')} != {exp['secondary']['status']}")
-            if exp["secondary"]["value"] is not None and s.get("value") is not None:
-                try:
-                    sv = float(s["value"])
-                    if not math.isfinite(sv) or abs(sv - float(exp["secondary"]["value"])) > 0.05:
-                        errors.append(f"metric secondary value mismatch ({aid},{sid}): {s['value']} != {exp['secondary']['value']}")
-                except (TypeError, ValueError):
-                    errors.append(f"metric secondary non-numeric ({aid},{sid}): {s['value']!r}")
-            if s.get("meets_limit") != exp["secondary"]["meets_limit"]:
-                errors.append(f"meets_limit mismatch ({aid},{sid}): {s.get('meets_limit')} != {exp['secondary']['meets_limit']}")
+        sid = _extract_scope_id(dm)
+        if (aid, sid) not in gt_metrics:
+            continue
+        exp = gt_metrics[(aid, sid)]
+        p = dm.get("primary") or {}
+        s = dm.get("secondary") or {}
+        _check_gt_metric_side(aid, sid, "primary", p, exp["primary"], check_value=objective != "net_value", errors=errors)
+        _check_gt_metric_side(aid, sid, "secondary", s, exp["secondary"], check_value=True, errors=errors)
+        if s.get("meets_limit") != exp["secondary"]["meets_limit"]:
+            errors.append(f"meets_limit mismatch ({aid},{sid}): {s.get('meets_limit')} != {exp['secondary']['meets_limit']}")
 
-    # Cited IDs exist and reported_on <= as_of
+
+def _check_proposed_comparisons(
+    comparisons: list[Any],
+    unallocated: float,
+    errors: list[str],
+) -> None:
+    for comp in comparisons:
+        if not (isinstance(comp, dict) and comp.get("status") == "proposed"):
+            continue
+        if "estimated_cost_usd" not in comp or "available_for_test_usd" not in comp:
+            continue
+        try:
+            est = _parse_finite_float(comp["estimated_cost_usd"])
+            avail = _parse_finite_float(comp["available_for_test_usd"])
+            if abs(avail - unallocated) > 0.02:
+                errors.append("proposed test available_for_test_usd != unallocated_budget_usd")
+            if "fits_budget" in comp and bool(comp["fits_budget"]) != (est <= avail + 1e-6):
+                errors.append("proposed test fits_budget arithmetic error")
+        except (TypeError, ValueError):
+            errors.append("proposed test non-numeric cost/availability")
+
+
+def run_hard_checks_on_case(
+    gt: RawGroundTruth,
+    req: dict[str, Any],
+    row: dict[str, Any],
+) -> dict[str, Any]:
+    """Run all deterministic hard checks on one output.csv row."""
+    errors: list[str] = []
+    cid = req["case_id"]
+    as_of = req["as_of"]
+
+    parsed = _parse_output_row(row, errors)
+    gt_metrics = gt.placement_metrics(req)
+    _check_allocations_and_budget(gt, req, parsed, gt_metrics, errors)
+    _check_decision_metrics(parsed["decision_metrics_json"], gt_metrics, req["objective"], errors)
+
     for ref in parsed["evidence_refs_json"]:
         if isinstance(ref, dict) and ref.get("source_id"):
             ok, msg = gt.source_exists_at_as_of(ref["source_id"], cid, as_of)
             if not ok:
                 errors.append(f"invalid/future citation {ref['source_id']}: {msg}")
 
-    # Test cost arithmetic
-    for comp in parsed["comparisons_json"]:
-        if isinstance(comp, dict) and comp.get("status") == "proposed":
-            if "estimated_cost_usd" in comp and "available_for_test_usd" in comp:
-                try:
-                    est = float(comp["estimated_cost_usd"])
-                    avail = float(comp["available_for_test_usd"])
-                    if not (math.isfinite(est) and math.isfinite(avail)):
-                        raise ValueError("non-finite")
-                    if abs(avail - parsed["unallocated_budget_usd"]) > 0.02:
-                        errors.append("proposed test available_for_test_usd != unallocated_budget_usd")
-                    if "fits_budget" in comp and bool(comp["fits_budget"]) != (est <= avail + 1e-6):
-                        errors.append("proposed test fits_budget arithmetic error")
-                except (TypeError, ValueError):
-                    errors.append("proposed test non-numeric cost/availability")
-
+    _check_proposed_comparisons(parsed["comparisons_json"], parsed["unallocated_budget_usd"], errors)
     return {"passed": len(errors) == 0, "errors": errors}

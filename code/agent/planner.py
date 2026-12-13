@@ -128,6 +128,104 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
 ]
 
 
+def _compact_tool_result_for_llm(name: str, res: Any) -> Any:
+    """Trim verbose fields before appending tool output to LLM chat history (ledger keeps full data)."""
+    if not isinstance(res, dict) or "error" in res:
+        return res
+    if name == "query_performance":
+        compact_p = []
+        for p in res.get("placements") or []:
+            dels = []
+            for d in p.get("deliveries") or []:
+                mo = d.get("matched_outcome_report")
+                ms = d.get("matched_secondary_report")
+                dels.append(
+                    {
+                        "delivery_id": d["delivery_id"],
+                        "date": d["delivery_date"],
+                        "spend": d["spend_usd"],
+                        "out_id": mo["report_id"] if mo else None,
+                        "out_count": mo["count"] if mo else None,
+                        "out_status": d["outcome_status"],
+                        "out_settles": mo.get("settles_on") if mo else None,
+                        "sec_id": ms["report_id"] if ms else None,
+                        "sec_num": ms["numerator"] if ms else None,
+                        "sec_den": ms["denominator"] if ms else None,
+                        "sec_status": d["secondary_status"],
+                        "sec_settles": ms.get("settles_on") if ms else None,
+                    }
+                )
+            compact_p.append(
+                {
+                    "ad_id": p["ad_id"],
+                    "scope_id": p["scope_id"],
+                    "eligible": p["eligible"],
+                    "lang": p.get("scope_language"),
+                    "spend": p["spend_usd_total"],
+                    "outcomes": p["confirmed_outcomes"],
+                    "primary": p["primary"],
+                    "secondary": p["secondary"],
+                    "deliveries": dels,
+                }
+            )
+        return {"case_id": res.get("case_id"), "as_of": res.get("as_of"), "placements": compact_p}
+
+    if name == "get_ab_test":
+        tests = []
+        for t in res.get("ab_tests") or []:
+            tests.append(
+                {
+                    "comparison_id": t["comparison_id"],
+                    "reported_on": t["reported_on"],
+                    "isolates_single_element": t.get("isolates_single_element"),
+                    "arms": [
+                        {
+                            "arm_id": a["arm_id"],
+                            "ad_ids": a["ad_ids"],
+                            "scope_ids": a["scope_ids"],
+                            "delivery_ids": a["delivery_ids"],
+                            "changed_element": a["changed_element"],
+                            "held_fixed": a["held_fixed"],
+                            "primary": a["primary"],
+                            "secondary": a["secondary"],
+                        }
+                        for a in t.get("arms") or []
+                    ],
+                }
+            )
+        return {"case_id": res.get("case_id"), "as_of": res.get("as_of"), "ab_tests": tests}
+
+    if name == "inspect_creative":
+        card = dict(res.get("creative_card") or {})
+        wf = card.get("whisper_fallback")
+        if isinstance(wf, dict):
+            card["whisper_fallback"] = {"text": wf.get("text"), "language": wf.get("language")}
+        return {**res, "creative_card": card}
+
+    if name == "get_video_segments":
+        return {
+            "ad_id": res.get("ad_id"),
+            "deliveries": [
+                {
+                    "delivery_id": d["delivery_id"],
+                    "scope_id": d["scope_id"],
+                    "segments": [
+                        {
+                            "id": s["segment_report_id"],
+                            "range": s["time_range"],
+                            "ret_pct": s["retention_pct"],
+                            "cta_clicks": s["cta_clicks"],
+                        }
+                        for s in d.get("segments") or []
+                    ],
+                }
+                for d in res.get("deliveries") or []
+            ],
+        }
+
+    return res
+
+
 def _compact_bundle_for_prompt(bundle: dict[str, Any]) -> dict[str, Any]:
     brief = bundle["brief"]
     return {
@@ -138,6 +236,47 @@ def _compact_bundle_for_prompt(bundle: dict[str, Any]) -> dict[str, Any]:
         "ad_limits": bundle["ad_limits"],
         "campaign_ads": bundle["campaign_ads"],
     }
+
+
+def _merge_query_performance(
+    tool_outputs: dict[str, Any], req: dict[str, Any], res: dict[str, Any]
+) -> None:
+    existing_qp = tool_outputs.setdefault(
+        "query_performance",
+        {"case_id": req["case_id"], "as_of": req["as_of"], "placements": []},
+    )
+    by_pair = {(p["ad_id"], p["scope_id"]): p for p in existing_qp["placements"]}
+    for p in res.get("placements") or []:
+        by_pair[(p["ad_id"], p["scope_id"])] = p
+    existing_qp["placements"] = [by_pair[k] for k in sorted(by_pair)]
+
+
+def _execute_calc(args: dict[str, Any], req: dict[str, Any]) -> dict[str, Any]:
+    try:
+        action = args.get("action")
+        if action == "metrics":
+            return calc_metrics(
+                objective=args.get("objective") or req["objective"],
+                spend_usd=float(args["spend_usd"]),
+                outcomes=args.get("outcomes"),
+                outcome_value_usd=args.get("outcome_value_usd", req.get("outcome_value_usd")),
+                incentive_cost_usd=args.get("incentive_cost_usd", req.get("incentive_cost_usd")),
+            )
+        if action == "test_feasibility":
+            return calc_test_feasibility(
+                request_budget_usd=float(args.get("request_budget_usd", req["budget_usd"])),
+                allocated_usd=float(args.get("allocated_usd", 0.0)),
+                arm1_cost_usd=float(args.get("arm1_cost_usd", 0.0)),
+                arm2_cost_usd=float(args.get("arm2_cost_usd", 0.0)),
+                one_time_fee_usd=float(args.get("one_time_fee_usd", 0.0)),
+                delivery_days=int(args.get("delivery_days", 0)),
+                reporting_lag_days=int(args.get("reporting_lag_days", 0)),
+                as_of=args.get("as_of") or req["as_of"],
+                test_deadline=args.get("test_deadline"),
+            )
+        return {"error": f"Unknown calc action: {action!r}"}
+    except (KeyError, TypeError, ValueError) as exc:
+        return {"error": f"Invalid calc arguments: {exc}"}
 
 
 class CampaignPlanner:
@@ -170,19 +309,11 @@ class CampaignPlanner:
             res = {"error": f"Malformed tool arguments JSON for {name}: expected valid JSON object"}
             ledger.record_tool_call(name, {}, res)
             return res
+
         req = bundle["request"]
         if name == "query_performance":
-            res = query_performance(
-                self.store,
-                req,
-                scope_id=args.get("scope_id"),
-                ad_id=args.get("ad_id"),
-            )
-            existing_qp = tool_outputs.setdefault("query_performance", {"case_id": req["case_id"], "as_of": req["as_of"], "placements": []})
-            by_pair = {(p["ad_id"], p["scope_id"]): p for p in existing_qp["placements"]}
-            for p in res.get("placements") or []:
-                by_pair[(p["ad_id"], p["scope_id"])] = p
-            existing_qp["placements"] = [by_pair[k] for k in sorted(by_pair)]
+            res = query_performance(self.store, req, scope_id=args.get("scope_id"), ad_id=args.get("ad_id"))
+            _merge_query_performance(tool_outputs, req, res)
         elif name == "get_ab_test":
             res = get_ab_test(self.store, req)
             tool_outputs["get_ab_test"] = res
@@ -217,32 +348,7 @@ class CampaignPlanner:
             res = peer_benchmark(self.store, req)
             tool_outputs["peer_benchmark"] = res
         elif name == "calc":
-            try:
-                action = args.get("action")
-                if action == "metrics":
-                    res = calc_metrics(
-                        objective=args.get("objective") or req["objective"],
-                        spend_usd=float(args["spend_usd"]),
-                        outcomes=args.get("outcomes"),
-                        outcome_value_usd=args.get("outcome_value_usd", req.get("outcome_value_usd")),
-                        incentive_cost_usd=args.get("incentive_cost_usd", req.get("incentive_cost_usd")),
-                    )
-                elif action == "test_feasibility":
-                    res = calc_test_feasibility(
-                        request_budget_usd=float(args.get("request_budget_usd", req["budget_usd"])),
-                        allocated_usd=float(args.get("allocated_usd", 0.0)),
-                        arm1_cost_usd=float(args.get("arm1_cost_usd", 0.0)),
-                        arm2_cost_usd=float(args.get("arm2_cost_usd", 0.0)),
-                        one_time_fee_usd=float(args.get("one_time_fee_usd", 0.0)),
-                        delivery_days=int(args.get("delivery_days", 0)),
-                        reporting_lag_days=int(args.get("reporting_lag_days", 0)),
-                        as_of=args.get("as_of") or req["as_of"],
-                        test_deadline=args.get("test_deadline"),
-                    )
-                else:
-                    res = {"error": f"Unknown calc action: {action!r}"}
-            except (KeyError, TypeError, ValueError) as exc:
-                res = {"error": f"Invalid calc arguments: {exc}"}
+            res = _execute_calc(args, req)
         elif name == "validate_plan":
             res = validate_plan(args.get("plan") or {}, bundle, ledger=ledger)
         else:
@@ -251,37 +357,14 @@ class CampaignPlanner:
         ledger.record_tool_call(name, args, res)
         return res
 
-    def run_case(
+    def _run_evidence_loop(
         self,
         case_id: str,
-        csv_filename: str = "marketing_requests.csv",
-        force: bool = False,
+        bundle: dict[str, Any],
+        ledger: EvidenceLedger,
+        tool_outputs: dict[str, Any],
+        messages: list[dict[str, Any]],
     ) -> dict[str, Any]:
-        trace_path = self.traces_dir / f"{case_id}.json"
-        if not force and trace_path.exists():
-            existing = json.loads(trace_path.read_text(encoding="utf-8"))
-            if existing.get("validator_result", {}).get("valid"):
-                return existing
-
-        # Stage 0: Deterministic Baseline Bundle
-        bundle = self.store.build_baseline_bundle(case_id, csv_filename=csv_filename)
-        ledger = EvidenceLedger(bundle)
-        tool_outputs: dict[str, Any] = {}
-
-        messages: list[dict[str, Any]] = [
-            {"role": "system", "content": PLANNER_SYSTEM},
-            {
-                "role": "user",
-                "content": (
-                    "Baseline Bundle:\n"
-                    + json.dumps(_compact_bundle_for_prompt(bundle), ensure_ascii=False, separators=(",", ":"))
-                    + "\n\nInvestigate with tools as needed, then output the final plan JSON."
-                ),
-            },
-        ]
-
-        # Stage 1 + 3: Evidence Loop -> Plan Synthesis
-        plan: dict[str, Any] | None = None
         for _turn in range(8):
             resp = self.llm.chat(
                 stage="planner",
@@ -296,86 +379,135 @@ class CampaignPlanner:
                         "role": "assistant",
                         "content": resp.get("content") or "",
                         "tool_calls": resp["tool_calls"],
+                        **({"raw_parts": resp["raw_parts"]} if resp.get("raw_parts") else {}),
                     }
                 )
                 for tc in resp["tool_calls"]:
                     out = self._execute_tool(
                         tc["name"], tc.get("arguments") or {}, bundle, ledger, tool_outputs
                     )
+                    compact_out = _compact_tool_result_for_llm(tc["name"], out)
                     messages.append(
                         {
                             "role": "tool",
                             "tool_call_id": tc["id"],
                             "name": tc["name"],
-                            "content": json.dumps(out, ensure_ascii=False, separators=(",", ":")),
+                            "content": json.dumps(compact_out, ensure_ascii=False, separators=(",", ":")),
                         }
                     )
                 continue
 
-            if resp.get("content"):
-                try:
-                    plan = parse_json_response(resp["content"])
-                    break
-                except (json.JSONDecodeError, ValueError):
-                    messages.append({"role": "assistant", "content": resp["content"]})
-                    messages.append(
-                        {
-                            "role": "user",
-                            "content": "Return ONLY a valid single JSON object matching the required output schema.",
-                        }
-                    )
-            else:
+            if not resp.get("content"):
                 break
+            try:
+                return parse_json_response(resp["content"])
+            except (json.JSONDecodeError, ValueError):
+                messages.append({"role": "assistant", "content": resp["content"]})
+                messages.append(
+                    {
+                        "role": "user",
+                        "content": "Return ONLY a valid single JSON object matching the required output schema.",
+                    }
+                )
 
-        if plan is None:
-            # Force final structured synthesis without tools
+        # Force final structured synthesis without tools using clean evidence summary
+        synth_messages = [
+            messages[0],
+            messages[1],
+            {
+                "role": "user",
+                "content": (
+                    "Retrieved tool evidence:\n"
+                    + json.dumps(tool_outputs, ensure_ascii=False, separators=(",", ":"))
+                    + "\n\nOutput ONLY a single valid JSON object matching the required output schema."
+                ),
+            },
+        ]
+        for _attempt in range(2):
             resp = self.llm.chat(
                 stage="planner",
-                messages=messages
-                + [{"role": "user", "content": "Output the final plan JSON object now."}],
+                messages=synth_messages,
                 tools=None,
                 json_mode=True,
                 case_id=case_id,
             )
-            plan = parse_json_response(resp["content"])
-
-        # Stage 5 pre-check & Stage 4 Conditional Critic (max 2 loops)
-        val_res = validate_plan(plan, bundle, ledger=ledger)
-        repaired = False
-        critic_history: list[dict[str, Any]] = []
-
-        risk_flags = detect_risk_flags(plan, bundle, tool_outputs, val_res, repaired=repaired)
-        if risk_flags:
-            for _critic_iter in range(2):
-                critique = run_critic(self.llm, bundle, tool_outputs, plan, risk_flags)
-                critic_history.append(critique)
-                if critique.get("approved") is True and not critique.get("issues"):
-                    break
-                if critique.get("error"):
-                    continue
-                # Send critic issues back to planner for revision
-                messages.append({"role": "assistant", "content": json.dumps(plan, ensure_ascii=False)})
-                messages.append(
+            try:
+                return parse_json_response(resp["content"])
+            except (json.JSONDecodeError, ValueError) as exc:
+                synth_messages.append({"role": "assistant", "content": resp.get("content") or ""})
+                synth_messages.append(
                     {
                         "role": "user",
-                        "content": (
-                            "An independent QA critic flagged these issues in your plan:\n"
-                            + json.dumps(critique.get("issues") or [], ensure_ascii=False)
-                            + "\nFix any valid issues using the ledger facts and return ONLY the corrected plan JSON."
-                        ),
+                        "content": f"Your output was not valid JSON ({exc}). Return ONLY the raw JSON object, no prose.",
                     }
                 )
-                rev = self.llm.chat(
-                    stage="planner",
-                    messages=messages,
-                    tools=None,
-                    json_mode=True,
-                    case_id=case_id,
-                )
+        return parse_json_response(resp["content"])
+
+    def _run_critic_loop(
+        self,
+        case_id: str,
+        bundle: dict[str, Any],
+        ledger: EvidenceLedger,
+        tool_outputs: dict[str, Any],
+        messages: list[dict[str, Any]],
+        plan: dict[str, Any],
+        val_res: dict[str, Any],
+    ) -> tuple[dict[str, Any], dict[str, Any], list[dict[str, Any]]]:
+        critic_history: list[dict[str, Any]] = []
+        risk_flags = detect_risk_flags(plan, bundle, tool_outputs, val_res, repaired=False)
+        if not risk_flags:
+            return plan, val_res, critic_history
+
+        rev_messages = [
+            messages[0],
+            messages[1],
+            {
+                "role": "user",
+                "content": "Retrieved tool evidence:\n" + json.dumps(tool_outputs, ensure_ascii=False, separators=(",", ":")),
+            },
+        ]
+        for _critic_iter in range(2):
+            critique = run_critic(self.llm, bundle, tool_outputs, plan, risk_flags)
+            critic_history.append(critique)
+            if critique.get("approved") is True and not critique.get("issues"):
+                break
+            if critique.get("error"):
+                continue
+            rev_messages.append({"role": "assistant", "content": json.dumps(plan, ensure_ascii=False)})
+            rev_messages.append(
+                {
+                    "role": "user",
+                    "content": (
+                        "An independent QA critic flagged these issues in your plan:\n"
+                        + json.dumps(critique.get("issues") or [], ensure_ascii=False)
+                        + "\nFix any valid issues using the ledger facts and return ONLY the corrected plan JSON."
+                    ),
+                }
+            )
+            rev = self.llm.chat(
+                stage="planner",
+                messages=rev_messages,
+                tools=None,
+                json_mode=True,
+                case_id=case_id,
+            )
+            try:
                 plan = parse_json_response(rev["content"])
                 val_res = validate_plan(plan, bundle, ledger=ledger)
+            except (json.JSONDecodeError, ValueError) as exc:
+                critic_history.append({"approved": False, "error": True, "issues": [f"Revision parse error: {exc}"]})
+        return plan, val_res, critic_history
 
-        # Stage 5: Deterministic Validator + Repair Loop (max 2 repairs)
+    def _run_repair_loop(
+        self,
+        case_id: str,
+        bundle: dict[str, Any],
+        ledger: EvidenceLedger,
+        messages: list[dict[str, Any]],
+        plan: dict[str, Any],
+        val_res: dict[str, Any],
+    ) -> tuple[dict[str, Any], dict[str, Any], list[dict[str, Any]], bool]:
+        repaired = False
         repair_history: list[dict[str, Any]] = []
         for _rep_iter in range(2):
             if val_res["valid"]:
@@ -391,8 +523,9 @@ class CampaignPlanner:
             )
             rep_resp = self.llm.chat(
                 stage="repair",
-                messages=messages
-                + [
+                messages=[
+                    messages[0],
+                    messages[1],
                     {"role": "assistant", "content": json.dumps(plan, ensure_ascii=False)},
                     {"role": "user", "content": repair_prompt},
                 ],
@@ -400,8 +533,48 @@ class CampaignPlanner:
                 json_mode=True,
                 case_id=case_id,
             )
-            plan = parse_json_response(rep_resp["content"])
-            val_res = validate_plan(plan, bundle, ledger=ledger)
+            try:
+                plan = parse_json_response(rep_resp["content"])
+                val_res = validate_plan(plan, bundle, ledger=ledger)
+            except (json.JSONDecodeError, ValueError) as exc:
+                repair_history.append({"valid": False, "errors": [f"Repair JSON parse error: {exc}"], "warnings": []})
+        return plan, val_res, repair_history, repaired
+
+    def run_case(
+        self,
+        case_id: str,
+        csv_filename: str = "marketing_requests.csv",
+        force: bool = False,
+    ) -> dict[str, Any]:
+        trace_path = self.traces_dir / f"{case_id}.json"
+        if not force and trace_path.exists():
+            existing = json.loads(trace_path.read_text(encoding="utf-8"))
+            if existing.get("validator_result", {}).get("valid"):
+                return existing
+
+        bundle = self.store.build_baseline_bundle(case_id, csv_filename=csv_filename)
+        ledger = EvidenceLedger(bundle)
+        tool_outputs: dict[str, Any] = {}
+        messages: list[dict[str, Any]] = [
+            {"role": "system", "content": PLANNER_SYSTEM},
+            {
+                "role": "user",
+                "content": (
+                    "Baseline Bundle:\n"
+                    + json.dumps(_compact_bundle_for_prompt(bundle), ensure_ascii=False, separators=(",", ":"))
+                    + "\n\nInvestigate with tools as needed, then output the final plan JSON."
+                ),
+            },
+        ]
+
+        plan = self._run_evidence_loop(case_id, bundle, ledger, tool_outputs, messages)
+        val_res = validate_plan(plan, bundle, ledger=ledger)
+        plan, val_res, critic_history = self._run_critic_loop(
+            case_id, bundle, ledger, tool_outputs, messages, plan, val_res
+        )
+        plan, val_res, repair_history, repaired = self._run_repair_loop(
+            case_id, bundle, ledger, messages, plan, val_res
+        )
 
         if val_res["valid"]:
             plan = ledger.hydrate_plan_from_ledger(plan)
@@ -422,8 +595,6 @@ class CampaignPlanner:
             "plan": plan,
         }
         tmp_path = trace_path.with_suffix(".json.tmp")
-        tmp_path.write_text(
-            json.dumps(trace, indent=2, ensure_ascii=False), encoding="utf-8"
-        )
+        tmp_path.write_text(json.dumps(trace, indent=2, ensure_ascii=False), encoding="utf-8")
         tmp_path.replace(trace_path)
         return trace

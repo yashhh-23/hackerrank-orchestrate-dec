@@ -21,3 +21,6 @@ __pycache__/
 venv/
 node_modules/
 code/.cache/
+logg.txt
+
+code/creative_cards/cards

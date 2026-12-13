@@ -21,29 +21,41 @@ import httpx
 
 from .rate_limiter import RateLimiterRegistry, RetryableHTTPError
 
-try:
-    from dotenv import load_dotenv
+def _load_dotenv_files() -> None:
+    try:
+        from dotenv import load_dotenv
 
-    _code_env = Path(__file__).resolve().parents[1] / ".env"
-    if _code_env.exists():
-        load_dotenv(_code_env)
-    load_dotenv()
-except ImportError:
-    for _env_candidate in (Path(__file__).resolve().parents[1] / ".env", Path(".env")):
-        if _env_candidate.exists():
-            for _line in _env_candidate.read_text(encoding="utf-8").splitlines():
-                _s = _line.strip()
-                if _s and not _s.startswith("#") and "=" in _s:
-                    _k, _v = _s.split("=", 1)
-                    os.environ.setdefault(_k.strip(), _v.strip().strip('"').strip("'"))
+        code_env = Path(__file__).resolve().parents[1] / ".env"
+        if code_env.exists():
+            load_dotenv(code_env)
+        load_dotenv()
+    except ImportError:
+        for env_candidate in (Path(__file__).resolve().parents[1] / ".env", Path(".env")):
+            if not env_candidate.exists():
+                continue
+            for line in env_candidate.read_text(encoding="utf-8").splitlines():
+                stripped = line.strip()
+                if stripped and not stripped.startswith("#") and "=" in stripped:
+                    k, v = stripped.split("=", 1)
+                    os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
 
+
+_load_dotenv_files()
 
 _LOGGER = logging.getLogger(__name__)
+_RETRYABLE_STATUS_CODES = frozenset({429, 500, 502, 503, 504})
+_OPENAI_COMPAT_ENDPOINTS: dict[str, tuple[str, str]] = {
+    "groq": ("https://api.groq.com/openai/v1/chat/completions", "groq_key"),
+    "openrouter": ("https://openrouter.ai/api/v1/chat/completions", "openrouter_key"),
+    "nim": ("https://integrate.api.nvidia.com/v1/chat/completions", "nvidia_key"),
+}
 
 
 def _sanitize_error_msg(exc: Exception) -> str:
     msg = f"{type(exc).__name__}: {exc!r}"
     return re.sub(r"([?&]key=)[^&\s'\"]+", r"\1[REDACTED]", msg)
+
+
 _LIST_PRICING_PER_1M: dict[str, tuple[float, float]] = {
     "gemini-flash": (0.15, 0.60),
     "gemini-lite": (0.075, 0.30),
@@ -72,6 +84,8 @@ def parse_json_response(text: str) -> dict[str, Any]:
             parsed = json.loads(s[start : end + 1])
         else:
             raise
+    if isinstance(parsed, list) and len(parsed) == 1 and isinstance(parsed[0], dict):
+        parsed = parsed[0]
     if not isinstance(parsed, dict):
         raise ValueError(f"Expected JSON object, got {type(parsed).__name__}")
     return parsed
@@ -99,6 +113,159 @@ def _csv_env(key: str, default: list[str]) -> list[str]:
     return [x.strip() for x in raw.split(",") if x.strip()]
 
 
+def _image_message(mime: str, b64: str, prompt: str) -> list[dict[str, Any]]:
+    return [
+        {
+            "role": "user",
+            "content": [
+                {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}"}},
+                {"type": "text", "text": prompt},
+            ],
+        }
+    ]
+
+
+def _normalize_openai_messages(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    normalized: list[dict[str, Any]] = []
+    for msg in messages:
+        nm = {k: v for k, v in msg.items() if k != "raw_parts"}
+        if nm.get("role") == "assistant" and nm.get("tool_calls"):
+            norm_tcs = []
+            for tc in nm["tool_calls"]:
+                if "function" in tc:
+                    norm_tcs.append(tc)
+                    continue
+                args_val = tc.get("arguments") or {}
+                args_str = args_val if isinstance(args_val, str) else json.dumps(args_val, ensure_ascii=False)
+                norm_tcs.append(
+                    {
+                        "id": tc.get("id") or f"call_{len(norm_tcs)}",
+                        "type": "function",
+                        "function": {"name": tc["name"], "arguments": args_str},
+                    }
+                )
+            nm["tool_calls"] = norm_tcs
+        elif nm.get("role") == "tool" and not isinstance(nm.get("content"), str):
+            nm["content"] = json.dumps(nm.get("content"), ensure_ascii=False)
+        normalized.append(nm)
+    return normalized
+
+
+def _parse_openai_response(data: dict[str, Any], provider: str, model: str) -> dict[str, Any]:
+    choices = data.get("choices") or []
+    if not choices:
+        raise RuntimeError(f"Empty choices in {provider}/{model} response")
+    choice = choices[0].get("message") or {}
+    usage = data.get("usage") or {}
+    tool_calls: list[dict[str, Any]] = []
+    for tc in choice.get("tool_calls") or []:
+        fn = tc.get("function") or {}
+        raw_args = fn.get("arguments") or "{}"
+        try:
+            parsed_args = json.loads(raw_args) if isinstance(raw_args, str) else raw_args
+            if not isinstance(parsed_args, dict):
+                raise ValueError("tool arguments must be a JSON object")
+        except (json.JSONDecodeError, ValueError) as exc:
+            _LOGGER.warning("Malformed tool-call arguments from %s/%s: %s", provider, model, exc)
+            parsed_args = {"_malformed_json": True, "_raw": raw_args}
+        tool_calls.append(
+            {
+                "id": tc.get("id") or f"call_{len(tool_calls)}",
+                "name": fn.get("name"),
+                "arguments": parsed_args,
+            }
+        )
+    return {
+        "content": choice.get("content") or "",
+        "tool_calls": tool_calls,
+        "input_tokens": int(usage.get("prompt_tokens") or 0),
+        "output_tokens": int(usage.get("completion_tokens") or 0),
+    }
+
+
+def _gemini_parts_from_user_content(content: Any) -> list[dict[str, Any]]:
+    if not isinstance(content, list):
+        return [{"text": str(content)}]
+    parts: list[dict[str, Any]] = []
+    for item in content:
+        if item.get("type") == "text":
+            parts.append({"text": item["text"]})
+        elif item.get("type") == "image_url":
+            data_url = item["image_url"]["url"]
+            if data_url.startswith("data:"):
+                header, b64 = data_url.split(",", 1)
+                mime = header.split(";")[0].split(":", 1)[1]
+                parts.append({"inlineData": {"mimeType": mime, "data": b64}})
+    return parts
+
+
+def _build_gemini_contents(messages: list[dict[str, Any]]) -> tuple[list[dict[str, str]], list[dict[str, Any]]]:
+    system_parts: list[dict[str, str]] = []
+    contents: list[dict[str, Any]] = []
+    for msg in messages:
+        role = msg["role"]
+        content = msg.get("content")
+        if role == "system":
+            system_parts.append({"text": str(content)})
+        elif role == "assistant":
+            if msg.get("raw_parts"):
+                contents.append({"role": "model", "parts": msg["raw_parts"]})
+            else:
+                parts: list[dict[str, Any]] = []
+                if content:
+                    parts.append({"text": str(content)})
+                for tc in msg.get("tool_calls") or []:
+                    parts.append({"functionCall": {"name": tc["name"], "args": tc.get("arguments") or {}}})
+                if parts:
+                    contents.append({"role": "model", "parts": parts})
+        elif role == "tool":
+            fr_part = {"functionResponse": {"name": msg["name"], "response": {"result": content}}}
+            if contents and contents[-1]["role"] == "user" and any("functionResponse" in p for p in contents[-1]["parts"]):
+                contents[-1]["parts"].append(fr_part)
+            else:
+                contents.append({"role": "user", "parts": [fr_part]})
+        else:
+            contents.append({"role": "user", "parts": _gemini_parts_from_user_content(content)})
+    return system_parts, contents
+
+
+def _parse_gemini_response(data: dict[str, Any], model: str) -> dict[str, Any]:
+    block_reason = (data.get("promptFeedback") or {}).get("blockReason")
+    if block_reason:
+        raise RuntimeError(f"Gemini blocked prompt: blockReason={block_reason}")
+    cands = data.get("candidates") or []
+    if not cands:
+        raise RuntimeError(f"Gemini returned no candidates for model={model}")
+    cand = cands[0] or {}
+    finish_reason = cand.get("finishReason")
+    parts_out = (cand.get("content") or {}).get("parts") or []
+    if not parts_out and finish_reason in ("SAFETY", "RECITATION", "MALFORMED_FUNCTION_CALL"):
+        raise RuntimeError(f"Gemini candidate stopped with finishReason={finish_reason}")
+
+    text_chunks: list[str] = []
+    tool_calls: list[dict[str, Any]] = []
+    for part in parts_out:
+        if "text" in part:
+            text_chunks.append(part["text"])
+        elif "functionCall" in part:
+            fc = part["functionCall"]
+            tool_calls.append(
+                {
+                    "id": f"call_{len(tool_calls)}",
+                    "name": fc["name"],
+                    "arguments": fc.get("args") or {},
+                }
+            )
+    usage = data.get("usageMetadata") or {}
+    return {
+        "content": "\n".join(text_chunks).strip(),
+        "tool_calls": tool_calls,
+        "raw_parts": parts_out,
+        "input_tokens": int(usage.get("promptTokenCount") or 0),
+        "output_tokens": int(usage.get("candidatesTokenCount") or 0),
+    }
+
+
 class LLMClient:
     """Unified rate-limited client for Google AI Studio, Groq, OpenRouter, and NVIDIA NIM."""
 
@@ -114,6 +281,7 @@ class LLMClient:
         self.usage_log_path = Path(usage_log_path) if usage_log_path else base / "traces" / "usage_log.jsonl"
         self.usage_log_path.parent.mkdir(parents=True, exist_ok=True)
         self._log_lock = threading.Lock()
+        self._disabled_routes: set[tuple[str, str]] = set()
         self.http = httpx.Client(timeout=timeout_sec)
 
         self.gemini_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or ""
@@ -126,16 +294,16 @@ class LLMClient:
         self.groq_models = _csv_env("GROQ_MODELS", ["openai/gpt-oss-120b", "qwen/qwen3.8-27b"])
         self.openrouter_models = _csv_env(
             "OPENROUTER_MODELS",
-            ["openai/gpt-oss-120b:free", "qwen/qwen3-next-80b-a3b-instruct:free"],
+            ["nvidia/nemotron-3.5-lightning:free", "google/gemma-4-31b-it:free"],
         )
         self.openrouter_vlm_model = os.environ.get(
-            "OPENROUTER_VLM_MODEL", "nvidia/nemotron-nano-12b-v2-vl:free"
+            "OPENROUTER_VLM_MODEL", "nvidia/nemotron-3.5-super-vl:free"
         )
         self.nim_models = _csv_env(
             "NIM_MODELS",
-            ["deepseek-ai/deepseek-v4-flash", "qwen/qwen3-235b-a22b", "nvidia/nemotron-3-ultra"],
+            ["nvidia/nemotron-3-ultra-550b-a55b", "nvidia/nemotron-3.5-bolt-e4b"],
         )
-        self.nim_vlm_model = os.environ.get("NIM_VLM_MODEL", "nvidia/nemotron-nano-12b-v2-vl")
+        self.nim_vlm_model = os.environ.get("NIM_VLM_MODEL", "nvidia/nemotron-3.5-super-vl-120b-a12b")
         self.groq_whisper_model = os.environ.get("GROQ_WHISPER_MODEL", "whisper-large-v3-turbo")
 
         self.limiter = RateLimiterRegistry(
@@ -221,67 +389,116 @@ class LLMClient:
             tmp.write_text(json.dumps(value, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
             tmp.replace(p)
 
+    def _lookup_cached(
+        self,
+        cache_key: str,
+        *,
+        case_id: str | None,
+        stage: str,
+    ) -> dict[str, Any] | None:
+        cached = self._cache_get(cache_key)
+        if cached is None:
+            return None
+        self._record_usage(
+            case_id=case_id,
+            stage=stage,
+            provider=cached["provider"],
+            model=cached["model"],
+            input_tokens=cached.get("input_tokens", 0),
+            output_tokens=cached.get("output_tokens", 0),
+            latency_ms=0,
+            cache_hit=True,
+            audio_seconds=cached.get("duration", 0.0),
+        )
+        return {**cached, "cache_hit": True}
+
+    def _save_and_record(
+        self,
+        cache_key: str,
+        payload: dict[str, Any],
+        *,
+        case_id: str | None,
+        stage: str,
+    ) -> dict[str, Any]:
+        self._cache_put(cache_key, payload)
+        self._record_usage(
+            case_id=case_id,
+            stage=stage,
+            provider=payload["provider"],
+            model=payload["model"],
+            input_tokens=payload.get("input_tokens", 0),
+            output_tokens=payload.get("output_tokens", 0),
+            latency_ms=payload.get("latency_ms", 0),
+            cache_hit=False,
+            audio_seconds=payload.get("duration", 0.0),
+        )
+        return payload
+
+    def _request_json_with_retry(
+        self,
+        bucket: str,
+        method: str,
+        url: str,
+        **request_kwargs: Any,
+    ) -> dict[str, Any]:
+        sender = self.http.post if method == "POST" else self.http.get
+
+        def _do() -> dict[str, Any]:
+            r = sender(url, **request_kwargs)
+            if r.status_code in _RETRYABLE_STATUS_CODES:
+                raise RetryableHTTPError(r.status_code, r.text[:300], _parse_retry_after(r.headers))
+            r.raise_for_status()
+            return r.json()
+
+        return self.limiter.call_with_retry(bucket, _do)
+
     def route_for_stage(self, stage: str) -> list[tuple[str, str]]:
         """Ordered (provider, model) route chain per stage."""
-        if stage in ("planner", "repair"):
-            routes: list[tuple[str, str]] = []
-            if self.gemini_key:
-                routes.append(("google", self.gemini_planner_model))
-            if self.groq_key:
-                routes.extend(("groq", m) for m in self.groq_models)
-            if self.openrouter_key:
-                routes.extend(("openrouter", m) for m in self.openrouter_models)
-            return routes
-
-        if stage == "brief_parse":
-            routes = []
-            if self.gemini_key:
-                routes.append(("google", self.gemini_lite_model))
-            if self.groq_key:
-                routes.extend(("groq", m) for m in self.groq_models)
-            if self.openrouter_key:
-                routes.extend(("openrouter", m) for m in self.openrouter_models)
-            return routes
-
-        if stage == "creative_card":
-            routes = []
-            if self.gemini_key:
-                routes.append(("google", self.gemini_lite_model))
-            if self.openrouter_key:
-                routes.append(("openrouter", self.openrouter_vlm_model))
-            return routes
-
-        if stage in ("critic", "judge", "calibration"):
-            routes = []
-            if self.nvidia_key:
-                routes.extend(("nim", m) for m in self.nim_models)
-            if self.groq_key:
-                routes.extend(("groq", m) for m in self.groq_models)
-            if self.openrouter_key:
-                routes.extend(("openrouter", m) for m in self.openrouter_models)
-            return routes
-
-        if stage == "vlm_recheck":
-            routes = []
-            if self.nvidia_key:
-                routes.append(("nim", self.nim_vlm_model))
-            if self.openrouter_key:
-                routes.append(("openrouter", self.openrouter_vlm_model))
-            if self.gemini_key:
-                routes.append(("google", self.gemini_planner_model))
-            return routes
-
-        if stage == "inspect_creative_followup":
-            routes = []
-            if self.gemini_key:
-                routes.append(("google", self.gemini_planner_model))
-            if self.openrouter_key:
-                routes.append(("openrouter", self.openrouter_vlm_model))
-            if self.nvidia_key:
-                routes.append(("nim", self.nim_vlm_model))
-            return routes
-
-        raise ValueError(f"Unknown routing stage: {stage!r}")
+        planner_chain = [
+            ("groq", self.groq_key, self.groq_models),
+            ("openrouter", self.openrouter_key, self.openrouter_models),
+            ("google", self.gemini_key, [self.gemini_planner_model]),
+        ]
+        critic_chain = [
+            ("groq", self.groq_key, self.groq_models),
+            ("openrouter", self.openrouter_key, self.openrouter_models),
+            ("nim", self.nvidia_key, self.nim_models),
+        ]
+        specs: dict[str, list[tuple[str, str, list[str]]]] = {
+            "planner": planner_chain,
+            "repair": planner_chain,
+            "brief_parse": [
+                ("google", self.gemini_key, [self.gemini_lite_model]),
+                ("groq", self.groq_key, self.groq_models),
+                ("openrouter", self.openrouter_key, self.openrouter_models),
+            ],
+            "creative_card": [
+                ("google", self.gemini_key, [self.gemini_lite_model]),
+                ("openrouter", self.openrouter_key, [self.openrouter_vlm_model]),
+            ],
+            "critic": critic_chain,
+            "judge": critic_chain,
+            "calibration": critic_chain,
+            "vlm_recheck": [
+                ("nim", self.nvidia_key, [self.nim_vlm_model]),
+                ("openrouter", self.openrouter_key, [self.openrouter_vlm_model]),
+                ("google", self.gemini_key, [self.gemini_planner_model]),
+            ],
+            "inspect_creative_followup": [
+                ("google", self.gemini_key, [self.gemini_planner_model]),
+                ("openrouter", self.openrouter_key, [self.openrouter_vlm_model]),
+                ("nim", self.nvidia_key, [self.nim_vlm_model]),
+            ],
+        }
+        if stage not in specs:
+            raise ValueError(f"Unknown routing stage: {stage!r}")
+        return [
+            (prov, model)
+            for prov, key, models in specs[stage]
+            if key
+            for model in models
+            if (prov, model) not in self._disabled_routes
+        ]
 
     def chat(
         self,
@@ -313,19 +530,9 @@ class LLMClient:
                 "max_tokens": max_tokens,
             }
         )
-        cached = self._cache_get(cache_key)
+        cached = self._lookup_cached(cache_key, case_id=case_id, stage=stage)
         if cached is not None:
-            self._record_usage(
-                case_id=case_id,
-                stage=stage,
-                provider=cached["provider"],
-                model=cached["model"],
-                input_tokens=cached.get("input_tokens", 0),
-                output_tokens=cached.get("output_tokens", 0),
-                latency_ms=0,
-                cache_hit=True,
-            )
-            return {**cached, "cache_hit": True}
+            return cached
 
         errors: list[str] = []
         last_exc: Exception | None = None
@@ -355,35 +562,25 @@ class LLMClient:
                 tcs_val = resp.get("tool_calls") or []
                 if not content_val.strip() and not tcs_val:
                     raise RuntimeError(f"Empty completion from {provider}/{model}")
-                latency_ms = int((time.monotonic() - t0) * 1000)
                 payload = {
                     "provider": provider,
                     "model": model,
                     "content": content_val,
                     "tool_calls": tcs_val,
+                    "raw_parts": resp.get("raw_parts"),
                     "input_tokens": resp.get("input_tokens", 0),
                     "output_tokens": resp.get("output_tokens", 0),
-                    "latency_ms": latency_ms,
+                    "latency_ms": int((time.monotonic() - t0) * 1000),
                     "cache_hit": False,
                 }
-                self._cache_put(cache_key, payload)
-                self._record_usage(
-                    case_id=case_id,
-                    stage=stage,
-                    provider=provider,
-                    model=model,
-                    input_tokens=payload["input_tokens"],
-                    output_tokens=payload["output_tokens"],
-                    latency_ms=latency_ms,
-                    cache_hit=False,
-                )
-                return payload
+                return self._save_and_record(cache_key, payload, case_id=case_id, stage=stage)
             except (httpx.HTTPError, RetryableHTTPError, RuntimeError, ValueError, KeyError) as exc:
                 last_exc = exc
                 err_s = _sanitize_error_msg(exc)
+                if "404" in err_s or "410" in err_s or "Quota exceeded" in err_s:
+                    self._disabled_routes.add((provider, model))
                 _LOGGER.warning("LLM route %s/%s failed for stage=%s: %s", provider, model, stage, err_s)
                 errors.append(f"{provider}/{model}: {err_s}")
-                continue
 
         raise RuntimeError(f"All routes failed for stage={stage}: {'; '.join(errors)}") from last_exc
 
@@ -398,48 +595,13 @@ class LLMClient:
         temperature: float,
         max_tokens: int,
     ) -> dict[str, Any]:
-        if provider == "groq":
-            url = "https://api.groq.com/openai/v1/chat/completions"
-            key = self.groq_key
-            bucket = "groq"
-        elif provider == "openrouter":
-            url = "https://openrouter.ai/api/v1/chat/completions"
-            key = self.openrouter_key
-            bucket = "openrouter"
-        elif provider == "nim":
-            url = "https://integrate.api.nvidia.com/v1/chat/completions"
-            key = self.nvidia_key
-            bucket = "nim"
-        else:
+        if provider not in _OPENAI_COMPAT_ENDPOINTS:
             raise ValueError(f"Unknown OpenAI-compat provider: {provider}")
-
-        norm_messages: list[dict[str, Any]] = []
-        for m in messages:
-            nm = dict(m)
-            if nm.get("role") == "assistant" and nm.get("tool_calls"):
-                norm_tcs = []
-                for tc in nm["tool_calls"]:
-                    if "function" in tc:
-                        norm_tcs.append(tc)
-                    else:
-                        args_val = tc.get("arguments") or {}
-                        args_str = args_val if isinstance(args_val, str) else json.dumps(args_val, ensure_ascii=False)
-                        norm_tcs.append(
-                            {
-                                "id": tc.get("id") or f"call_{len(norm_tcs)}",
-                                "type": "function",
-                                "function": {"name": tc["name"], "arguments": args_str},
-                            }
-                        )
-                nm["tool_calls"] = norm_tcs
-            elif nm.get("role") == "tool" and not isinstance(nm.get("content"), str):
-                nm["content"] = json.dumps(nm.get("content"), ensure_ascii=False)
-            norm_messages.append(nm)
-
-        headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
+        url, key_attr = _OPENAI_COMPAT_ENDPOINTS[provider]
+        headers = {"Authorization": f"Bearer {getattr(self, key_attr)}", "Content-Type": "application/json"}
         body: dict[str, Any] = {
             "model": model,
-            "messages": norm_messages,
+            "messages": _normalize_openai_messages(messages),
             "temperature": temperature,
             "max_tokens": max_tokens,
         }
@@ -449,43 +611,8 @@ class LLMClient:
         if json_mode and not tools:
             body["response_format"] = {"type": "json_object"}
 
-        def _do() -> dict[str, Any]:
-            r = self.http.post(url, headers=headers, json=body)
-            if r.status_code in (429, 500, 502, 503, 504):
-                raise RetryableHTTPError(r.status_code, r.text[:300], _parse_retry_after(r.headers))
-            r.raise_for_status()
-            return r.json()
-
-        data = self.limiter.call_with_retry(bucket, _do)
-        choices = data.get("choices") or []
-        if not choices:
-            raise RuntimeError(f"Empty choices in {provider}/{model} response")
-        choice = choices[0].get("message") or {}
-        usage = data.get("usage") or {}
-        tool_calls = []
-        for tc in choice.get("tool_calls") or []:
-            fn = tc.get("function") or {}
-            raw_args = fn.get("arguments") or "{}"
-            try:
-                parsed_args = json.loads(raw_args) if isinstance(raw_args, str) else raw_args
-                if not isinstance(parsed_args, dict):
-                    raise ValueError("tool arguments must be a JSON object")
-            except (json.JSONDecodeError, ValueError) as exc:
-                _LOGGER.warning("Malformed tool-call arguments from %s/%s: %s", provider, model, exc)
-                parsed_args = {"_malformed_json": True, "_raw": raw_args}
-            tool_calls.append(
-                {
-                    "id": tc.get("id") or f"call_{len(tool_calls)}",
-                    "name": fn.get("name"),
-                    "arguments": parsed_args,
-                }
-            )
-        return {
-            "content": choice.get("content") or "",
-            "tool_calls": tool_calls,
-            "input_tokens": int(usage.get("prompt_tokens") or 0),
-            "output_tokens": int(usage.get("completion_tokens") or 0),
-        }
+        data = self._request_json_with_retry(provider, "POST", url, headers=headers, json=body)
+        return _parse_openai_response(data, provider, model)
 
     def _call_google_chat(
         self,
@@ -501,61 +628,10 @@ class LLMClient:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
         headers = {"x-goog-api-key": self.gemini_key, "Content-Type": "application/json"}
 
-        system_parts: list[dict[str, str]] = []
-        contents: list[dict[str, Any]] = []
-        for msg in messages:
-            role = msg["role"]
-            content = msg.get("content")
-            if role == "system":
-                system_parts.append({"text": str(content)})
-            elif role == "assistant":
-                parts: list[dict[str, Any]] = []
-                if content:
-                    parts.append({"text": str(content)})
-                for tc in msg.get("tool_calls") or []:
-                    parts.append(
-                        {
-                            "functionCall": {
-                                "name": tc["name"],
-                                "args": tc.get("arguments") or {},
-                            }
-                        }
-                    )
-                if parts:
-                    contents.append({"role": "model", "parts": parts})
-            elif role == "tool":
-                fr_part = {
-                    "functionResponse": {
-                        "name": msg["name"],
-                        "response": {"result": content},
-                    }
-                }
-                if contents and contents[-1]["role"] == "user" and any("functionResponse" in p for p in contents[-1]["parts"]):
-                    contents[-1]["parts"].append(fr_part)
-                else:
-                    contents.append({"role": "user", "parts": [fr_part]})
-            else:
-                parts = []
-                if isinstance(content, list):
-                    for item in content:
-                        if item.get("type") == "text":
-                            parts.append({"text": item["text"]})
-                        elif item.get("type") == "image_url":
-                            data_url = item["image_url"]["url"]
-                            if data_url.startswith("data:"):
-                                header, b64 = data_url.split(",", 1)
-                                mime = header.split(";")[0].split(":", 1)[1]
-                                parts.append({"inlineData": {"mimeType": mime, "data": b64}})
-                else:
-                    parts.append({"text": str(content)})
-                contents.append({"role": "user", "parts": parts})
-
+        system_parts, contents = _build_gemini_contents(messages)
         body: dict[str, Any] = {
             "contents": contents,
-            "generationConfig": {
-                "temperature": temperature,
-                "maxOutputTokens": max_tokens,
-            },
+            "generationConfig": {"temperature": temperature, "maxOutputTokens": max_tokens},
         }
         if system_parts:
             body["systemInstruction"] = {"parts": system_parts}
@@ -566,46 +642,8 @@ class LLMClient:
             if decls:
                 body["tools"] = [{"functionDeclarations": decls}]
 
-        def _do() -> dict[str, Any]:
-            r = self.http.post(url, headers=headers, json=body)
-            if r.status_code in (429, 500, 502, 503, 504):
-                raise RetryableHTTPError(r.status_code, r.text[:300], _parse_retry_after(r.headers))
-            r.raise_for_status()
-            return r.json()
-
-        data = self.limiter.call_with_retry(bucket, _do)
-        block_reason = (data.get("promptFeedback") or {}).get("blockReason")
-        if block_reason:
-            raise RuntimeError(f"Gemini blocked prompt: blockReason={block_reason}")
-        cands = data.get("candidates") or []
-        if not cands:
-            raise RuntimeError(f"Gemini returned no candidates for model={model}")
-        cand = cands[0] or {}
-        finish_reason = cand.get("finishReason")
-        parts_out = (cand.get("content") or {}).get("parts") or []
-        if not parts_out and finish_reason in ("SAFETY", "RECITATION", "MALFORMED_FUNCTION_CALL"):
-            raise RuntimeError(f"Gemini candidate stopped with finishReason={finish_reason}")
-        text_chunks: list[str] = []
-        tool_calls: list[dict[str, Any]] = []
-        for p in parts_out:
-            if "text" in p:
-                text_chunks.append(p["text"])
-            elif "functionCall" in p:
-                fc = p["functionCall"]
-                tool_calls.append(
-                    {
-                        "id": f"call_{len(tool_calls)}",
-                        "name": fc["name"],
-                        "arguments": fc.get("args") or {},
-                    }
-                )
-        usage = data.get("usageMetadata") or {}
-        return {
-            "content": "\n".join(text_chunks).strip(),
-            "tool_calls": tool_calls,
-            "input_tokens": int(usage.get("promptTokenCount") or 0),
-            "output_tokens": int(usage.get("candidatesTokenCount") or 0),
-        }
+        data = self._request_json_with_retry(bucket, "POST", url, headers=headers, json=body)
+        return _parse_gemini_response(data, model)
 
     def analyze_media(
         self,
@@ -630,79 +668,45 @@ class LLMClient:
         cache_key = _sha256_json(
             {"stage": stage, "routes": routes, "media_sha": media_sha, "prompt": prompt, "json_mode": json_mode}
         )
-        cached = self._cache_get(cache_key)
+        cached = self._lookup_cached(cache_key, case_id=case_id, stage=stage)
         if cached is not None:
-            self._record_usage(
-                case_id=case_id,
-                stage=stage,
-                provider=cached["provider"],
-                model=cached["model"],
-                input_tokens=cached.get("input_tokens", 0),
-                output_tokens=cached.get("output_tokens", 0),
-                latency_ms=0,
-                cache_hit=True,
-            )
-            return {**cached, "cache_hit": True}
+            return cached
 
-        # Images can use inline data or OpenAI-compat base64; videos use Gemini File API
+        is_video = mime.startswith("video/")
+        image_msg = None if is_video else _image_message(mime, base64.b64encode(media_bytes).decode("ascii"), prompt)
+        video_fallback_msgs: list[dict[str, Any]] | None = None
+
         errors: list[str] = []
+        last_exc: Exception | None = None
         for provider, model in routes:
             t0 = time.monotonic()
             try:
-                if provider == "google":
-                    if mime.startswith("video/"):
-                        resp = self._call_google_video(
-                            model=model, media_bytes=media_bytes, mime=mime, prompt=prompt, json_mode=json_mode
-                        )
-                    else:
-                        b64 = base64.b64encode(media_bytes).decode("ascii")
-                        resp = self._call_google_chat(
-                            model=model,
-                            messages=[
-                                {
-                                    "role": "user",
-                                    "content": [
-                                        {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}"}},
-                                        {"type": "text", "text": prompt},
-                                    ],
-                                }
-                            ],
-                            tools=None,
-                            json_mode=json_mode,
-                            temperature=0.0,
-                            max_tokens=2048,
-                        )
-                elif not mime.startswith("video/"):
-                    b64 = base64.b64encode(media_bytes).decode("ascii")
-                    resp = self._call_openai_compat(
-                        provider=provider,
+                if provider == "google" and is_video:
+                    resp = self._call_google_video(
+                        model=model, media_bytes=media_bytes, mime=mime, prompt=prompt, json_mode=json_mode
+                    )
+                elif provider == "google":
+                    resp = self._call_google_chat(
                         model=model,
-                        messages=[
-                            {
-                                "role": "user",
-                                "content": [
-                                    {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}"}},
-                                    {"type": "text", "text": prompt},
-                                ],
-                            }
-                        ],
+                        messages=image_msg or [],
                         tools=None,
                         json_mode=json_mode,
                         temperature=0.0,
                         max_tokens=2048,
                     )
                 else:
-                    # Extract multiple keyframes via ffmpeg for image-only VLM fallback
-                    frames_b64 = _extract_keyframes_b64(media_path, max_frames=6)
-                    content_parts: list[dict[str, Any]] = [
-                        {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}}
-                        for b64 in frames_b64
-                    ]
-                    content_parts.append({"type": "text", "text": prompt})
+                    if is_video and video_fallback_msgs is None:
+                        frames_b64 = _extract_keyframes_b64(media_path, max_frames=6)
+                        parts: list[dict[str, Any]] = [
+                            {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}}
+                            for b64 in frames_b64
+                        ]
+                        parts.append({"type": "text", "text": prompt})
+                        video_fallback_msgs = [{"role": "user", "content": parts}]
                     resp = self._call_openai_compat(
                         provider=provider,
                         model=model,
-                        messages=[{"role": "user", "content": content_parts}],
+                        messages=(video_fallback_msgs if is_video else image_msg) or [],
                         tools=None,
                         json_mode=json_mode,
                         temperature=0.0,
@@ -711,34 +715,21 @@ class LLMClient:
                 content_val = (resp.get("content") or "").strip()
                 if not content_val:
                     raise RuntimeError(f"Empty media response from {provider}/{model}")
-                latency_ms = int((time.monotonic() - t0) * 1000)
                 payload = {
                     "provider": provider,
                     "model": model,
                     "content": content_val,
                     "input_tokens": resp.get("input_tokens", 0),
                     "output_tokens": resp.get("output_tokens", 0),
-                    "latency_ms": latency_ms,
+                    "latency_ms": int((time.monotonic() - t0) * 1000),
                     "cache_hit": False,
                 }
-                self._cache_put(cache_key, payload)
-                self._record_usage(
-                    case_id=case_id,
-                    stage=stage,
-                    provider=provider,
-                    model=model,
-                    input_tokens=payload["input_tokens"],
-                    output_tokens=payload["output_tokens"],
-                    latency_ms=latency_ms,
-                    cache_hit=False,
-                )
-                return payload
+                return self._save_and_record(cache_key, payload, case_id=case_id, stage=stage)
             except (httpx.HTTPError, RetryableHTTPError, RuntimeError, ValueError, KeyError) as exc:
                 last_exc = exc
                 err_s = _sanitize_error_msg(exc)
                 _LOGGER.warning("Media route %s/%s failed for stage=%s: %s", provider, model, stage, err_s)
                 errors.append(f"{provider}/{model}: {err_s}")
-                continue
         raise RuntimeError(f"Media analysis failed: {'; '.join(errors)}") from last_exc
 
     def _call_google_video(
@@ -753,24 +744,15 @@ class LLMClient:
         bucket = "google_lite" if "lite" in model.lower() else "google_flash"
         auth_headers = {"x-goog-api-key": self.gemini_key}
         upload_url = "https://generativelanguage.googleapis.com/upload/v1beta/files"
-
-        def _upload() -> dict[str, Any]:
-            r = self.http.post(
-                upload_url,
-                headers={
-                    **auth_headers,
-                    "X-Goog-Upload-Protocol": "raw",
-                    "X-Goog-Upload-Command": "upload, finalize",
-                    "Content-Type": mime,
-                },
-                content=media_bytes,
-            )
-            if r.status_code in (429, 500, 502, 503, 504):
-                raise RetryableHTTPError(r.status_code, r.text[:300], _parse_retry_after(r.headers))
-            r.raise_for_status()
-            return r.json()
-
-        file_info = self.limiter.call_with_retry(bucket, _upload).get("file") or {}
+        upload_headers = {
+            **auth_headers,
+            "X-Goog-Upload-Protocol": "raw",
+            "X-Goog-Upload-Command": "upload, finalize",
+            "Content-Type": mime,
+        }
+        file_info = self._request_json_with_retry(
+            bucket, "POST", upload_url, headers=upload_headers, content=media_bytes
+        ).get("file") or {}
         file_uri = file_info["uri"]
         file_name = file_info["name"]
         if not re.match(r"^files/[A-Za-z0-9_-]+$", file_name):
@@ -779,17 +761,10 @@ class LLMClient:
         status_url = f"https://generativelanguage.googleapis.com/v1beta/{file_name}"
         gen_url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
-        def _poll_status() -> dict[str, Any]:
-            r_meta = self.http.get(status_url, headers=auth_headers)
-            if r_meta.status_code in (429, 500, 502, 503, 504):
-                raise RetryableHTTPError(r_meta.status_code, r_meta.text[:300], _parse_retry_after(r_meta.headers))
-            r_meta.raise_for_status()
-            return r_meta.json()
-
         try:
             state = None
             for _ in range(30):
-                meta = self.limiter.call_with_retry(bucket, _poll_status)
+                meta = self._request_json_with_retry(bucket, "GET", status_url, headers=auth_headers)
                 state = meta.get("state")
                 if state == "ACTIVE":
                     break
@@ -814,27 +789,25 @@ class LLMClient:
             if json_mode:
                 body["generationConfig"]["responseMimeType"] = "application/json"
 
-            def _gen() -> dict[str, Any]:
-                r = self.http.post(gen_url, headers={**auth_headers, "Content-Type": "application/json"}, json=body)
-                if r.status_code in (429, 500, 502, 503, 504):
-                    raise RetryableHTTPError(r.status_code, r.text[:300], _parse_retry_after(r.headers))
-                r.raise_for_status()
-                return r.json()
-
-            data = self.limiter.call_with_retry(bucket, _gen)
+            data = self._request_json_with_retry(
+                bucket,
+                "POST",
+                gen_url,
+                headers={**auth_headers, "Content-Type": "application/json"},
+                json=body,
+            )
         finally:
             try:
                 r_del = self.http.delete(status_url, headers=auth_headers)
                 r_del.raise_for_status()
             except Exception as exc:
                 _LOGGER.warning("Failed to delete Gemini file %s: %s", file_name, _sanitize_error_msg(exc))
-        parts_out = ((data.get("candidates") or [{}])[0].get("content") or {}).get("parts") or []
-        text = "\n".join(p["text"] for p in parts_out if "text" in p).strip()
-        usage = data.get("usageMetadata") or {}
+
+        parsed = _parse_gemini_response(data, model)
         return {
-            "content": text,
-            "input_tokens": int(usage.get("promptTokenCount") or 0),
-            "output_tokens": int(usage.get("candidatesTokenCount") or 0),
+            "content": parsed["content"],
+            "input_tokens": parsed["input_tokens"],
+            "output_tokens": parsed["output_tokens"],
         }
 
     def transcribe_audio_fallback(
@@ -848,20 +821,9 @@ class LLMClient:
             raise RuntimeError("GROQ_API_KEY is required for Whisper audio fallback.")
         media_sha = hashlib.sha256(media_path.read_bytes()).hexdigest()
         cache_key = _sha256_json({"stage": "whisper", "model": self.groq_whisper_model, "media_sha": media_sha})
-        cached = self._cache_get(cache_key)
+        cached = self._lookup_cached(cache_key, case_id=case_id, stage="audio_fallback")
         if cached is not None:
-            self._record_usage(
-                case_id=case_id,
-                stage="audio_fallback",
-                provider="groq",
-                model=self.groq_whisper_model,
-                input_tokens=0,
-                output_tokens=0,
-                audio_seconds=cached.get("duration", 0.0),
-                latency_ms=0,
-                cache_hit=True,
-            )
-            return {**cached, "cache_hit": True}
+            return cached
 
         with tempfile.TemporaryDirectory() as tmpdir:
             mp3_path = Path(tmpdir) / "audio.mp3"
@@ -888,46 +850,25 @@ class LLMClient:
             audio_bytes = mp3_path.read_bytes()
 
         t0 = time.monotonic()
-        url = "https://api.groq.com/openai/v1/audio/transcriptions"
-
-        def _do() -> dict[str, Any]:
-            r = self.http.post(
-                url,
-                headers={"Authorization": f"Bearer {self.groq_key}"},
-                files={"file": ("audio.mp3", audio_bytes, "audio/mpeg")},
-                data={"model": self.groq_whisper_model, "response_format": "verbose_json"},
-            )
-            if r.status_code in (429, 500, 502, 503, 504):
-                raise RetryableHTTPError(r.status_code, r.text[:300], _parse_retry_after(r.headers))
-            r.raise_for_status()
-            return r.json()
-
-        data = self.limiter.call_with_retry("groq", _do)
-        latency_ms = int((time.monotonic() - t0) * 1000)
-        duration = float(data.get("duration") or 0.0)
+        data = self._request_json_with_retry(
+            "groq",
+            "POST",
+            "https://api.groq.com/openai/v1/audio/transcriptions",
+            headers={"Authorization": f"Bearer {self.groq_key}"},
+            files={"file": ("audio.mp3", audio_bytes, "audio/mpeg")},
+            data={"model": self.groq_whisper_model, "response_format": "verbose_json"},
+        )
         payload = {
             "provider": "groq",
             "model": self.groq_whisper_model,
             "text": data.get("text", ""),
             "language": data.get("language"),
             "segments": data.get("segments") or [],
-            "duration": duration,
-            "latency_ms": latency_ms,
+            "duration": float(data.get("duration") or 0.0),
+            "latency_ms": int((time.monotonic() - t0) * 1000),
             "cache_hit": False,
         }
-        self._cache_put(cache_key, payload)
-        self._record_usage(
-            case_id=case_id,
-            stage="audio_fallback",
-            provider="groq",
-            model=self.groq_whisper_model,
-            input_tokens=0,
-            output_tokens=0,
-            audio_seconds=duration,
-            latency_ms=latency_ms,
-            cache_hit=False,
-        )
-        return payload
+        return self._save_and_record(cache_key, payload, case_id=case_id, stage="audio_fallback")
 
     def inspect_media_followup(
         self,

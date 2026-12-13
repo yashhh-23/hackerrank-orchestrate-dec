@@ -21,7 +21,8 @@ def inspect_creative(
 
     card = store.get_creative_card(ad_id)
     media_rel = ad.get("media_path") or ""
-    media_abs = (store.dataset_dir / media_rel) if media_rel else None
+    first_rel = media_rel.splitlines()[0].strip() if media_rel else ""
+    media_abs = (store.dataset_dir / first_rel) if first_rel else None
 
     result: dict[str, Any] = {
         "ad_id": ad_id,

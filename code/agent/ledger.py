@@ -5,6 +5,11 @@ from __future__ import annotations
 from typing import Any
 
 
+def _extract_scope_id(obj: dict[str, Any]) -> str | None:
+    scope = obj.get("scope")
+    return scope.get("scope_id") if isinstance(scope, dict) else None
+
+
 class EvidenceLedger:
     """Stores every retrieved fact and source ID for a single case at as_of."""
 
@@ -31,6 +36,15 @@ class EvidenceLedger:
         for ad in bundle["campaign_ads"]:
             self.valid_sources[ad["ad_id"]] = f"ad {ad['brand']} ({ad['ad_source']})"
 
+    def _record_delivery_reports(self, delivery: dict[str, Any], *, include_other: bool = False) -> None:
+        for rep_key in ("matched_outcome_report", "matched_secondary_report"):
+            rep = delivery.get(rep_key)
+            if rep:
+                self.valid_sources[rep["report_id"]] = f"{rep_key} reported_on={rep['reported_on']}"
+        if include_other:
+            for rep in (delivery.get("other_outcome_reports") or []) + (delivery.get("other_secondary_reports") or []):
+                self.valid_sources[rep["report_id"]] = f"report reported_on={rep['reported_on']}"
+
     def record_tool_call(self, name: str, args: dict[str, Any], result: Any) -> None:
         ok = not (isinstance(result, dict) and "error" in result)
         self.tools_invoked.append({"tool": name, "args": args, "ok": ok})
@@ -42,12 +56,7 @@ class EvidenceLedger:
                 self.placements[(p["ad_id"], p["scope_id"])] = p
                 for d in p.get("deliveries") or []:
                     self.valid_sources[d["delivery_id"]] = f"delivery {d['delivery_date']} spend={d['spend_usd']}"
-                    for rep_key in ("matched_outcome_report", "matched_secondary_report"):
-                        rep = d.get(rep_key)
-                        if rep:
-                            self.valid_sources[rep["report_id"]] = f"{rep_key} reported_on={rep['reported_on']}"
-                    for rep in (d.get("other_outcome_reports") or []) + (d.get("other_secondary_reports") or []):
-                        self.valid_sources[rep["report_id"]] = f"report reported_on={rep['reported_on']}"
+                    self._record_delivery_reports(d, include_other=True)
 
         elif name == "get_ab_test":
             for t in result.get("ab_tests") or []:
@@ -56,10 +65,7 @@ class EvidenceLedger:
                 for arm in t.get("arms") or []:
                     for d in arm.get("deliveries") or []:
                         self.valid_sources[d["delivery_id"]] = f"ab delivery {d['delivery_date']}"
-                        for rep_key in ("matched_outcome_report", "matched_secondary_report"):
-                            rep = d.get(rep_key)
-                            if rep:
-                                self.valid_sources[rep["report_id"]] = f"{rep_key} reported_on={rep['reported_on']}"
+                        self._record_delivery_reports(d)
 
         elif name == "get_video_segments":
             for d in result.get("deliveries") or []:
@@ -99,7 +105,7 @@ class EvidenceLedger:
                 if not isinstance(dm, dict):
                     continue
                 aid = dm.get("ad_variant_id")
-                sid = (dm.get("scope") or {}).get("scope_id") if isinstance(dm.get("scope"), dict) else None
+                sid = _extract_scope_id(dm)
                 if (aid, sid) not in self.placements:
                     continue
                 p_led = self.placements[(aid, sid)]
@@ -136,7 +142,7 @@ class EvidenceLedger:
             if not isinstance(a, dict):
                 continue
             aid = a.get("ad_variant_id")
-            sid = (a.get("scope") or {}).get("scope_id") if isinstance(a.get("scope"), dict) else None
+            sid = _extract_scope_id(a)
             if sid and sid in self.valid_sources and sid not in seen_ids:
                 seen_ids.add(sid)
                 clean_refs.append({"source_id": sid, "detail": self.valid_sources[sid]})

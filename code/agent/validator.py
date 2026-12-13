@@ -18,46 +18,36 @@ REQUIRED_FIELDS = (
 )
 
 
-def validate_plan(
-    plan: dict[str, Any],
+def _parse_finite_float(raw: Any) -> float:
+    val = float(raw)
+    if not math.isfinite(val):
+        raise ValueError("non-finite")
+    return val
+
+
+def _extract_scope_id(obj: dict[str, Any]) -> str | None:
+    scope = obj.get("scope")
+    return scope.get("scope_id") if isinstance(scope, dict) else None
+
+
+def _validate_allocations(
+    allocs: Any,
+    unallocated: float,
     bundle: dict[str, Any],
-    ledger: EvidenceLedger | None = None,
-) -> dict[str, Any]:
-    """Verify eligibility, caps, budget reconciliation, schema, and ledger consistency."""
-    errors: list[str] = []
-    warnings: list[str] = []
-
-    for field in REQUIRED_FIELDS:
-        if field not in plan:
-            errors.append(f"Missing required field: {field}")
-    if errors:
-        return {"valid": False, "errors": errors, "warnings": warnings}
-
-    req = bundle["request"]
-    budget = float(req["budget_usd"])
-    campaign_id = req["campaign_id"]
-
-    scopes_by_id = {s["scope_id"]: s for s in bundle["scopes"]["case_scopes"]}
-    ads_by_id = {a["ad_id"]: a for a in bundle["campaign_ads"]}
-    limits_by_pair = {
-        (l["scope_id"], l["ad_id"]): l for l in bundle["ad_limits"]
-    }
-
-    allocs = plan["allocations_json"]
+    ledger: EvidenceLedger | None,
+    errors: list[str],
+    warnings: list[str],
+) -> None:
     if not isinstance(allocs, list):
         errors.append("allocations_json must be a list")
         allocs = []
 
-    try:
-        unallocated = float(plan["unallocated_budget_usd"])
-        if not math.isfinite(unallocated):
-            raise ValueError("non-finite")
-    except (TypeError, ValueError):
-        errors.append("unallocated_budget_usd must be a finite number")
-        unallocated = -1.0
-
-    if unallocated < -1e-6:
-        errors.append(f"unallocated_budget_usd cannot be negative ({unallocated})")
+    req = bundle["request"]
+    budget = float(req["budget_usd"])
+    campaign_id = req["campaign_id"]
+    scopes_by_id = {s["scope_id"]: s for s in bundle["scopes"]["case_scopes"]}
+    ads_by_id = {a["ad_id"]: a for a in bundle["campaign_ads"]}
+    limits_by_pair = {(l["scope_id"], l["ad_id"]): l for l in bundle["ad_limits"]}
 
     scope_totals: dict[str, float] = {}
     total_allocated = 0.0
@@ -67,17 +57,14 @@ def validate_plan(
             errors.append(f"allocations_json[{idx}] must be an object")
             continue
         ad_id = a.get("ad_variant_id")
-        scope_obj = a.get("scope") or {}
-        sid = scope_obj.get("scope_id") if isinstance(scope_obj, dict) else None
+        sid = _extract_scope_id(a)
         amt_raw = a.get("allocation_usd")
 
         if not ad_id or not sid or amt_raw is None:
             errors.append(f"allocations_json[{idx}] missing ad_variant_id, scope.scope_id, or allocation_usd")
             continue
         try:
-            amt = float(amt_raw)
-            if not math.isfinite(amt):
-                raise ValueError("non-finite")
+            amt = _parse_finite_float(amt_raw)
         except (TypeError, ValueError):
             errors.append(f"allocations_json[{idx}] allocation_usd is not a finite number: {amt_raw!r}")
             continue
@@ -129,96 +116,139 @@ def validate_plan(
             f"Budget reconciliation failed: allocated(${total_allocated}) + unallocated(${unallocated}) != budget(${budget})"
         )
 
-    # List type checks for remaining _json fields
+
+def _check_metric_side(
+    aid: Any,
+    sid: Any,
+    label: str,
+    got: dict[str, Any],
+    expected: dict[str, Any],
+    *,
+    check_value: bool,
+    errors: list[str],
+) -> None:
+    if got.get("status") != expected["status"]:
+        errors.append(
+            f"decision_metrics ({aid},{sid}) {label} status {got.get('status')} != ledger {expected['status']}"
+        )
+    if check_value and expected["value"] is not None and got.get("value") is not None:
+        try:
+            val = _parse_finite_float(got["value"])
+            if abs(val - float(expected["value"])) > 0.05:
+                errors.append(
+                    f"decision_metrics ({aid},{sid}) {label} value {got.get('value')} != ledger {expected['value']}"
+                )
+        except (TypeError, ValueError):
+            errors.append(f"decision_metrics ({aid},{sid}) {label} value non-numeric: {got.get('value')!r}")
+
+
+def _validate_decision_metrics(
+    dm_list: Any,
+    objective: str,
+    ledger: EvidenceLedger | None,
+    errors: list[str],
+) -> None:
+    if not ledger or not isinstance(dm_list, list):
+        return
+    for dm in dm_list:
+        if not isinstance(dm, dict):
+            continue
+        aid = dm.get("ad_variant_id")
+        sid = _extract_scope_id(dm)
+        if (aid, sid) not in ledger.placements:
+            continue
+        expected = ledger.placements[(aid, sid)]
+        p_got = dm.get("primary") or {}
+        s_got = dm.get("secondary") or {}
+        _check_metric_side(aid, sid, "primary", p_got, expected["primary"], check_value=objective != "net_value", errors=errors)
+        _check_metric_side(aid, sid, "secondary", s_got, expected["secondary"], check_value=True, errors=errors)
+        if s_got.get("meets_limit") != expected["secondary"]["meets_limit"]:
+            errors.append(
+                f"decision_metrics ({aid},{sid}) meets_limit {s_got.get('meets_limit')} != ledger {expected['secondary']['meets_limit']}"
+            )
+
+
+def _validate_evidence_refs(
+    refs: Any,
+    ledger: EvidenceLedger | None,
+    warnings: list[str],
+    errors: list[str],
+) -> None:
+    if not ledger or not isinstance(refs, list):
+        return
+    if not refs:
+        warnings.append("evidence_refs_json is empty")
+    for ref in refs:
+        if isinstance(ref, dict):
+            src = ref.get("source_id")
+            if src and src not in ledger.valid_sources:
+                errors.append(f"Cited source_id {src!r} is missing from as_of-gated ledger")
+
+
+def _validate_comparisons(
+    comparisons: Any,
+    unallocated: float,
+    ledger: EvidenceLedger | None,
+    errors: list[str],
+) -> None:
+    if not isinstance(comparisons, list):
+        return
+    for comp in comparisons:
+        if not isinstance(comp, dict):
+            continue
+        status = comp.get("status")
+        if status == "analyzed":
+            cid = comp.get("comparison_id")
+            if ledger and cid not in ledger.ab_tests:
+                errors.append(f"Analyzed comparison_id {cid!r} not found in as_of-gated ledger")
+        elif status == "proposed":
+            if comp.get("comparison_id") is not None:
+                errors.append("Proposed comparison must have comparison_id: null")
+            if not comp.get("decision_rule"):
+                errors.append("Proposed comparison must include a non-empty decision_rule")
+            if "estimated_cost_usd" in comp and "available_for_test_usd" in comp:
+                try:
+                    est = _parse_finite_float(comp["estimated_cost_usd"])
+                    avail = _parse_finite_float(comp["available_for_test_usd"])
+                    if abs(avail - unallocated) > 0.02:
+                        errors.append(
+                            f"Proposed test available_for_test_usd={avail} != unallocated_budget_usd={unallocated}"
+                        )
+                    if "fits_budget" in comp and bool(comp["fits_budget"]) != (est <= avail + 1e-6):
+                        errors.append("Proposed test fits_budget disagrees with estimated_cost_usd <= available_for_test_usd")
+                except (TypeError, ValueError):
+                    errors.append("Proposed test non-numeric cost/availability")
+
+
+def validate_plan(
+    plan: dict[str, Any],
+    bundle: dict[str, Any],
+    ledger: EvidenceLedger | None = None,
+) -> dict[str, Any]:
+    """Verify eligibility, caps, budget reconciliation, schema, and ledger consistency."""
+    errors = [f"Missing required field: {field}" for field in REQUIRED_FIELDS if field not in plan]
+    if errors:
+        return {"valid": False, "errors": errors, "warnings": []}
+
+    warnings: list[str] = []
+    try:
+        unallocated = _parse_finite_float(plan["unallocated_budget_usd"])
+    except (TypeError, ValueError):
+        errors.append("unallocated_budget_usd must be a finite number")
+        unallocated = -1.0
+
+    if unallocated < -1e-6:
+        errors.append(f"unallocated_budget_usd cannot be negative ({unallocated})")
+
+    _validate_allocations(plan["allocations_json"], unallocated, bundle, ledger, errors, warnings)
+
     for list_field in ("decision_metrics_json", "creative_recommendations_json", "comparisons_json", "evidence_refs_json"):
         if not isinstance(plan.get(list_field), list):
             errors.append(f"{list_field} must be a list")
 
-    # Verify decision_metrics_json against ledger
-    if ledger and isinstance(plan.get("decision_metrics_json"), list):
-        for dm in plan["decision_metrics_json"]:
-            if not isinstance(dm, dict):
-                continue
-            aid = dm.get("ad_variant_id")
-            sid = (dm.get("scope") or {}).get("scope_id") if isinstance(dm.get("scope"), dict) else None
-            if (aid, sid) in ledger.placements:
-                expected = ledger.placements[(aid, sid)]
-                p_got = dm.get("primary") or {}
-                s_got = dm.get("secondary") or {}
-                p_exp = expected["primary"]
-                s_exp = expected["secondary"]
-                if p_got.get("status") != p_exp["status"]:
-                    errors.append(
-                        f"decision_metrics ({aid},{sid}) primary status {p_got.get('status')} != ledger {p_exp['status']}"
-                    )
-                if p_exp["value"] is not None and p_got.get("value") is not None and req["objective"] != "net_value":
-                    try:
-                        pv = float(p_got["value"])
-                        if not math.isfinite(pv) or abs(pv - float(p_exp["value"])) > 0.05:
-                            errors.append(
-                                f"decision_metrics ({aid},{sid}) primary value {p_got.get('value')} != ledger {p_exp['value']}"
-                            )
-                    except (TypeError, ValueError):
-                        errors.append(f"decision_metrics ({aid},{sid}) primary value non-numeric: {p_got.get('value')!r}")
-                if s_got.get("status") != s_exp["status"]:
-                    errors.append(
-                        f"decision_metrics ({aid},{sid}) secondary status {s_got.get('status')} != ledger {s_exp['status']}"
-                    )
-                if s_exp["value"] is not None and s_got.get("value") is not None:
-                    try:
-                        sv = float(s_got["value"])
-                        if not math.isfinite(sv) or abs(sv - float(s_exp["value"])) > 0.05:
-                            errors.append(
-                                f"decision_metrics ({aid},{sid}) secondary value {s_got.get('value')} != ledger {s_exp['value']}"
-                            )
-                    except (TypeError, ValueError):
-                        errors.append(f"decision_metrics ({aid},{sid}) secondary value non-numeric: {s_got.get('value')!r}")
-                if s_got.get("meets_limit") != s_exp["meets_limit"]:
-                    errors.append(
-                        f"decision_metrics ({aid},{sid}) meets_limit {s_got.get('meets_limit')} != ledger {s_exp['meets_limit']}"
-                    )
-
-                # Secondary/primary funding checks already enforced on all allocations above
-
-    # Verify evidence_refs_json source IDs exist in ledger
-    if ledger and isinstance(plan.get("evidence_refs_json"), list):
-        if not plan["evidence_refs_json"]:
-            warnings.append("evidence_refs_json is empty")
-        for ref in plan["evidence_refs_json"]:
-            if isinstance(ref, dict):
-                src = ref.get("source_id")
-                if src and src not in ledger.valid_sources:
-                    errors.append(f"Cited source_id {src!r} is missing from as_of-gated ledger")
-
-    # Verify comparisons_json schema & test budget arithmetic
-    if isinstance(plan.get("comparisons_json"), list):
-        for comp in plan["comparisons_json"]:
-            if not isinstance(comp, dict):
-                continue
-            status = comp.get("status")
-            if status == "analyzed":
-                cid = comp.get("comparison_id")
-                if ledger and cid not in ledger.ab_tests:
-                    errors.append(f"Analyzed comparison_id {cid!r} not found in as_of-gated ledger")
-            elif status == "proposed":
-                if comp.get("comparison_id") is not None:
-                    errors.append("Proposed comparison must have comparison_id: null")
-                if not comp.get("decision_rule"):
-                    errors.append("Proposed comparison must include a non-empty decision_rule")
-                if "estimated_cost_usd" in comp and "available_for_test_usd" in comp:
-                    try:
-                        est = float(comp["estimated_cost_usd"])
-                        avail = float(comp["available_for_test_usd"])
-                        if not (math.isfinite(est) and math.isfinite(avail)):
-                            raise ValueError("non-finite")
-                        if abs(avail - unallocated) > 0.02:
-                            errors.append(
-                                f"Proposed test available_for_test_usd={avail} != unallocated_budget_usd={unallocated}"
-                            )
-                        if "fits_budget" in comp and bool(comp["fits_budget"]) != (est <= avail + 1e-6):
-                            errors.append("Proposed test fits_budget disagrees with estimated_cost_usd <= available_for_test_usd")
-                    except (TypeError, ValueError):
-                        errors.append("Proposed test non-numeric cost/availability")
+    _validate_decision_metrics(plan.get("decision_metrics_json"), bundle["request"]["objective"], ledger, errors)
+    _validate_evidence_refs(plan.get("evidence_refs_json"), ledger, warnings, errors)
+    _validate_comparisons(plan.get("comparisons_json"), unallocated, ledger, errors)
 
     if not str(plan.get("rationale") or "").strip():
         errors.append("rationale must be non-empty")

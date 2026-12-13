@@ -176,8 +176,13 @@ def _parse_openai_response(data: dict[str, Any], provider: str, model: str) -> d
                 "arguments": parsed_args,
             }
         )
+    content_str = choice.get("content") or ""
+    if not content_str.strip() and not tool_calls:
+        reasoning_str = choice.get("reasoning") or choice.get("reasoning_content") or ""
+        if "{" in reasoning_str and "}" in reasoning_str:
+            content_str = reasoning_str
     return {
-        "content": choice.get("content") or "",
+        "content": content_str,
         "tool_calls": tool_calls,
         "input_tokens": int(usage.get("prompt_tokens") or 0),
         "output_tokens": int(usage.get("completion_tokens") or 0),
@@ -618,7 +623,7 @@ class LLMClient:
             "model": model,
             "messages": _normalize_openai_messages(messages),
             "temperature": temperature,
-            "max_tokens": max_tokens,
+            "max_tokens": max(max_tokens, 8192) if provider == "ollama" else max_tokens,
         }
         if tools:
             body["tools"] = tools

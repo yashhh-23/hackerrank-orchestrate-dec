@@ -228,13 +228,24 @@ def _compact_tool_result_for_llm(name: str, res: Any) -> Any:
 
 def _compact_bundle_for_prompt(bundle: dict[str, Any]) -> dict[str, Any]:
     brief = bundle["brief"]
+    parsed = brief.get("parsed")
+    brief_compact = (
+        {k: parsed.get(k) for k in ("total_budget_usd", "testing_allowance_usd", "decision_deadline_text", "primary_metric_definition")}
+        if isinstance(parsed, dict)
+        else {"raw_markdown": brief.get("raw_markdown", "")[:800]}
+    )
     return {
         "request": bundle["request"],
-        "brief": brief.get("parsed") or {"raw_markdown": brief.get("raw_markdown", "")},
-        "case_scopes": bundle["scopes"]["case_scopes"],
-        "peer_scopes_count": len(bundle["scopes"]["peer_scopes"]),
+        "brief": brief_compact,
+        "case_scopes": [
+            {k: s.get(k) for k in ("scope_id", "country", "region", "language", "eligible", "max_spend_usd")}
+            for s in bundle["scopes"]["case_scopes"]
+        ],
         "ad_limits": bundle["ad_limits"],
-        "campaign_ads": bundle["campaign_ads"],
+        "campaign_ads": [
+            {k: a.get(k) for k in ("ad_id", "ad_source", "brand", "cta", "media_path")}
+            for a in bundle["campaign_ads"]
+        ],
     }
 
 

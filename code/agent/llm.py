@@ -283,6 +283,9 @@ class LLMClient:
         self.usage_log_path.parent.mkdir(parents=True, exist_ok=True)
         self._log_lock = threading.Lock()
         self._disabled_routes: set[tuple[str, str]] = set()
+        self.ollama_base_url = os.environ.get("OLLAMA_BASE_URL", "").strip().rstrip("/")
+        if self.ollama_base_url and timeout_sec == 120.0:
+            timeout_sec = 300.0
         self.http = httpx.Client(timeout=timeout_sec)
 
         self.gemini_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or ""

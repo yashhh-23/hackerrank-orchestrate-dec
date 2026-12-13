@@ -67,8 +67,13 @@ def _evaluate_case(
             "judge": None,
         }
 
-    trace_p = traces_dir / f"{cid}.json"
-    trace = json.loads(trace_p.read_text(encoding="utf-8")) if trace_p.exists() else None
+    trace_p = (traces_dir / f"{cid}.json").resolve()
+    trace = None
+    if trace_p.is_relative_to(traces_dir.resolve()) and trace_p.exists():
+        try:
+            trace = json.loads(trace_p.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            trace = None
 
     hc = run_hard_checks_on_case(gt, req, row)
     ne = audit_negative_evidence_and_retrieval(gt, req, row, trace=trace, cards_dir=cards_dir)

@@ -26,6 +26,10 @@ _LANG_ALIASES = {
     "telugu": "te",
     "bengali": "bn",
     "arabic": "ar",
+    "russian": "ru",
+    "dutch": "nl",
+    "swedish": "sv",
+    "welsh": "cy",
 }
 
 
@@ -87,6 +91,8 @@ def audit_negative_evidence_and_retrieval(
         comps = json.loads(row.get("comparisons_json") or "[]")
     except (json.JSONDecodeError, TypeError):
         return {"negative_evidence_flags": ["malformed_json"], "retrieval_gaps": [], "passed": False}
+    if not isinstance(allocs, list) or not isinstance(comps, list):
+        return {"negative_evidence_flags": ["non_list_json"], "retrieval_gaps": [], "passed": False}
 
     gt_metrics = gt.placement_metrics(req)
     resolved_cards_dir = cards_dir.resolve()
@@ -97,6 +103,8 @@ def audit_negative_evidence_and_retrieval(
         aid = a.get("ad_variant_id")
         scope = a.get("scope")
         sid = scope.get("scope_id") if isinstance(scope, dict) else None
+        if not isinstance(aid, str) or not isinstance(sid, str):
+            continue
         try:
             amt = float(a.get("allocation_usd") or 0)
         except (TypeError, ValueError):
@@ -113,26 +121,38 @@ def audit_negative_evidence_and_retrieval(
         scope_lang = _lang_prefix(gt.scopes.get(sid, {}).get("language"))
         card_path = (cards_dir / f"{aid}.json").resolve()
         if scope_lang and card_path.is_relative_to(resolved_cards_dir) and card_path.exists():
-            card = json.loads(card_path.read_text(encoding="utf-8"))
-            has_speech = bool(card.get("spoken_transcript")) or bool(
-                (card.get("whisper_fallback") or {}).get("text")
+            try:
+                card = json.loads(card_path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                card = {}
+            if not isinstance(card, dict):
+                card = {}
+            wf = card.get("whisper_fallback")
+            wf_text = wf.get("text") if isinstance(wf, dict) else None
+            # Only treat Whisper text as speech when Gemini did not already confirm clear audio with no speech
+            has_speech = bool(card.get("spoken_transcript")) or (
+                card.get("spoken_transcript") is None and bool(wf_text)
             )
             spoken = _lang_prefix(card.get("spoken_language")) if has_speech else ""
             text_l = _lang_prefix(card.get("text_language"))
-            if spoken and spoken not in ("none", "unknown", scope_lang):
+            if spoken and spoken not in ("none", "unknown", "unclear", scope_lang):
                 flags.append(f"ignored_spoken_language_mismatch:{aid}/{sid}:spoken={spoken}!=scope={scope_lang}")
-            if text_l and text_l not in ("none", "unknown", scope_lang):
+            if text_l and text_l not in ("none", "unknown", "unclear", scope_lang):
                 flags.append(f"ignored_text_language_mismatch:{aid}/{sid}:text={text_l}!=scope={scope_lang}")
 
     case_scope_ids = {s["scope_id"] for s in gt.scopes_by_case.get(cid, [])}
     relevant_ab_ids = {
         comp_id
         for comp_id, rows in gt.ab_by_id.items()
-        if all(r["reported_on"] <= as_of for r in rows)
+        if all(
+            r["reported_on"] <= as_of
+            and r["delivery_id"] in gt.deliveries
+            and gt.deliveries[r["delivery_id"]]["delivery_date"] <= as_of
+            for r in rows
+        )
         and any(
             gt.deliveries[r["delivery_id"]]["scope_id"] in case_scope_ids
             for r in rows
-            if r["delivery_id"] in gt.deliveries
         )
     }
     cited_ab_ids = {c.get("comparison_id") for c in comps if isinstance(c, dict) and c.get("comparison_id")}

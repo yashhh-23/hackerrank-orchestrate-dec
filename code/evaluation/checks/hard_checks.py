@@ -6,9 +6,21 @@ import contextlib
 import json
 import math
 import sqlite3
-from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
+
+_ALLOWED_TABLES = frozenset(
+    {
+        "ads",
+        "case_scopes",
+        "ad_limits",
+        "delivery_report",
+        "outcome_reports",
+        "secondary_reports",
+        "ab_tests",
+        "video_segment_metrics",
+    }
+)
 
 EXPECTED_HEADER = [
     "case_id",
@@ -130,6 +142,8 @@ class RawGroundTruth:
         self.limits_by_id = {r["limit_id"]: r for r in self.ad_limits}
 
     def _q(self, db_name: str, table: str) -> list[dict[str, Any]]:
+        if table not in _ALLOWED_TABLES:
+            raise ValueError(f"Disallowed SQLite table: {table!r}")
         db_path = (self.dataset_dir / db_name).resolve()
         uri = f"{db_path.as_uri()}?mode=ro"
         with contextlib.closing(sqlite3.connect(uri, uri=True)) as con:
@@ -361,7 +375,10 @@ def _check_gt_metric_side(
 ) -> None:
     if got.get("status") != expected["status"]:
         errors.append(f"metric {label} status mismatch ({aid},{sid}): {got.get('status')} != {expected['status']}")
-    if check_value and expected["value"] is not None and got.get("value") is not None:
+    if check_value and expected["value"] is not None:
+        if got.get("value") is None:
+            errors.append(f"metric {label} value missing ({aid},{sid}): None != {expected['value']}")
+            return
         try:
             val = _parse_finite_float(got["value"])
             if abs(val - float(expected["value"])) > 0.05:
@@ -381,11 +398,11 @@ def _check_decision_metrics(
             continue
         aid = dm.get("ad_variant_id")
         sid = _extract_scope_id(dm)
-        if (aid, sid) not in gt_metrics:
+        if not isinstance(aid, str) or not isinstance(sid, str) or (aid, sid) not in gt_metrics:
             continue
         exp = gt_metrics[(aid, sid)]
-        p = dm.get("primary") or {}
-        s = dm.get("secondary") or {}
+        p = dm.get("primary") if isinstance(dm.get("primary"), dict) else {}
+        s = dm.get("secondary") if isinstance(dm.get("secondary"), dict) else {}
         _check_gt_metric_side(aid, sid, "primary", p, exp["primary"], check_value=objective != "net_value", errors=errors)
         _check_gt_metric_side(aid, sid, "secondary", s, exp["secondary"], check_value=True, errors=errors)
         if s.get("meets_limit") != exp["secondary"]["meets_limit"]:
@@ -429,10 +446,20 @@ def run_hard_checks_on_case(
     _check_decision_metrics(parsed["decision_metrics_json"], gt_metrics, req["objective"], errors)
 
     for ref in parsed["evidence_refs_json"]:
-        if isinstance(ref, dict) and ref.get("source_id"):
+        if isinstance(ref, dict) and isinstance(ref.get("source_id"), str) and ref["source_id"]:
             ok, msg = gt.source_exists_at_as_of(ref["source_id"], cid, as_of)
             if not ok:
                 errors.append(f"invalid/future citation {ref['source_id']}: {msg}")
+
+    for comp in parsed["comparisons_json"]:
+        if isinstance(comp, dict) and comp.get("status") == "analyzed":
+            comp_id = comp.get("comparison_id")
+            if not isinstance(comp_id, str) or comp_id not in gt.ab_by_id:
+                errors.append(f"analyzed comparison_id {comp_id!r} not found in raw ab_tests")
+            else:
+                ok, msg = gt.source_exists_at_as_of(comp_id, cid, as_of)
+                if not ok:
+                    errors.append(f"analyzed comparison_id {comp_id!r} violates as_of: {msg}")
 
     _check_proposed_comparisons(parsed["comparisons_json"], parsed["unallocated_budget_usd"], errors)
     return {"passed": len(errors) == 0, "errors": errors}

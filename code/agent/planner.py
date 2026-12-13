@@ -162,6 +162,7 @@ def _compact_tool_result_for_llm(name: str, res: Any) -> Any:
                     "eligible": p["eligible"],
                     "lang": p.get("scope_language"),
                     "spend": p["spend_usd_total"],
+                    "confirmed_spend": p["confirmed_spend_usd"],
                     "outcomes": p["confirmed_outcomes"],
                     "primary": p["primary"],
                     "secondary": p["secondary"],
@@ -184,6 +185,7 @@ def _compact_tool_result_for_llm(name: str, res: Any) -> Any:
                             "ad_ids": a["ad_ids"],
                             "scope_ids": a["scope_ids"],
                             "delivery_ids": a["delivery_ids"],
+                            "assignment_method": a.get("assignment_method"),
                             "changed_element": a["changed_element"],
                             "held_fixed": a["held_fixed"],
                             "primary": a["primary"],
@@ -281,7 +283,7 @@ def _compact_bundle_for_prompt(bundle: dict[str, Any]) -> dict[str, Any]:
                 "ad_id": a.get("ad_id"),
                 "ad_source": a.get("ad_source"),
                 "brand": a.get("brand"),
-                "ad_copy": (a.get("ad_copy") or "")[:160],
+                "ad_copy": a.get("ad_copy") or "",
                 "cta": a.get("cta"),
                 "media_path": a.get("media_path"),
             }
@@ -401,8 +403,13 @@ class CampaignPlanner:
             tool_outputs["peer_benchmark"] = res
         elif name == "calc":
             res = _execute_calc(args, req)
+            tool_outputs.setdefault("calc", []).append({"args": args, "result": res})
         elif name == "validate_plan":
-            res = validate_plan(args.get("plan") or {}, bundle, ledger=ledger)
+            plan_arg = args.get("plan")
+            if not isinstance(plan_arg, dict):
+                res = {"error": "Invalid validate_plan arguments: `plan` must be a JSON object"}
+            else:
+                res = validate_plan(plan_arg, bundle, ledger=ledger)
         else:
             res = {"error": f"Unknown tool: {name}"}
 
@@ -545,10 +552,11 @@ class CampaignPlanner:
                 case_id=case_id,
             )
             try:
-                plan = parse_json_response(rev["content"])
+                plan = ledger.hydrate_plan_from_ledger(parse_json_response(rev["content"]))
                 val_res = validate_plan(plan, bundle, ledger=ledger)
             except (json.JSONDecodeError, ValueError) as exc:
                 critic_history.append({"approved": False, "error": True, "issues": [f"Revision parse error: {exc}"]})
+                break
         return plan, val_res, critic_history
 
     def _run_repair_loop(
@@ -568,6 +576,11 @@ class CampaignPlanner:
             "content": "Retrieved tool evidence:\n"
             + json.dumps(_compact_tool_outputs_dict(tool_outputs), ensure_ascii=False, separators=(",", ":")),
         }
+        repair_messages = [
+            messages[0],
+            messages[1],
+            evidence_msg,
+        ]
         for _rep_iter in range(2):
             if val_res["valid"]:
                 break
@@ -580,15 +593,11 @@ class CampaignPlanner:
                 + json.dumps(sorted(ledger.valid_sources.keys()))
                 + "\nFix ALL errors and return ONLY the repaired plan JSON."
             )
+            repair_messages.append({"role": "assistant", "content": json.dumps(plan, ensure_ascii=False)})
+            repair_messages.append({"role": "user", "content": repair_prompt})
             rep_resp = self.llm.chat(
                 stage="repair",
-                messages=[
-                    messages[0],
-                    messages[1],
-                    evidence_msg,
-                    {"role": "assistant", "content": json.dumps(plan, ensure_ascii=False)},
-                    {"role": "user", "content": repair_prompt},
-                ],
+                messages=repair_messages,
                 tools=None,
                 json_mode=True,
                 case_id=case_id,
@@ -598,6 +607,10 @@ class CampaignPlanner:
                 val_res = validate_plan(plan, bundle, ledger=ledger)
             except (json.JSONDecodeError, ValueError) as exc:
                 repair_history.append({"valid": False, "errors": [f"Repair JSON parse error: {exc}"], "warnings": []})
+                repair_messages.append({"role": "assistant", "content": rep_resp.get("content") or ""})
+                repair_messages.append(
+                    {"role": "user", "content": f"Your repair output was not valid JSON ({exc}). Return ONLY raw JSON."}
+                )
         return plan, val_res, repair_history, repaired
 
     def run_case(
@@ -606,11 +619,16 @@ class CampaignPlanner:
         csv_filename: str = "marketing_requests.csv",
         force: bool = False,
     ) -> dict[str, Any]:
-        trace_path = self.traces_dir / f"{case_id}.json"
+        trace_path = (self.traces_dir / f"{case_id}.json").resolve()
+        if not trace_path.is_relative_to(self.traces_dir.resolve()):
+            raise ValueError(f"Unsafe case_id trace path: {case_id!r}")
         if not force and trace_path.exists():
-            existing = json.loads(trace_path.read_text(encoding="utf-8"))
-            if existing.get("validator_result", {}).get("valid"):
-                return existing
+            try:
+                existing = json.loads(trace_path.read_text(encoding="utf-8"))
+                if isinstance(existing, dict) and (existing.get("validator_result") or {}).get("valid"):
+                    return existing
+            except (json.JSONDecodeError, OSError):
+                pass
 
         bundle = self.store.build_baseline_bundle(case_id, csv_filename=csv_filename)
         ledger = EvidenceLedger(bundle)

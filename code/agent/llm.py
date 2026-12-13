@@ -54,48 +54,38 @@ _OPENAI_COMPAT_ENDPOINTS: dict[str, tuple[str, str]] = {
 _SCHEMA_KEYS = frozenset({"allocations_json", "approved", "verdict", "supported"})
 
 
-def _extract_last_schema_json(text: str) -> str | None:
-    """Return the last balanced JSON object in reasoning text matching an expected output schema."""
+def _extract_last_schema_json(text: str, stage: str = "") -> str | None:
+    """Return the last balanced JSON object in reasoning text using an O(N) forward scan."""
     if not text or "{" not in text:
         return None
-    end = text.rfind("}")
-    while end != -1:
-        depth = 0
-        in_str = False
-        esc = False
-        for i in range(end, -1, -1):
-            ch = text[i]
-            if esc:
-                esc = False
-                continue
-            if ch == "\\" and in_str:
-                esc = True
-                continue
-            if ch == '"':
-                in_str = not in_str
-                continue
-            if in_str:
-                continue
-            if ch == "}":
-                depth += 1
-            elif ch == "{":
-                depth -= 1
-                if depth == 0:
-                    snippet = text[i : end + 1]
-                    try:
-                        obj = json.loads(snippet)
-                        if isinstance(obj, dict) and (_SCHEMA_KEYS & set(obj.keys())):
-                            return snippet
-                    except json.JSONDecodeError:
-                        pass
-                    break
-        end = text.rfind("}", 0, end)
-    return None
+    tail = text[-100_000:]
+    decoder = json.JSONDecoder()
+    last_match: str | None = None
+    idx = 0
+    n = len(tail)
+    while idx < n:
+        pos = tail.find("{", idx)
+        if pos == -1:
+            break
+        try:
+            obj, end_pos = decoder.raw_decode(tail, pos)
+            if isinstance(obj, dict) and (
+                stage in ("brief_parse", "creative_card") or (_SCHEMA_KEYS & set(obj.keys()))
+            ):
+                last_match = tail[pos:end_pos]
+            idx = max(pos + 1, end_pos)
+        except json.JSONDecodeError:
+            idx = pos + 1
+    return last_match
 
 
 def _sanitize_error_msg(exc: Exception) -> str:
     msg = f"{type(exc).__name__}: {exc!r}"
-    return re.sub(r"([?&]key=)[^&\s'\"]+", r"\1[REDACTED]", msg)
+    msg = re.sub(r"([?&]key=)[^&\s'\"]+", r"\1[REDACTED]", msg)
+    msg = re.sub(r"(Bearer\s+|x-goog-api-key['\"]?\s*[:=]\s*['\"]?)[A-Za-z0-9._-]+", r"\1[REDACTED]", msg, flags=re.IGNORECASE)
+    msg = re.sub(r"(://)[^/@\s]+@", r"\1[REDACTED]@", msg)
+    msg = re.sub(r"\b(?:AIza[A-Za-z0-9_-]{10,}|gsk_[A-Za-z0-9_-]{10,}|sk-or-v1-[A-Za-z0-9_-]{10,}|nvapi-[A-Za-z0-9_-]{10,})", "[REDACTED]", msg)
+    return msg
 
 
 _LIST_PRICING_PER_1M: dict[str, tuple[float, float]] = {
@@ -194,7 +184,7 @@ def _normalize_openai_messages(messages: list[dict[str, Any]]) -> list[dict[str,
     return normalized
 
 
-def _parse_openai_response(data: dict[str, Any], provider: str, model: str) -> dict[str, Any]:
+def _parse_openai_response(data: dict[str, Any], provider: str, model: str, stage: str = "") -> dict[str, Any]:
     choices = data.get("choices") or []
     if not choices:
         raise RuntimeError(f"Empty choices in {provider}/{model} response")
@@ -221,7 +211,7 @@ def _parse_openai_response(data: dict[str, Any], provider: str, model: str) -> d
     content_str = choice.get("content") or ""
     if not content_str.strip() and not tool_calls:
         reasoning_str = choice.get("reasoning") or choice.get("reasoning_content") or ""
-        candidate = _extract_last_schema_json(reasoning_str)
+        candidate = _extract_last_schema_json(reasoning_str, stage=stage)
         if candidate is not None:
             content_str = candidate
     return {
@@ -358,7 +348,6 @@ class LLMClient:
         self.nim_vlm_model = os.environ.get("NIM_VLM_MODEL", "nvidia/nemotron-3.5-super-vl-120b-a12b")
         self.groq_whisper_model = os.environ.get("GROQ_WHISPER_MODEL", "whisper-large-v3-turbo")
 
-        self.ollama_base_url = os.environ.get("OLLAMA_BASE_URL", "").strip().rstrip("/")
         self.ollama_planner_model = os.environ.get("OLLAMA_PLANNER_MODEL", "qwen3.8:27b")
         self.ollama_judge_model = os.environ.get("OLLAMA_JUDGE_MODEL", "gpt-oss:20b")
 
@@ -509,7 +498,7 @@ class LLMClient:
 
         return self.limiter.call_with_retry(bucket, _do)
 
-    def route_for_stage(self, stage: str) -> list[tuple[str, str]]:
+    def route_for_stage(self, stage: str, *, include_disabled: bool = False) -> list[tuple[str, str]]:
         """Ordered (provider, model) route chain per stage."""
         ollama_planner = [("ollama", self.ollama_base_url, [self.ollama_planner_model])] if self.ollama_base_url else []
         ollama_judge = [("ollama", self.ollama_base_url, [self.ollama_judge_model])] if self.ollama_base_url else []
@@ -551,13 +540,24 @@ class LLMClient:
         }
         if stage not in specs:
             raise ValueError(f"Unknown routing stage: {stage!r}")
-        return [
-            (prov, model)
-            for prov, key, models in specs[stage]
-            if key
-            for model in models
-            if (prov, model) not in self._disabled_routes
-        ]
+        configured = [(prov, model) for prov, key, models in specs[stage] if key for model in models]
+        if include_disabled:
+            return configured
+        with self._log_lock:
+            disabled = set(self._disabled_routes)
+        return [r for r in configured if r not in disabled]
+
+    def _maybe_disable_route(self, provider: str, model: str, exc: Exception) -> None:
+        disable = False
+        if isinstance(exc, httpx.HTTPStatusError) and exc.response.status_code in (401, 402, 403, 404, 410):
+            disable = True
+        elif isinstance(exc, RetryableHTTPError) and exc.status_code == 429:
+            low = str(exc).lower()
+            if "quota exceeded" in low or "exceeded your current quota" in low or "resource_exhausted" in low:
+                disable = True
+        if disable:
+            with self._log_lock:
+                self._disabled_routes.add((provider, model))
 
     def chat(
         self,
@@ -572,16 +572,13 @@ class LLMClient:
         preferred_routes: list[tuple[str, str]] | None = None,
     ) -> dict[str, Any]:
         """Execute a cached, rate-limited chat/tool call with provider fallback."""
-        routes = preferred_routes if preferred_routes is not None else self.route_for_stage(stage)
-        if not routes:
-            raise RuntimeError(
-                f"No API keys configured for stage={stage!r}. Set GEMINI_API_KEY / GROQ_API_KEY / OPENROUTER_API_KEY / NVIDIA_API_KEY."
-            )
-
+        configured_routes = (
+            preferred_routes if preferred_routes is not None else self.route_for_stage(stage, include_disabled=True)
+        )
         cache_key = _sha256_json(
             {
                 "stage": stage,
-                "preferred_routes": preferred_routes,
+                "routes": configured_routes,
                 "messages": messages,
                 "tools": tools,
                 "json_mode": json_mode,
@@ -592,6 +589,14 @@ class LLMClient:
         cached = self._lookup_cached(cache_key, case_id=case_id, stage=stage)
         if cached is not None:
             return cached
+
+        routes = preferred_routes if preferred_routes is not None else self.route_for_stage(stage)
+        if not routes:
+            if configured_routes:
+                raise RuntimeError(f"All configured routes for stage={stage!r} are disabled/exhausted.")
+            raise RuntimeError(
+                f"No API keys configured for stage={stage!r}. Set GEMINI_API_KEY / GROQ_API_KEY / OPENROUTER_API_KEY / NVIDIA_API_KEY."
+            )
 
         errors: list[str] = []
         last_exc: Exception | None = None
@@ -616,6 +621,7 @@ class LLMClient:
                         json_mode=json_mode,
                         temperature=temperature,
                         max_tokens=max_tokens,
+                        stage=stage,
                     )
                 content_val = resp.get("content") or ""
                 tcs_val = resp.get("tool_calls") or []
@@ -633,13 +639,11 @@ class LLMClient:
                     "cache_hit": False,
                 }
                 return self._save_and_record(cache_key, payload, case_id=case_id, stage=stage)
-            except (httpx.HTTPError, RetryableHTTPError, RuntimeError, ValueError, KeyError) as exc:
+            except (httpx.HTTPError, RetryableHTTPError, RuntimeError, ValueError, KeyError, subprocess.SubprocessError, OSError) as exc:
                 last_exc = exc
+                self._maybe_disable_route(provider, model, exc)
+                self._maybe_disable_route(provider, model, exc)
                 err_s = _sanitize_error_msg(exc)
-                if (isinstance(exc, httpx.HTTPStatusError) and exc.response.status_code in (404, 410)) or (
-                    isinstance(exc, RetryableHTTPError) and exc.status_code == 429 and "Quota exceeded" in str(exc)
-                ):
-                    self._disabled_routes.add((provider, model))
                 _LOGGER.warning("LLM route %s/%s failed for stage=%s: %s", provider, model, stage, err_s)
                 errors.append(f"{provider}/{model}: {err_s}")
 
@@ -655,6 +659,7 @@ class LLMClient:
         json_mode: bool,
         temperature: float,
         max_tokens: int,
+        stage: str = "",
     ) -> dict[str, Any]:
         if provider == "ollama":
             url = f"{self.ollama_base_url}/chat/completions"
@@ -677,7 +682,7 @@ class LLMClient:
             body["response_format"] = {"type": "json_object"}
 
         data = self._request_json_with_retry(provider, "POST", url, headers=headers, json=body)
-        return _parse_openai_response(data, provider, model)
+        return _parse_openai_response(data, provider, model, stage=stage)
 
     def _call_google_chat(
         self,
@@ -688,6 +693,7 @@ class LLMClient:
         json_mode: bool,
         temperature: float,
         max_tokens: int,
+        stage: str = "",
     ) -> dict[str, Any]:
         bucket = "google_lite" if "lite" in model.lower() else "google_flash"
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
@@ -725,17 +731,21 @@ class LLMClient:
         mime, _ = mimetypes.guess_type(str(media_path))
         mime = mime or ("video/mp4" if media_path.suffix.lower() == ".mp4" else "image/jpeg")
 
-        routes = self.route_for_stage(stage)
-        if not routes:
-            raise RuntimeError(
-                f"No API keys configured for media stage={stage!r}. Set GEMINI_API_KEY / OPENROUTER_API_KEY / NVIDIA_API_KEY."
-            )
+        configured_routes = self.route_for_stage(stage, include_disabled=True)
         cache_key = _sha256_json(
-            {"stage": stage, "routes": routes, "media_sha": media_sha, "prompt": prompt, "json_mode": json_mode}
+            {"stage": stage, "routes": configured_routes, "media_sha": media_sha, "prompt": prompt, "json_mode": json_mode}
         )
         cached = self._lookup_cached(cache_key, case_id=case_id, stage=stage)
         if cached is not None:
             return cached
+
+        routes = self.route_for_stage(stage)
+        if not routes:
+            if configured_routes:
+                raise RuntimeError(f"All configured media routes for stage={stage!r} are disabled/exhausted.")
+            raise RuntimeError(
+                f"No API keys configured for media stage={stage!r}. Set GEMINI_API_KEY / OPENROUTER_API_KEY / NVIDIA_API_KEY."
+            )
 
         is_video = mime.startswith("video/")
         image_msg = None if is_video else _image_message(mime, base64.b64encode(media_bytes).decode("ascii"), prompt)
@@ -790,8 +800,9 @@ class LLMClient:
                     "cache_hit": False,
                 }
                 return self._save_and_record(cache_key, payload, case_id=case_id, stage=stage)
-            except (httpx.HTTPError, RetryableHTTPError, RuntimeError, ValueError, KeyError) as exc:
+            except (httpx.HTTPError, RetryableHTTPError, RuntimeError, ValueError, KeyError, subprocess.SubprocessError, OSError) as exc:
                 last_exc = exc
+                self._maybe_disable_route(provider, model, exc)
                 err_s = _sanitize_error_msg(exc)
                 _LOGGER.warning("Media route %s/%s failed for stage=%s: %s", provider, model, stage, err_s)
                 errors.append(f"{provider}/{model}: {err_s}")

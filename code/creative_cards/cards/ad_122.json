@@ -1,0 +1,19 @@
+{
+  "ad_id": "ad_122",
+  "media_type": "image",
+  "summary": "A tech reviewer holding up Anker clip-on earbuds towards the camera.",
+  "layout": "Close-up on the product held in the foreground, with the presenter slightly out of focus in the background.",
+  "on_screen_text": [
+    "The Anker"
+  ],
+  "cta_visible": null,
+  "product_visibility": "The product is held prominently in the foreground, though slightly blurred due to camera focus.",
+  "text_language": "en",
+  "spoken_language": null,
+  "visual_details": [
+    "earbuds",
+    "presenter holding product",
+    "blue t-shirt"
+  ],
+  "media_path": "media/anker-soundcore/aeroclip-reviewer-call-clarity-preview-2595000334340609.jpg"
+}

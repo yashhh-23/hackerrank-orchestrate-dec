@@ -1,0 +1,22 @@
+{
+  "ad_id": "ad_76",
+  "media_type": "image",
+  "summary": "A white Renault Kangoo E-Tech Electric van parked on a street between two buildings under a clear blue sky.",
+  "layout": "Centered shot of a white van angled towards the right, with bold text overlay in the top left and a Renault logo in the lower right.",
+  "on_screen_text": [
+    "RENAULT KANGOO",
+    "E-TECH ELECTRIC"
+  ],
+  "cta_visible": null,
+  "product_visibility": "The vehicle is prominently displayed centrally in the image.",
+  "text_language": "en",
+  "spoken_language": null,
+  "visual_details": [
+    "White van",
+    "Renault logo badge",
+    "Blue sky",
+    "Blue brick building",
+    "Green wall background"
+  ],
+  "media_path": "media/renault/kangoo-electric-test-drive-958576530566999.jpg"
+}

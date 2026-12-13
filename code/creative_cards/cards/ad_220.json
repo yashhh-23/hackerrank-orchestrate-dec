@@ -1,0 +1,82 @@
+{
+  "ad_id": "ad_220",
+  "media_type": "video",
+  "summary": "Amazon Grocery ad featuring a woman talking about saving money on groceries for her family.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "visual_description": "A woman walking out of a doorway towards groceries on the ground.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:03",
+      "end_mmss": "00:05",
+      "visual_description": "A hand holding a smartphone showing Amazon Grocery.",
+      "on_screen_text": "amazon Low prices, every day. amazon grocery",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:05",
+      "end_mmss": "00:07",
+      "visual_description": "A woman at a kitchen island holding a coffee mug.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:07",
+      "end_mmss": "00:09",
+      "visual_description": "A man drinking a green juice in the kitchen.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:09",
+      "end_mmss": "00:10",
+      "visual_description": "The woman reacting with a disgusted look.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:10",
+      "end_mmss": "00:14",
+      "visual_description": "An Amazon Grocery bag filled with fresh produce on a table.",
+      "on_screen_text": "Spend less. Smile more. amazon grocery",
+      "is_product_demo": false
+    }
+  ],
+  "product_demo_timing": "00:03-00:05",
+  "spoken_transcript": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:04",
+      "text": "With Amazon Grocery you can finally spend less on all the people you love,"
+    },
+    {
+      "start_mmss": "00:04",
+      "end_mmss": "00:07",
+      "text": "like your husband and his latest health kick."
+    },
+    {
+      "start_mmss": "00:07",
+      "end_mmss": "00:09",
+      "text": "Hey babe, this colon's not gonna cleanse itself."
+    },
+    {
+      "start_mmss": "00:09",
+      "end_mmss": "00:10",
+      "text": "That's disgusting."
+    },
+    {
+      "start_mmss": "00:10",
+      "end_mmss": "00:14",
+      "text": "So spend less on your groceries with Amazon."
+    }
+  ],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "en-US",
+  "text_language": "en-US",
+  "transcript_clear": true,
+  "media_path": "media/amazon/grocery-fiber-staples-1651592216504856.mp4"
+}

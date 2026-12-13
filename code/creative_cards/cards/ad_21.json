@@ -1,0 +1,41 @@
+{
+  "ad_id": "ad_21",
+  "media_type": "video",
+  "summary": "A Cadbury Secret Santa postal service booth opens up with a worker inviting people to send a free gift secretly.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "visual_description": "A postal worker opens a purple Cadbury Secret Santa window.",
+      "on_screen_text": "Cadbury Secret Santa Postal Service",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:03",
+      "end_mmss": "00:05",
+      "visual_description": "The worker holds a sign with text while talking.",
+      "on_screen_text": "Send a free gift secretly",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:05",
+      "end_mmss": "00:06",
+      "visual_description": "The postal window closes with Cadbury Secret Santa branding.",
+      "on_screen_text": "Cadbury Secret Santa",
+      "is_product_demo": false
+    }
+  ],
+  "product_demo_timing": null,
+  "spoken_transcript": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:05",
+      "text": "Send a free gift secretly to someone special."
+    }
+  ],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "en-US",
+  "text_language": "en-US",
+  "transcript_clear": true,
+  "media_path": "media/cadbury/secret-santa-jeff-6s-1654608049659933.mp4"
+}

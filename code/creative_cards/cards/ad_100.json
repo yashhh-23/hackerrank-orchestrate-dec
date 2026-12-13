@@ -1,0 +1,18 @@
+{
+  "ad_id": "ad_100",
+  "media_type": "image",
+  "summary": "PUMA advertisement featuring two models in vintage-styled streetwear posing next to a boombox and speaker setup.",
+  "layout": "Two models positioned centrally with vintage props in a retro-styled room against a beige wall, featuring the PUMA logo in the top left corner.",
+  "on_screen_text": [],
+  "cta_visible": null,
+  "product_visibility": "prominently worn by the models as streetwear clothing and footwear.",
+  "text_language": "en",
+  "spoken_language": null,
+  "visual_details": [
+    "PUMA logo",
+    "vintage boombox",
+    "rolling utility cart",
+    "retro posters on the wall"
+  ],
+  "media_path": "media/puma/app-early-access-1829335934289583.jpg"
+}

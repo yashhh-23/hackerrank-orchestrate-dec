@@ -1,0 +1,57 @@
+{
+  "ad_id": "ad_193",
+  "media_type": "video",
+  "summary": "This Starbucks advertisement highlights the convenience of ordering ahead in the app, picking your pickup time, and enjoying your coffee break seamlessly.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "visual_description": "A smiling woman holding up a Starbucks iced beverage to the camera.",
+      "on_screen_text": "STARBUCKS' REWARDS | [FUNKY MUSIC] | Coffee break? | We've got you.",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:03",
+      "end_mmss": "00:07",
+      "visual_description": "Close up of hands using a mobile phone with car keys attached, showing the Starbucks ordering app interface.",
+      "on_screen_text": "STARBUCKS' REWARDS | [FUNKY MUSIC] | Order ahead in the app | Pick the time that works for you | Pickup time | 3-6 mins or schedule | ASAP in 3-6 mins | 11:10-11:15 | 11:15-11:20",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:07",
+      "end_mmss": "00:10",
+      "visual_description": "Close up of coffee texture swirling with cream.",
+      "on_screen_text": "STARBUCKS' REWARDS | [FUNKY MUSIC] | Download the app and join | At participating stores. Restrictions apply. See Starbucks.com/rewards/terms for details.",
+      "is_product_demo": false
+    }
+  ],
+  "product_demo_timing": "00:03-00:07",
+  "spoken_transcript": [],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "English",
+  "text_language": "en",
+  "transcript_clear": true,
+  "media_path": "media/starbucks/scheduled-pickup-1094349916323568.mp4",
+  "whisper_fallback": {
+    "text": " .",
+    "language": "English",
+    "segments": [
+      {
+        "id": 0,
+        "seek": 0,
+        "start": 0,
+        "end": 10,
+        "text": " .",
+        "tokens": [
+          50365,
+          2411,
+          50865
+        ],
+        "temperature": 0,
+        "avg_logprob": -1.1798618,
+        "compression_ratio": 0.2,
+        "no_speech_prob": 0
+      }
+    ]
+  }
+}

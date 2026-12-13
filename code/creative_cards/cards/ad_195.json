@@ -1,0 +1,63 @@
+{
+  "ad_id": "ad_195",
+  "media_type": "video",
+  "summary": "A Samsung commercial highlights Quick Share on the Galaxy Z Fold8, showing how easy it is to share files across devices.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "visual_description": "A group of people sitting on a couch discussing switching phones, with Samsung and switchers text appearing.",
+      "on_screen_text": "SAMSUNG presents switchers",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:03",
+      "end_mmss": "00:07",
+      "visual_description": "A man talking about wanting to airdrop and share photos easily with friends.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:07",
+      "end_mmss": "00:12",
+      "visual_description": "Demonstration of Quick Share on the Samsung foldable phone.",
+      "on_screen_text": "Quick Share",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:12",
+      "end_mmss": "00:14",
+      "visual_description": "Showcase of Galaxy Z Fold8 devices on a table.",
+      "on_screen_text": "The all-new Galaxy Z Fold8 Ultra | Fold8 with Quick Share SAMSUNG",
+      "is_product_demo": false
+    }
+  ],
+  "product_demo_timing": "00:07-00:12",
+  "spoken_transcript": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "text": "You're afraid of switching your phone?"
+    },
+    {
+      "start_mmss": "00:03",
+      "end_mmss": "00:07",
+      "text": "What's the deal? I just want to be free to airdrop my friends, I want to be free to share my photos."
+    },
+    {
+      "start_mmss": "00:07",
+      "end_mmss": "00:12",
+      "text": "But this has Quick Share, which is now compatible with airdrop. Okay, I'm ready."
+    },
+    {
+      "start_mmss": "00:12",
+      "end_mmss": "00:14",
+      "text": "Quick Share with anyone. I just needed my shirt off."
+    }
+  ],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "en-US",
+  "text_language": "en-US",
+  "transcript_clear": true,
+  "media_path": "media/samsung/fold8-quick-share-2640137879781161.mp4"
+}

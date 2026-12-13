@@ -1,0 +1,50 @@
+{
+  "ad_id": "ad_142",
+  "media_type": "video",
+  "summary": "This GitHub Copilot video ad demonstrates how to automate release notes by scheduling the app to summarize weekly merged PRs.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:01",
+      "visual_description": "GitHub Copilot app interface showing the automations dashboard with the title 'Put repetitive work on auto-repeat.'",
+      "on_screen_text": "GITHUB COPILOT APP\nPut repetitive work on auto-repeat.",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:01",
+      "end_mmss": "00:03",
+      "visual_description": "Close-up cursor clicking the 'New automation' button to start setting up a custom workflow.",
+      "on_screen_text": "New automation",
+      "is_product_demo": true
+    }
+  ],
+  "product_demo_timing": "00:01-00:03",
+  "spoken_transcript": [],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "English",
+  "text_language": "en-US",
+  "transcript_clear": true,
+  "media_path": "media/github/automate-release-notes-1123269653856922.mp4",
+  "whisper_fallback": {
+    "text": " I",
+    "language": "English",
+    "segments": [
+      {
+        "id": 0,
+        "seek": 0,
+        "start": 0,
+        "end": 11.96,
+        "text": " I",
+        "tokens": [
+          50365,
+          286,
+          50963
+        ],
+        "temperature": 0,
+        "avg_logprob": -0.92596567,
+        "compression_ratio": 0.2,
+        "no_speech_prob": 0
+      }
+    ]
+  }
+}

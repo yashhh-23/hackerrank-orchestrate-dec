@@ -1,0 +1,21 @@
+{
+  "ad_id": "ad_08",
+  "media_type": "image",
+  "summary": "This marketing image showcases a variety of Apple products including iPhones with colorful cases, an iPad with keyboard, and an AirTag against a minimalist cream and dark green background.",
+  "layout": "Centered headline at the top, three smartphones displayed horizontally in the upper center, and two dark green blocks below housing an iPad and an AirTag.",
+  "on_screen_text": [
+    "Give the gift of whoa!"
+  ],
+  "cta_visible": null,
+  "product_visibility": "The products are displayed clearly as prominent graphic elements, arranged against clean, flat-colored backgrounds.",
+  "text_language": "en",
+  "spoken_language": null,
+  "visual_details": [
+    "Orange phone case with white frosted back",
+    "Black phone case with dual camera layout",
+    "Yellow phone case with multi-lens camera layout",
+    "iPad with attached white keyboard",
+    "Apple AirTag close-up view"
+  ],
+  "media_path": "media/target/apple-holiday-assortment-1332346628909092.jpg"
+}

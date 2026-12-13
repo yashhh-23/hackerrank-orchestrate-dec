@@ -1,0 +1,34 @@
+{
+  "ad_id": "ad_166",
+  "media_type": "video",
+  "summary": "An animated holiday-themed Red Bull ad showing people and reindeer dancing energetically.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "visual_description": "Animated characters and reindeer dancing happily under festive lights.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:03",
+      "end_mmss": "00:05",
+      "visual_description": "Red Bull cans displayed in a miniature sleigh with holiday branding.",
+      "on_screen_text": "Red Bull gives you wiiings.",
+      "is_product_demo": true
+    }
+  ],
+  "product_demo_timing": "00:03-00:05",
+  "spoken_transcript": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:05",
+      "text": "Ring on in, it's Christmas time, yes Christmas time again. Red Bull gives you wings."
+    }
+  ],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "en-US",
+  "text_language": "en-US",
+  "transcript_clear": true,
+  "media_path": "media/red-bull/festive-plans-1-1141689365129194.mp4"
+}

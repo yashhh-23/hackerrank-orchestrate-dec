@@ -1,0 +1,64 @@
+{
+  "ad_id": "ad_116",
+  "media_type": "video",
+  "summary": "This video ad by Lovable demonstrates how to create a shared shift schedule with attendance and leave features, eliminating the chaos of group chat shift swapping.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:01",
+      "visual_description": "A dark background with the text 'Still sorting shifts in the group chat?' followed by a mock group chat interface showing messages about shift changes.",
+      "on_screen_text": "Still sorting shifts in the group chat? Anyone take my Thu close? Running 10 late Off Fri-Mon?",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:01",
+      "end_mmss": "00:06",
+      "visual_description": "A text input field typing out 'Create a shared shift schedule with attendance and leave', which transitions to a fully functioning team shift schedule app interface.",
+      "on_screen_text": "Create a shared shift schedule with attendance and leave",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:06",
+      "end_mmss": "00:10",
+      "visual_description": "A close-up demonstration of the Lovable team schedule app showing weekly shifts, employee check-ins, and time off management.",
+      "on_screen_text": "This week Crew Leo Ramos Barista Sam Whiffield Priya Nair One schedule the whole team can see",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:10",
+      "end_mmss": "00:14",
+      "visual_description": "The Lovable logo and branding screen with the text 'Build what you need with Lovable'.",
+      "on_screen_text": "Build what you need with Lovable",
+      "is_product_demo": false
+    }
+  ],
+  "product_demo_timing": "00:01-00:10",
+  "spoken_transcript": [],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "English",
+  "text_language": "en-US",
+  "transcript_clear": true,
+  "media_path": "media/lovable/tools-that-fit-15s-2671352843267916.mp4",
+  "whisper_fallback": {
+    "text": " Music",
+    "language": "English",
+    "segments": [
+      {
+        "id": 0,
+        "seek": 0,
+        "start": 0,
+        "end": 2,
+        "text": " Music",
+        "tokens": [
+          50365,
+          7609,
+          50465
+        ],
+        "temperature": 0,
+        "avg_logprob": -1.5266777,
+        "compression_ratio": 0.42857143,
+        "no_speech_prob": 0
+      }
+    ]
+  }
+}

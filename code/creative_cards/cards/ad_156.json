@@ -1,0 +1,106 @@
+{
+  "ad_id": "ad_156",
+  "media_type": "video",
+  "summary": "A support group therapy session for green bubble anxiety where users switch to Samsung Galaxy Z Fold8 with RCS messaging.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:01",
+      "visual_description": "Therapist talking to a man in a counseling session.",
+      "on_screen_text": "SAMSUNG presents",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:01",
+      "end_mmss": "00:03",
+      "visual_description": "Men sitting on a blue couch talking about green bubble anxiety.",
+      "on_screen_text": "switcher",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:03",
+      "end_mmss": "00:05",
+      "visual_description": "Therapist speaking to patients in group therapy.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:05",
+      "end_mmss": "00:07",
+      "visual_description": "Man talking about clear photos and videos in chats.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:07",
+      "end_mmss": "00:10",
+      "visual_description": "Man showing thumbs up and talking about reactions and typing indicators.",
+      "on_screen_text": "Availability of RCS and features may vary by device model, region and carrier. All members of a group chat must have RCS enabled. High-resolution transfers are limited to files of up to 100MB per transfer. For Android, requires latest version of Google Messages; For iPhone, requires iOS 26/5 or later with supported carrier. Image quality may vary. Within Google Messages, select the HD option in the image preview and choose \"Original quality\" to send higher resolution images.",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:10",
+      "end_mmss": "00:12",
+      "visual_description": "Men shaking hands welcoming each other to the team.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:12",
+      "end_mmss": "00:14",
+      "visual_description": "Galaxy Z Fold8 Ultra and Fold8 phones displayed on a wooden table.",
+      "on_screen_text": "The all-new Galaxy Z Fold8 Ultra | Fold8 with RCS Messaging",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:14",
+      "end_mmss": "00:14",
+      "visual_description": "Samsung logo on black background.",
+      "on_screen_text": "SAMSUNG",
+      "is_product_demo": false
+    }
+  ],
+  "product_demo_timing": "00:12-00:14",
+  "spoken_transcript": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:01",
+      "text": "What's holding you back?"
+    },
+    {
+      "start_mmss": "00:01",
+      "end_mmss": "00:03",
+      "text": "He's worried about being the green bubble guy."
+    },
+    {
+      "start_mmss": "00:03",
+      "end_mmss": "00:05",
+      "text": "No need to shame the green bubbles anymore."
+    },
+    {
+      "start_mmss": "00:05",
+      "end_mmss": "00:07",
+      "text": "Photos and videos, they're clear."
+    },
+    {
+      "start_mmss": "00:07",
+      "end_mmss": "00:10",
+      "text": "Emoji reactions, the three little dots at the bottom of my text."
+    },
+    {
+      "start_mmss": "00:10",
+      "end_mmss": "00:12",
+      "text": "Dot dot dot. Welcome to the team, buddy."
+    },
+    {
+      "start_mmss": "00:12",
+      "end_mmss": "00:14",
+      "text": "Upgrade to a better phone. Keep the group chats."
+    }
+  ],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "en-US",
+  "text_language": "en-US",
+  "transcript_clear": true,
+  "media_path": "media/samsung/fold8-keep-group-chats-1127073049896464.mp4"
+}

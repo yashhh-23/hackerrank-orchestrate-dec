@@ -1,0 +1,50 @@
+{
+  "ad_id": "ad_114",
+  "media_type": "video",
+  "summary": "A Lovable ad showcasing how to easily create and manage a team shift schedule using conversational prompts.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:01",
+      "visual_description": "A group chat interface displaying messages about shift coverage.",
+      "on_screen_text": "Still sorting shifts in the group chat?",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:01",
+      "end_mmss": "00:06",
+      "visual_description": "User typing a prompt into Lovable to create a shared shift schedule.",
+      "on_screen_text": "Create a shared shift schedule with attendance and leave",
+      "is_product_demo": true
+    }
+  ],
+  "product_demo_timing": "00:01-00:06",
+  "spoken_transcript": [],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "English",
+  "text_language": "en",
+  "transcript_clear": true,
+  "media_path": "media/lovable/tools-that-fit-15s-2671352843267916.mp4",
+  "whisper_fallback": {
+    "text": " Music",
+    "language": "English",
+    "segments": [
+      {
+        "id": 0,
+        "seek": 0,
+        "start": 0,
+        "end": 2,
+        "text": " Music",
+        "tokens": [
+          50365,
+          7609,
+          50465
+        ],
+        "temperature": 0,
+        "avg_logprob": -1.5266777,
+        "compression_ratio": 0.42857143,
+        "no_speech_prob": 0
+      }
+    ]
+  }
+}

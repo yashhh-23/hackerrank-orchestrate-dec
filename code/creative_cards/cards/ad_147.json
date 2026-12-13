@@ -1,0 +1,34 @@
+{
+  "ad_id": "ad_147",
+  "media_type": "video",
+  "summary": "A man at a Cadbury Secret Santa Postal Service booth invites viewers to send a free gift secretly to someone special.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "visual_description": "A postal worker opens a purple Cadbury Secret Santa booth window and holds up a sign saying 'Send a free gift secretly'.",
+      "on_screen_text": "Cadbury Secret Santa Postal Service Send a free gift secretly UK 18+. Ends 20/12/2026...",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:03",
+      "end_mmss": "00:05",
+      "visual_description": "The postal booth window closes, leaving the purple Cadbury Secret Santa logo visible.",
+      "on_screen_text": "Cadbury Secret Santa",
+      "is_product_demo": false
+    }
+  ],
+  "product_demo_timing": null,
+  "spoken_transcript": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:04",
+      "text": "Send a free gift secretly to someone special."
+    }
+  ],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "en-GB",
+  "text_language": "en-GB",
+  "transcript_clear": true,
+  "media_path": "media/cadbury/secret-santa-jeff-6s-1654608049659933.mp4"
+}

@@ -1,0 +1,59 @@
+{
+  "ad_id": "ad_23",
+  "media_type": "video",
+  "summary": "A Cadbury Secret Santa ad featuring a purple poster with falling snow and Santa popping out to signal silence.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "visual_description": "A purple poster with white snow dots and the text 'Send a free gift secretly to someone special.' and 'Cadbury Secret Santa'.",
+      "on_screen_text": "Send a free gift secretly to someone special. Cadbury Secret Santa Search Cadbury Secret Santa UK, 18+. Ends 20/12/2020. Daily redemption cap applies. Scan QR code. Max 1 bar p mobile number. Visit www.cadbury.co.uk/terms-and-conditions for full T&Cs + privacy notice.",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:03",
+      "end_mmss": "00:04",
+      "visual_description": "Santa peeks out from the right side of the purple poster.",
+      "on_screen_text": "Send a free gift secretly to someone special. Cadbury Secret Santa Search Cadbury Secret Santa UK, 18+. Ends 20/12/2020. Daily redemption cap applies. Scan QR code. Max 1 bar p mobile number. Visit www.cadbury.co.uk/terms-and-conditions for full T&Cs + privacy notice.",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:04",
+      "end_mmss": "00:10",
+      "visual_description": "Santa slides out fully to the center of the poster and holds his finger to his lips in a shushing gesture.",
+      "on_screen_text": "Send a free gift secretly to someone special. Cadbury Secret Santa Search Cadbury Secret Santa UK, 18+. Ends 20/12/2020. Daily redemption cap applies. Scan QR code. Max 1 bar p mobile number. Visit www.cadbury.co.uk/terms-and-conditions for full T&Cs + privacy notice.",
+      "is_product_demo": false
+    }
+  ],
+  "product_demo_timing": null,
+  "spoken_transcript": [],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "English",
+  "text_language": "en",
+  "transcript_clear": true,
+  "media_path": "media/cadbury/secret-santa-shushing-santa-10s-4489686971290814.mp4",
+  "whisper_fallback": {
+    "text": " Thank you.",
+    "language": "English",
+    "segments": [
+      {
+        "id": 0,
+        "seek": 0,
+        "start": 0,
+        "end": 29.98,
+        "text": " Thank you.",
+        "tokens": [
+          50365,
+          1044,
+          291,
+          13,
+          51864
+        ],
+        "temperature": 0,
+        "avg_logprob": -0.2932641,
+        "compression_ratio": 0.57894737,
+        "no_speech_prob": 0
+      }
+    ]
+  }
+}

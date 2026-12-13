@@ -1,0 +1,18 @@
+{
+  "ad_id": "ad_48",
+  "media_type": "image",
+  "summary": "A long aisle of advanced server racks and hardware systems inside a data center, illuminated by overhead lighting.",
+  "layout": "Perspective shot looking down the server room aisle, with server cabinets lining the left side and a grated floor.",
+  "on_screen_text": [],
+  "cta_visible": null,
+  "product_visibility": "Server racks and hardware units are prominently featured along the left side of the frame.",
+  "text_language": "en",
+  "spoken_language": null,
+  "visual_details": [
+    "server racks",
+    "data center aisle",
+    "raised floor grating",
+    "overhead lighting fixtures"
+  ],
+  "media_path": "media/nvidia/ai-factory-roi-1124811817134233.jpg"
+}

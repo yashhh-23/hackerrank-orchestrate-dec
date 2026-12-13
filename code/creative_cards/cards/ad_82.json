@@ -1,0 +1,34 @@
+{
+  "ad_id": "ad_82",
+  "media_type": "video",
+  "summary": "This Amazon Grocery ad features a woman joking about her husband's health kicks, highlighting savings on grocery delivery with Amazon.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "visual_description": "A woman walks out of a doorway with three Amazon Grocery bags on her porch.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:03",
+      "end_mmss": "00:05",
+      "visual_description": "A hand holds a smartphone displaying the Amazon Grocery app.",
+      "on_screen_text": "amazon Low prices, every day. amazon grocery",
+      "is_product_demo": true
+    }
+  ],
+  "product_demo_timing": "00:03-00:05",
+  "spoken_transcript": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:05",
+      "text": "With Amazon Grocery, you can finally spend less on all the people you love. Like your husband and his latest health kick."
+    }
+  ],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "en-US",
+  "text_language": "en",
+  "transcript_clear": true,
+  "media_path": "media/amazon/grocery-fiber-staples-1651592216504856.mp4"
+}

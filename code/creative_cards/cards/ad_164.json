@@ -1,0 +1,25 @@
+{
+  "ad_id": "ad_164",
+  "media_type": "image",
+  "summary": "This DraftKings ad introduces the Battle Royale format with a dark, textured scale background and bold orange and white typography.",
+  "layout": "The layout features an orange banner at the top with 'INTRODUCING', centered stylized 'BATTLE ROYALE' text with orange accent brackets and a crown, and legal/logo elements at the bottom.",
+  "on_screen_text": [
+    "INTRODUCING",
+    "BATTLE ROYALE",
+    "GAMBLING PROBLEM? CALL 1-800-GAMBLER or 877-8-HOPENY/text HOPENY (467369) (NY). Help is available for problem gambling. Call (888) 789-7777 or visit ccpg.org (CT).",
+    "18+ in most eligible states, but age varies by jurisdiction. Eligibility restrictions apply. Void where prohibited. See terms at draftkings.com."
+  ],
+  "cta_visible": null,
+  "product_visibility": "The DraftKings logo and NFL partnership logo appear prominently in the lower right corner.",
+  "text_language": "en",
+  "spoken_language": null,
+  "visual_details": [
+    "dark scale-patterned texture backdrop",
+    "orange banner at the top",
+    "orange crown icon above the word 'BATTLE'",
+    "DraftKings logo with crown",
+    "NFL shield logo",
+    "legal disclaimer text at the bottom left"
+  ],
+  "media_path": "media/draftkings/battle-royale-app-1697032385453118.jpg"
+}

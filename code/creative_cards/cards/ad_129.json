@@ -1,0 +1,34 @@
+{
+  "ad_id": "ad_129",
+  "media_type": "video",
+  "summary": "A dynamic video ad showcasing Hershey's new Salted Caramel and Affogato Creme Bars on a subway train.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "visual_description": "A person holds up Hershey's Salted Caramel Creme Bar and then an Affogato Creme Bar inside a subway train.",
+      "on_screen_text": "HERSHEY'S Salted Caramel Creme / HERSHEY'S Affogato",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:03",
+      "end_mmss": "00:04",
+      "visual_description": "Three women dance and celebrate inside a moving subway train with text overlay announcing new Hershey's Creme Bars.",
+      "on_screen_text": "NEW HERSHEY'S Creme Bars",
+      "is_product_demo": false
+    }
+  ],
+  "product_demo_timing": "00:00-00:03",
+  "spoken_transcript": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "text": "New Hershey's Salted Caramel and Affogato creme bars."
+    }
+  ],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "en-US",
+  "text_language": "en-US",
+  "transcript_clear": true,
+  "media_path": "media/hersheys/creme-bars-6s-1071196952278470.mp4"
+}

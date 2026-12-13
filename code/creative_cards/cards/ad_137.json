@@ -1,0 +1,78 @@
+{
+  "ad_id": "ad_137",
+  "media_type": "video",
+  "summary": "A developer discusses the benefits of running multiple AI agents on a single prompt using Cursor.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "visual_description": "A man sits at a desk in front of a laptop talking to the camera.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:03",
+      "end_mmss": "00:10",
+      "visual_description": "Close-up of the man speaking and gesturing.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:10",
+      "end_mmss": "00:23",
+      "visual_description": "Man talking back at his laptop desk setup.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:23",
+      "end_mmss": "00:26",
+      "visual_description": "Cursor logo animation.",
+      "on_screen_text": "CURSOR",
+      "is_product_demo": false
+    }
+  ],
+  "product_demo_timing": null,
+  "spoken_transcript": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:04",
+      "text": "one of the really cool things uh that that we've found and use a lot internally"
+    },
+    {
+      "start_mmss": "00:04",
+      "end_mmss": "00:06",
+      "text": "having multiple agents run on a single prompt"
+    },
+    {
+      "start_mmss": "00:06",
+      "end_mmss": "00:10",
+      "text": "where before if you have a bunch of agents go work on a single prompt, they'd come back with"
+    },
+    {
+      "start_mmss": "00:10",
+      "end_mmss": "00:14",
+      "text": "you know, four times the code and you just had to review a lot more code and it was not that helpful"
+    },
+    {
+      "start_mmss": "00:14",
+      "end_mmss": "00:16",
+      "text": "or not that enjoyable."
+    },
+    {
+      "start_mmss": "00:16",
+      "end_mmss": "00:20",
+      "text": "Now they can come back with uh working prototypes and demos of their work."
+    },
+    {
+      "start_mmss": "00:20",
+      "end_mmss": "00:23",
+      "text": "And so you can really quickly move through and see which one gave you the best result."
+    }
+  ],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "en-US",
+  "text_language": "en-US",
+  "transcript_clear": true,
+  "media_path": "media/cursor/demo-first-review-1533986461599660.mp4"
+}

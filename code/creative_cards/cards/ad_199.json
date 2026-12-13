@@ -1,0 +1,64 @@
+{
+  "ad_id": "ad_199",
+  "media_type": "video",
+  "summary": "A Lovable promotional video showing an AI prompt used to build a shared shift scheduling and team management app.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:02",
+      "visual_description": "A group chat interface displaying shift scheduling questions.",
+      "on_screen_text": "Still sorting shifts in the group chat?",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:02",
+      "end_mmss": "00:05",
+      "visual_description": "An input box typing a prompt to create a shared shift schedule.",
+      "on_screen_text": "Create a shared shift schedule with attendance and leave",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:05",
+      "end_mmss": "00:10",
+      "visual_description": "The finished team shift management dashboard displaying team schedules and time-off requests.",
+      "on_screen_text": "One schedule the whole team can see",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:10",
+      "end_mmss": "00:14",
+      "visual_description": "Lovable brand logo and closing title card.",
+      "on_screen_text": "Build what you need with Lovable",
+      "is_product_demo": false
+    }
+  ],
+  "product_demo_timing": "00:02-00:10",
+  "spoken_transcript": [],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "English",
+  "text_language": "en-US",
+  "transcript_clear": true,
+  "media_path": "media/lovable/tools-that-fit-15s-2671352843267916.mp4",
+  "whisper_fallback": {
+    "text": " Music",
+    "language": "English",
+    "segments": [
+      {
+        "id": 0,
+        "seek": 0,
+        "start": 0,
+        "end": 2,
+        "text": " Music",
+        "tokens": [
+          50365,
+          7609,
+          50465
+        ],
+        "temperature": 0,
+        "avg_logprob": -1.5266777,
+        "compression_ratio": 0.42857143,
+        "no_speech_prob": 0
+      }
+    ]
+  }
+}

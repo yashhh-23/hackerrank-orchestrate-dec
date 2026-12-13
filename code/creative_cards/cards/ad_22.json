@@ -1,0 +1,46 @@
+{
+  "ad_id": "ad_22",
+  "media_type": "video",
+  "summary": "Cadbury Secret Santa Postal Service ad encouraging viewers to send a free secret gift.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "visual_description": "A postal worker appears from a booth holding a sign.",
+      "on_screen_text": "Send a free gift secretly",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:03",
+      "end_mmss": "00:08",
+      "visual_description": "The postal worker changes the sign and waves goodbye.",
+      "on_screen_text": "Look out for posters where you live",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:08",
+      "end_mmss": "00:14",
+      "visual_description": "The booth closes with the Cadbury Secret Santa logo.",
+      "on_screen_text": "UK 18+. Ends 20/12/2026. Daily redemption cap applies. Scan QR code. Max 1 bar p/ mobile number. Visit www.cadbury.co.uk terms and conditions for full T&Cs + privacy notice.",
+      "is_product_demo": false
+    }
+  ],
+  "product_demo_timing": null,
+  "spoken_transcript": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:05",
+      "text": "Send a free gift secretly to someone special."
+    },
+    {
+      "start_mmss": "00:05",
+      "end_mmss": "00:14",
+      "text": "Look out for posters where you live."
+    }
+  ],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "en-GB",
+  "text_language": "en",
+  "transcript_clear": true,
+  "media_path": "media/cadbury/secret-santa-jeff-15s-1869056634436699.mp4"
+}

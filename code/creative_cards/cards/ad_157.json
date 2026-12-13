@@ -1,0 +1,21 @@
+{
+  "ad_id": "ad_157",
+  "media_type": "image",
+  "summary": "A woman with long braided hair handles server equipment in a data center, touching an NVIDIA system unit.",
+  "layout": "Medium shot from the side focusing on a woman interacting with a rack-mounted server system on the right.",
+  "on_screen_text": [
+    "NVIDIA"
+  ],
+  "cta_visible": null,
+  "product_visibility": "prominent",
+  "text_language": "en",
+  "spoken_language": null,
+  "visual_details": [
+    "woman with long braided hair",
+    "black long-sleeve shirt",
+    "gold hoop earrings",
+    "server racks",
+    "NVIDIA branded hardware"
+  ],
+  "media_path": "media/nvidia/ai-factory-build-1713723466935127.jpg"
+}

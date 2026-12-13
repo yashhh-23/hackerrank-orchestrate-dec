@@ -1,0 +1,25 @@
+{
+  "ad_id": "ad_145",
+  "media_type": "image",
+  "summary": "An advertisement for the Apple Watch Series 12 highlighting its accurate heart rate sensing capabilities, featuring two brown smartwatches against a clean background.",
+  "layout": "Vertical layout featuring a red 'New' badge at the top, bold marketing copy in the center, two curved Apple Watches angled towards each other in the middle ground, the Apple Watch Series 12 logo below, and disclaimer text at the bottom.",
+  "on_screen_text": [
+    "New",
+    "The most accurate heart rate sensing in a wearable.",
+    "WATCH SERIES 12",
+    "Apple Watch Series 12 requires iPhone 11 or later with iOS 27 or later. Apple-conducted study of heart rate accuracy, July-Aug. 2026, using wearables commercially available as of June 2026. Visit http://apple.com/HRAccuracy"
+  ],
+  "cta_visible": null,
+  "product_visibility": "Two brown Apple Watch Series 12 devices with metallic mesh bands are prominently displayed. One shows the screen displaying a heart rate of 62 bpm, and the other shows the rear sensor glowing green.",
+  "text_language": "en",
+  "spoken_language": null,
+  "visual_details": [
+    "Apple Watch Series 12",
+    "New offer badge in red",
+    "Heart rate monitoring interface on watch display",
+    "Green optical heart rate sensor on the back of the watch case",
+    "Metallic brown Milanese loop bands",
+    "Disclaimer and regulatory text at the bottom"
+  ],
+  "media_path": "media/target/apple-watch-series-12-1413050974101019.jpg"
+}

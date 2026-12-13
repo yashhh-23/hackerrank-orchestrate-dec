@@ -1,0 +1,82 @@
+{
+  "ad_id": "ad_45",
+  "media_type": "video",
+  "summary": "A Samsung ad demonstrating Quick Share compatibility with AirDrop on the Galaxy Z Fold8.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:02",
+      "visual_description": "A woman looks at a man sitting next to her on a blue sofa while text overlays appear.",
+      "on_screen_text": "SAMSUNG presents switchers",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:02",
+      "end_mmss": "00:08",
+      "visual_description": "People talking in a living room discussing sharing photos and AirDrop.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:08",
+      "end_mmss": "00:11",
+      "visual_description": "Close-up of hands opening a foldable Samsung phone with Quick Share notification.",
+      "on_screen_text": "Quick Share",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:11",
+      "end_mmss": "00:13",
+      "visual_description": "The man takes off his shirt on the couch.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:13",
+      "end_mmss": "00:14",
+      "visual_description": "Product shot of the Galaxy Z Fold8 phones on a wooden table.",
+      "on_screen_text": "The all-new Galaxy Z Fold8 Ultra | Fold8 with Quick Share",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:14",
+      "end_mmss": "00:15",
+      "visual_description": "Black screen with Samsung logo.",
+      "on_screen_text": "SAMSUNG",
+      "is_product_demo": false
+    }
+  ],
+  "product_demo_timing": "00:08-00:11",
+  "spoken_transcript": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:02",
+      "text": "You're afraid of switching your phone?"
+    },
+    {
+      "start_mmss": "00:02",
+      "end_mmss": "00:04",
+      "text": "It's hot in here. What's the deal?"
+    },
+    {
+      "start_mmss": "00:04",
+      "end_mmss": "00:07",
+      "text": "I just want to be free to airdrop my friends. I want to be free to share my photos."
+    },
+    {
+      "start_mmss": "00:08",
+      "end_mmss": "00:11",
+      "text": "But this has Quick Share, which is now compatible with AirDrop."
+    },
+    {
+      "start_mmss": "00:11",
+      "end_mmss": "00:14",
+      "text": "Okay, I'm ready. Quick share with anyone. I just needed my shirt off."
+    }
+  ],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "en-US",
+  "text_language": "en-US",
+  "transcript_clear": true,
+  "media_path": "media/samsung/fold8-quick-share-2640137879781161.mp4"
+}

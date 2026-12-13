@@ -1,0 +1,51 @@
+{
+  "ad_id": "ad_84",
+  "media_type": "video",
+  "summary": "Amazon Grocery ad showing a woman promoting affordable grocery shopping for health trends.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "visual_description": "A woman walking out of her house past Amazon grocery bags.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:03",
+      "end_mmss": "00:05",
+      "visual_description": "A hand holding a smartphone displaying the Amazon grocery app.",
+      "on_screen_text": "Amazon Low prices, every day. amazon grocery",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:05",
+      "end_mmss": "00:14",
+      "visual_description": "The woman drinks from a mug while her husband drinks a green juice, followed by an Amazon grocery bag with produce.",
+      "on_screen_text": "Spend less. Spend less. Smile more.",
+      "is_product_demo": false
+    }
+  ],
+  "product_demo_timing": "00:03-00:05",
+  "spoken_transcript": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:04",
+      "text": "With Amazon Grocery you can finally spend less on all the people you love."
+    },
+    {
+      "start_mmss": "00:04",
+      "end_mmss": "00:11",
+      "text": "Like your husband and his latest health kick. Hey babe, this colon's not gonna cleanse itself."
+    },
+    {
+      "start_mmss": "00:11",
+      "end_mmss": "00:14",
+      "text": "So spend less on your groceries with Amazon."
+    }
+  ],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "en-US",
+  "text_language": "en-US",
+  "transcript_clear": true,
+  "media_path": "media/amazon/grocery-fiber-staples-1651592216504856.mp4"
+}

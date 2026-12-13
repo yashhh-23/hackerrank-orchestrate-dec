@@ -1,0 +1,63 @@
+{
+  "ad_id": "ad_170",
+  "media_type": "video",
+  "summary": "An Amazon Grocery commercial featuring a mother feeding her children and their friends, highlighting savings on grocery deliveries.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "visual_description": "A woman walking out of a house with Amazon grocery bags on the porch.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:03",
+      "end_mmss": "00:05",
+      "visual_description": "A hand holding a smartphone showing the Amazon grocery app screen.",
+      "on_screen_text": "Amazon Low prices, every day. amazon grocery",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:05",
+      "end_mmss": "00:11",
+      "visual_description": "A woman talking to children gathered around a table loaded with food.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:11",
+      "end_mmss": "00:14",
+      "visual_description": "An Amazon grocery paper bag filled with fresh produce and bread on a table.",
+      "on_screen_text": "Spend less. Smile more. amazon grocery",
+      "is_product_demo": false
+    }
+  ],
+  "product_demo_timing": "00:03-00:05",
+  "spoken_transcript": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:05",
+      "text": "With Amazon Grocery, you can finally spend less on all those vultures who eat your food,"
+    },
+    {
+      "start_mmss": "00:05",
+      "end_mmss": "00:09",
+      "text": "like your kids and a bunch of other people's kids."
+    },
+    {
+      "start_mmss": "00:09",
+      "end_mmss": "00:11",
+      "text": "No, Coca-Cola? Uh, no."
+    },
+    {
+      "start_mmss": "00:11",
+      "end_mmss": "00:14",
+      "text": "So, spend less on your groceries with Amazon."
+    }
+  ],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "en-US",
+  "text_language": "en-US",
+  "transcript_clear": true,
+  "media_path": "media/amazon/grocery-feeding-a-household-1075967455322605.mp4"
+}

@@ -1,0 +1,27 @@
+{
+  "ad_id": "ad_66",
+  "media_type": "image",
+  "summary": "A promotional advertisement for DraftKings introducing 'Battle Royale' featuring bold title styling and standard legal disclosures.",
+  "layout": "Centered bold title text 'BATTLE ROYALE' with an orange 'INTRODUCING' banner above, brand logos at the bottom right, and legal text at the bottom left.",
+  "on_screen_text": [
+    "INTRODUCING",
+    "BATTLE ROYALE",
+    "GAMBLING PROBLEM? CALL 1-800-GAMBLER or 877-8-HOPENY/text HOPENY (467369) (NY). Help is available for problem gambling. Call (888) 789-7777 or visit ccpg.org (CT).",
+    "18+ in most eligible states, but age varies by jurisdiction. Eligibility restrictions apply. Void where prohibited. See terms at draftkings.com.",
+    "DRAFT KINGS",
+    "NFL",
+    "Official Daily Fantasy Partner of the NFL"
+  ],
+  "cta_visible": null,
+  "product_visibility": "DraftKings logo and NFL partnership logo are clearly visible at the bottom right.",
+  "text_language": "en",
+  "spoken_language": null,
+  "visual_details": [
+    "dark dragon-scale textured background",
+    "orange accent banner and framing corners",
+    "DraftKings crown logo",
+    "NFL shield logo",
+    "gambling helpline disclosure text"
+  ],
+  "media_path": "media/draftkings/battle-royale-app-1697032385453118.jpg"
+}

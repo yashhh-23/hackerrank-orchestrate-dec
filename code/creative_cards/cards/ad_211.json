@@ -1,0 +1,25 @@
+{
+  "ad_id": "ad_211",
+  "media_type": "image",
+  "summary": "Postman marketing advertisement promoting a guide titled 'API Platform Engineering: From API Sprawl to Governed by Default'.",
+  "layout": "Left-aligned headline and description text with a prominent orange CTA button on a gradient orange and white background; an illustration of the guide book is shown on the right side.",
+  "on_screen_text": [
+    "POSTMAN",
+    "A faster way to tame API sprawl.",
+    "Platform engineering tips for a growing API footprint.",
+    "Read the guide",
+    "API Platform Engineering:",
+    "From API Sprawl to Governed by Default"
+  ],
+  "cta_visible": "Read the guide",
+  "product_visibility": "The featured guide is depicted as a physical book with an illustrated cover showing architectural and platform icons.",
+  "text_language": "en",
+  "spoken_language": null,
+  "visual_details": [
+    "Postman circular orange logo with white astronaut figure",
+    "Gradient orange and white background",
+    "Orange rectangular CTA button",
+    "Illustration of the guide cover featuring software and banking iconography"
+  ],
+  "media_path": "media/postman/api-platform-guide-908447204974668.jpg"
+}

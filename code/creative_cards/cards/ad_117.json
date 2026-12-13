@@ -1,0 +1,55 @@
+{
+  "ad_id": "ad_117",
+  "media_type": "video",
+  "summary": "Two sisters go on a fun trip to Salt Lake City for a 5k run and a music festival, wearing JBL Soundgear Clips throughout their adventures.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "visual_description": "A woman dances happily at an airport terminal, then hugs her sister.",
+      "on_screen_text": "Being a long distance sister is not for the weak",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:03",
+      "end_mmss": "00:10",
+      "visual_description": "Clips of driving, grabbing bags, riding in a car, visiting restaurants, and wearing JBL Soundgear Clips.",
+      "on_screen_text": "actually be illegal",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:10",
+      "end_mmss": "00:20",
+      "visual_description": "The sisters travel to Salt Lake City, prepare for a music festival, and apply makeup and hairstyles.",
+      "on_screen_text": "let's go to Salt Lake City",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:20",
+      "end_mmss": "00:26",
+      "visual_description": "Enjoying the music festival activation booth, taking photos, and dancing at night.",
+      "on_screen_text": "TAP TO START",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:26",
+      "end_mmss": "00:43",
+      "visual_description": "Preparing for the morning 5K run, running with open-ear headphones, celebrating, and hugging at the airport goodbye.",
+      "on_screen_text": "I'm just grateful",
+      "is_product_demo": false
+    }
+  ],
+  "product_demo_timing": "00:10-00:43",
+  "spoken_transcript": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:43",
+      "text": "Being a long distance sister is not for the weak. It should actually be illegal. So I will ask her to do the most random things with me and you already know I'm bringing my JBL Soundgear Clips because road trip with the sister. It was like let's go to Salt Lake City and do a 5K and then let's go to a music festival after and she was like okay. She also cooked with this hairstyle. Should I do stuff like this more? I feel like I'm so basic with my hair. But JBL actually had an activation at the festival which was so much fun. We literally just played and quite literally danced the night away which I feel like we both needed and then the next day it was the 5K. I was terrified because my sister is like really good at running and I'm definitely a beginner. But we were able to talk and listen to our music because of the open sound technology on these Soundgear Clips, which is why I'm obsessed with them. And then sadly it was time to say goodbye. My fiancé picked me up from the airport. But yeah, I'm just grateful I have a yes sister."
+    }
+  ],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "en-US",
+  "text_language": "en",
+  "transcript_clear": true,
+  "media_path": "media/jbl/soundgear-sisters-getaway-1148597707925628.mp4"
+}

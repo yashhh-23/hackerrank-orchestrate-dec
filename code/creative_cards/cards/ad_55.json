@@ -1,0 +1,39 @@
+{
+  "ad_id": "ad_55",
+  "media_type": "image",
+  "summary": "A promotional ad for Ramp highlighting AI token spend insights and provider/model tracking.",
+  "layout": "Centered headline and subcopy at the top with a UI dashboard mockup floating below against a blurred green gradient background.",
+  "on_screen_text": [
+    "ramp",
+    "AI spend changed. Know why.",
+    "Trace changes by provider and model.",
+    "Cursor",
+    "$1,090",
+    "Insights",
+    "AI token spend",
+    "Overview",
+    "Briefing",
+    "API keys",
+    "People",
+    "2.46B",
+    "Output tokens",
+    "Total spend",
+    "$106K →",
+    "↑ 32%",
+    "Price per million tokens",
+    "$9.51 →",
+    "↓ 1.1%"
+  ],
+  "cta_visible": null,
+  "product_visibility": "The Ramp 'AI token spend' dashboard is prominently featured as a floating UI card showing metrics, graphs, and provider tracking.",
+  "text_language": "en",
+  "spoken_language": null,
+  "visual_details": [
+    "ramp brand logo",
+    "blurred green gradient background",
+    "UI card showing Cursor spend ($1,090)",
+    "UI card showing Output tokens (2.46B)",
+    "Dashboard interface showing Total spend ($106K) and Price per million tokens ($9.51)"
+  ],
+  "media_path": "media/ramp/ai-spend-visibility-29895819873336825.jpg"
+}

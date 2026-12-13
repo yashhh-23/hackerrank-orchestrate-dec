@@ -1,0 +1,65 @@
+{
+  "ad_id": "ad_126",
+  "media_type": "video",
+  "summary": "This Bose marketing video introduces the limited-edition Coastal Collection, featuring QuietComfort Headphones in a light blue colorway.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:02",
+      "visual_description": "Bose Coastal Limited-Edition Collection headphones and earbuds displayed against a blue background.",
+      "on_screen_text": "BOSE COASTAL LIMITED-EDITION COLLECTION",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:02",
+      "end_mmss": "00:06",
+      "visual_description": "A woman wearing light blue headphones and a denim jacket dances and enjoys the music.",
+      "on_screen_text": "Soak up epic sound",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:06",
+      "end_mmss": "00:08",
+      "visual_description": "Close-up of the woman wearing the QuietComfort Headphones.",
+      "on_screen_text": "QuietComfort Headphones (2nd Gen)",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:08",
+      "end_mmss": "00:12",
+      "visual_description": "Headphones draped over folded denim clothing, followed by a close-up of the woman enjoying music with the Bose logo.",
+      "on_screen_text": "BOSE",
+      "is_product_demo": true
+    }
+  ],
+  "product_demo_timing": "00:00-00:12",
+  "spoken_transcript": [],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "Portuguese",
+  "text_language": "en-US",
+  "transcript_clear": true,
+  "media_path": "media/bose/coastal-quietcomfort-headphones-4530401040552792.mp4",
+  "whisper_fallback": {
+    "text": " Música",
+    "language": "Portuguese",
+    "segments": [
+      {
+        "id": 0,
+        "seek": 0,
+        "start": 0,
+        "end": 1,
+        "text": " Música",
+        "tokens": [
+          50365,
+          376,
+          14372,
+          50415
+        ],
+        "temperature": 0,
+        "avg_logprob": -0.86539954,
+        "compression_ratio": 0.5,
+        "no_speech_prob": 0
+      }
+    ]
+  }
+}

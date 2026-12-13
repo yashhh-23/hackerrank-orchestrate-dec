@@ -1,0 +1,21 @@
+{
+  "ad_id": "ad_110",
+  "media_type": "image",
+  "summary": "An ad for Square featuring a busy checkout counter at a food establishment with employees and customers, paired with minimalist branding text.",
+  "layout": "Top half displays bold white background with Square logo and typography; bottom half shows a motion-blurred action shot of a bustling store register counter.",
+  "on_screen_text": [
+    "Easy to set up.",
+    "Ready to sell."
+  ],
+  "cta_visible": null,
+  "product_visibility": "The Square reader device is subtly visible on the counter among the food items and customer hands.",
+  "text_language": "en",
+  "spoken_language": null,
+  "visual_details": [
+    "Square logo icon",
+    "Motion blur effect representing fast-paced service",
+    "Food establishment setting with sandwiches and fries",
+    "Employees and customers interacting at the register"
+  ],
+  "media_path": "media/square/merchant-payment-setup-1430259711995845.jpg"
+}

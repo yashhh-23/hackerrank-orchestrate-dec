@@ -1,0 +1,80 @@
+{
+  "ad_id": "ad_112",
+  "media_type": "video",
+  "summary": "This Stripe ad highlights how easy and quick it is to start selling with payment links, demonstrating the creation of a payment link step-by-step.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "visual_description": "Animated graphic on a purple background with white lines forming circles.",
+      "on_screen_text": "Now that you can build faster",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:03",
+      "end_mmss": "00:06",
+      "visual_description": "White line and circle animation transitions to the Stripe user interface.",
+      "on_screen_text": "Launch sooner with Stripe",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:06",
+      "end_mmss": "00:15",
+      "visual_description": "Demonstration of creating a payment link in the Stripe dashboard by adding a product and price.",
+      "on_screen_text": "+, Invoice, Subscription, Payment link, Product, Choose existing or add new, Lora.app $15.00 USD, Buy, Create link",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:15",
+      "end_mmss": "00:17",
+      "visual_description": "Chat interface showing the payment link being shared.",
+      "on_screen_text": "do we have a link to share?, here it is!, Lora.app https://buy.stripe.com/aF9UK",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:17",
+      "end_mmss": "00:20",
+      "visual_description": "Multiple payment received notifications popping up on screen.",
+      "on_screen_text": "Payment Received!, now, 2 minutes ago, 2 hours ago",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:20",
+      "end_mmss": "00:25",
+      "visual_description": "Stripe branding on a purple background.",
+      "on_screen_text": "Start selling in minutes with payment links, stripe, Get started today",
+      "is_product_demo": false
+    }
+  ],
+  "product_demo_timing": "00:06-00:20",
+  "spoken_transcript": [],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "English",
+  "text_language": "en-US",
+  "transcript_clear": true,
+  "media_path": "media/stripe/get-paid-without-code-956203527035969.mp4",
+  "whisper_fallback": {
+    "text": " Thank you.",
+    "language": "English",
+    "segments": [
+      {
+        "id": 0,
+        "seek": 0,
+        "start": 0,
+        "end": 29.98,
+        "text": " Thank you.",
+        "tokens": [
+          50365,
+          1044,
+          291,
+          13,
+          51864
+        ],
+        "temperature": 0,
+        "avg_logprob": -0.7668748,
+        "compression_ratio": 0.57894737,
+        "no_speech_prob": 0
+      }
+    ]
+  }
+}

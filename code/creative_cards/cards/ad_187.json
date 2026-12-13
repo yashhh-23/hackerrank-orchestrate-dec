@@ -1,0 +1,64 @@
+{
+  "ad_id": "ad_187",
+  "media_type": "video",
+  "summary": "GitHub Copilot app video demonstrating how to set up and run automations for repetitive work like generating release notes.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "visual_description": "GitHub Copilot app interface showing automations section with a cursor clicking 'New automation'.",
+      "on_screen_text": "GITHUB COPILOT APP\nPut repetitive work on auto-repeat.\nNew automation",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:03",
+      "end_mmss": "00:05",
+      "visual_description": "Modal for creating a new automation with settings for name, trigger, and prompt.",
+      "on_screen_text": "New automation\nName: Changing Draft\nTrigger: Weekly, 10:00 AM, Friday\nPrompt: Summarize key merged PRs this week into a release-note draft.",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:05",
+      "end_mmss": "00:08",
+      "visual_description": "Automation overview screen showing the created changelog draft workflow and prompt execution.",
+      "on_screen_text": "Automations / Changelog draft\nSummarize key merged PRs this week into a release-note draft.\nI'll review PRs merged since Monday and distill the user-facing, high-impact changes...",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:08",
+      "end_mmss": "00:11",
+      "visual_description": "Final output showing generated release notes draft with highlights and referenced pull requests.",
+      "on_screen_text": "Release notes draft - August 17-21, 2026\nHighlights\nMore capable pull request workflows...\nBetter session and project navigation...\nStronger Windows and WSL support...",
+      "is_product_demo": true
+    }
+  ],
+  "product_demo_timing": "00:00-00:11",
+  "spoken_transcript": [],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "English",
+  "text_language": "en-US",
+  "transcript_clear": true,
+  "media_path": "media/github/automate-release-notes-1123269653856922.mp4",
+  "whisper_fallback": {
+    "text": " I",
+    "language": "English",
+    "segments": [
+      {
+        "id": 0,
+        "seek": 0,
+        "start": 0,
+        "end": 11.96,
+        "text": " I",
+        "tokens": [
+          50365,
+          286,
+          50963
+        ],
+        "temperature": 0,
+        "avg_logprob": -0.92596567,
+        "compression_ratio": 0.2,
+        "no_speech_prob": 0
+      }
+    ]
+  }
+}

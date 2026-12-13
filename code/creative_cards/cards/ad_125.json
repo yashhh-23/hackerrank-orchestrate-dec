@@ -1,0 +1,22 @@
+{
+  "ad_id": "ad_125",
+  "media_type": "image",
+  "summary": "An advertisement showcasing Bose Sport Open Earbuds worn by a model in a hooded jacket.",
+  "layout": "Two stacked panels: the top panel shows the model from the chest up, and the bottom panel is a close-up of the earbud in the ear.",
+  "on_screen_text": [
+    "Flex a cool hue",
+    "Sport Open Earbuds",
+    "BOSE"
+  ],
+  "cta_visible": null,
+  "product_visibility": "The Bose Sport Open Earbuds are prominently featured wrapped around the model's ear.",
+  "text_language": "en",
+  "spoken_language": null,
+  "visual_details": [
+    "Blue Sport Open Earbuds",
+    "Blue hooded jacket",
+    "Green shirt layered underneath",
+    "Bose logo"
+  ],
+  "media_path": "media/bose/coastal-sport-open-earbuds-2400310990780695.jpg"
+}

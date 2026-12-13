@@ -1,0 +1,27 @@
+{
+  "ad_id": "ad_208",
+  "media_type": "video",
+  "summary": "A dynamic subway commercial showcasing people enjoying new Hershey's Creme Bars.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "visual_description": "A blonde woman in a yellow top holding and biting a Hershey's chocolate bar on a moving subway.",
+      "on_screen_text": "",
+      "is_product_demo": true
+    }
+  ],
+  "product_demo_timing": "00:00-00:03",
+  "spoken_transcript": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "text": "I bet it goes like this"
+    }
+  ],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "en-US",
+  "text_language": "en",
+  "transcript_clear": true,
+  "media_path": "media/hersheys/creme-bars-15s-1419606686685883.mp4"
+}

@@ -1,0 +1,21 @@
+{
+  "ad_id": "ad_123",
+  "media_type": "image",
+  "summary": "This marketing image showcases the Bose Sport Open Earbuds being worn by a young man, highlighting their design and fit.",
+  "layout": "Two stacked frames featuring the model wearing the blue Bose Sport Open Earbuds, with bold white promotional text overlaying the images.",
+  "on_screen_text": [
+    "Flex a cool hue",
+    "BOSE",
+    "Sport Open Earbuds"
+  ],
+  "cta_visible": null,
+  "product_visibility": "The product is clearly visible, worn over the ear in blue color with the Bose logo printed on the side.",
+  "text_language": "en",
+  "spoken_language": null,
+  "visual_details": [
+    "Male model wearing a blue jacket over a green shirt",
+    "Close-up of the ear wearing the Bose Sport Open Earbuds",
+    "Bose branding in the top right corner"
+  ],
+  "media_path": "media/bose/coastal-sport-open-earbuds-2400310990780695.jpg"
+}

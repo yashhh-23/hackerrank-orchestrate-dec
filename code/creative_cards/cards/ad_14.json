@@ -1,0 +1,80 @@
+{
+  "ad_id": "ad_14",
+  "media_type": "video",
+  "summary": "This Starbucks video advertisement showcases the ease of ordering and paying through the Starbucks app while earning rewards.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "visual_description": "A smartphone displays the Starbucks app interface, showing a review order screen with two items.",
+      "on_screen_text": "Order in the app & pay your way",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:03",
+      "end_mmss": "00:06",
+      "visual_description": "Three Starbucks holiday drinks are shown on a light background with decorative star graphics.",
+      "on_screen_text": "Pay with cash, card or the app",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:06",
+      "end_mmss": "00:09",
+      "visual_description": "Two iced beverages and a snowman-shaped cookie are presented on a silver tray.",
+      "on_screen_text": "Whatever you use, earn Rewards Must be a Starbucks Rewards member to earn benefits. At participating stores. Restrictions apply. See Starbucks.com/rewards/terms for program details.",
+      "is_product_demo": false
+    }
+  ],
+  "product_demo_timing": "00:00-00:03",
+  "spoken_transcript": [],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "Russian",
+  "text_language": "en",
+  "transcript_clear": true,
+  "media_path": "media/starbucks/payment-and-rewards-1154833236943632.mp4",
+  "whisper_fallback": {
+    "text": " Редактор субтитров А.Семкин Корректор А.Егорова",
+    "language": "Russian",
+    "segments": [
+      {
+        "id": 0,
+        "seek": 0,
+        "start": 0,
+        "end": 9.98,
+        "text": " Редактор субтитров А.Семкин Корректор А.Егорова",
+        "tokens": [
+          50365,
+          6325,
+          2229,
+          1272,
+          2542,
+          776,
+          8893,
+          403,
+          1635,
+          6680,
+          3450,
+          13,
+          8068,
+          1504,
+          2241,
+          489,
+          29635,
+          481,
+          39867,
+          3450,
+          13,
+          10156,
+          4567,
+          6680,
+          386,
+          50864
+        ],
+        "temperature": 0,
+        "avg_logprob": -0.09141068,
+        "compression_ratio": 1.1265823,
+        "no_speech_prob": 0
+      }
+    ]
+  }
+}

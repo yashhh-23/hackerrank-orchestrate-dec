@@ -1,0 +1,34 @@
+{
+  "ad_id": "ad_70",
+  "media_type": "video",
+  "summary": "An animated Christmas-themed ad showing people and reindeer dancing energetically while holding Red Bull cans, promoting Red Bull during the holiday season.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "visual_description": "Animated characters and reindeer dancing at a Christmas party with festive lights and music notes.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:03",
+      "end_mmss": "00:04",
+      "visual_description": "Close-up of a Red Bull can on a sleigh with the tagline 'Red Bull gives you wiiings.'",
+      "on_screen_text": "ZERO CALORIES, RED BULL ZERO, THE PINK EDITION SUGARFREE, Red Bull gives you wiiings.",
+      "is_product_demo": true
+    }
+  ],
+  "product_demo_timing": "00:03-00:04",
+  "spoken_transcript": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "text": "Ring on in, it's Christmas time, it's Christmas time again."
+    }
+  ],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "en-US",
+  "text_language": "en-US",
+  "transcript_clear": true,
+  "media_path": "media/red-bull/festive-plans-2-4732549503647523.mp4"
+}

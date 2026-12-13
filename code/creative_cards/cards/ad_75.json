@@ -1,0 +1,22 @@
+{
+  "ad_id": "ad_75",
+  "media_type": "image",
+  "summary": "An advertisement for the Renault Kangoo Van featuring a white delivery van parked against a grey studio backdrop, alongside the Renault logo.",
+  "layout": "The top left features brand text, the center features the white Renault Kangoo Van, and the bottom right displays the Renault diamond logo.",
+  "on_screen_text": [
+    "RENAULT",
+    "KANGOO VAN",
+    "KANGOO VAN"
+  ],
+  "cta_visible": null,
+  "product_visibility": "The Renault Kangoo Van is prominently featured in the center foreground in white with black trim.",
+  "text_language": "en",
+  "spoken_language": null,
+  "visual_details": [
+    "white delivery van",
+    "black front bumper",
+    "Renault diamond logo",
+    "studio background"
+  ],
+  "media_path": "media/renault/discover-kangoo-28046608111677272.jpg"
+}

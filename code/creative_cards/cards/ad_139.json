@@ -1,0 +1,27 @@
+{
+  "ad_id": "ad_139",
+  "media_type": "video",
+  "summary": "This video ad promotes the GitHub Copilot app, highlighting its ability to automate repetitive tasks like generating release notes.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "visual_description": "A close-up view of the GitHub Copilot app interface, showing the 'Automations' section and cursor clicking 'New automation'.",
+      "on_screen_text": "GITHUB COPILOT APP\nPut repetitive work on auto-repeat.",
+      "is_product_demo": true
+    }
+  ],
+  "product_demo_timing": "00:00-00:03",
+  "spoken_transcript": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "text": "Try the release-notes workflow in the GitHub Copilot app. Run the assigned steps and check the result in your practice organization."
+    }
+  ],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "en-US",
+  "text_language": "en-US",
+  "transcript_clear": true,
+  "media_path": "media/github/automate-release-notes-1123269653856922.mp4"
+}

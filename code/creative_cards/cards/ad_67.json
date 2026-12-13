@@ -1,0 +1,39 @@
+{
+  "ad_id": "ad_67",
+  "media_type": "video",
+  "summary": "An animated holiday-themed Red Bull ad featuring dancing reindeer and characters, concluding with a product showcase of Red Bull cans.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "visual_description": "Animated characters and reindeer dancing and holding Red Bull cans in a festive holiday setting.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:03",
+      "end_mmss": "00:04",
+      "visual_description": "Red Bull Zero and Red Bull The Pink Edition cans sitting in a sleigh with text underneath.",
+      "on_screen_text": "Red Bull gives you wiings.",
+      "is_product_demo": true
+    }
+  ],
+  "product_demo_timing": "00:03-00:04",
+  "spoken_transcript": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "text": "Ring on in, it's Christmas time again, Christmas time again."
+    },
+    {
+      "start_mmss": "00:03",
+      "end_mmss": "00:04",
+      "text": "Red Bull gives you wiings."
+    }
+  ],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "en-US",
+  "text_language": "en-US",
+  "transcript_clear": true,
+  "media_path": "media/red-bull/festive-plans-1-1141689365129194.mp4"
+}

@@ -1,0 +1,26 @@
+{
+  "ad_id": "ad_176",
+  "media_type": "image",
+  "summary": "A promotional advertisement for CHAGEE's tearamisu Da Hong Pao Milk Tea with Cap, displayed like polaroid snapshots against a paper background.",
+  "layout": "Centered product photo framed as a polaroid with handwritten annotations pointing to features, alongside a second polaroid showing the tea texture.",
+  "on_screen_text": [
+    "CHAGEE",
+    "layered, creamy, indulgent",
+    "silky cap & cocoa dusting",
+    "CHAGEE",
+    "tiramisu Base",
+    "Da Hong Pao tea",
+    "tearamisu Da Hong Pao Milk tea with Cap"
+  ],
+  "cta_visible": null,
+  "product_visibility": "Featured centrally inside a polaroid picture, showing a branded beige cup with a cocoa dusting cap and brown beverage inside.",
+  "text_language": "en",
+  "spoken_language": null,
+  "visual_details": [
+    "CHAGEE logo at the top with a red circular icon",
+    "Handwritten-style font for product descriptors",
+    "Polaroid photo aesthetic",
+    "Texture closeup polaroid photo on the right"
+  ],
+  "media_path": "media/chagee/tiramisu-teas-1-1714832280077078-01.jpg"
+}

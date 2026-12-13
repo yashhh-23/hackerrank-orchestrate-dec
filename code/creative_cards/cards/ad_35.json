@@ -1,0 +1,105 @@
+{
+  "ad_id": "ad_35",
+  "media_type": "video",
+  "summary": "This video ad by DailyObjects showcases their Stack Leatherette Phone Case, highlighting its rich textures, deeper hues, and customizable modular features.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:02",
+      "visual_description": "A close-up shot of a red phone case against a dark background as dust particles form the case.",
+      "on_screen_text": "Daily Objects",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:02",
+      "end_mmss": "00:05",
+      "visual_description": "The phone case fully materializes against a white background, showcasing its texture and branding.",
+      "on_screen_text": "Daily Objects",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:05",
+      "end_mmss": "00:13",
+      "visual_description": "Close-up shots of different angles and color variants of the phone case.",
+      "on_screen_text": "",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:13",
+      "end_mmss": "00:27",
+      "visual_description": "Various colorways and stacked arrangements of the phone cases displayed dynamically.",
+      "on_screen_text": "Daily Objects",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:27",
+      "end_mmss": "00:37",
+      "visual_description": "Demonstration of accessories like magnetic wallets, stands, and straps attached to the phone cases.",
+      "on_screen_text": "Daily Objects",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:37",
+      "end_mmss": "00:46",
+      "visual_description": "An artistic arrangement of multiple phone cases in various colors forming a circle and rotating.",
+      "on_screen_text": "Daily Objects",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:46",
+      "end_mmss": "00:49",
+      "visual_description": "End screen showing product name and brand logo.",
+      "on_screen_text": "Stack Leatherette",
+      "is_product_demo": false
+    }
+  ],
+  "product_demo_timing": "00:00-00:46",
+  "spoken_transcript": [],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "English",
+  "text_language": "en-US",
+  "transcript_clear": true,
+  "media_path": "media/dailyobjects/stack-leatherette-camera-control-1737526587462512.mp4",
+  "whisper_fallback": {
+    "text": " Thank you. Thank you.",
+    "language": "English",
+    "segments": [
+      {
+        "id": 0,
+        "seek": 0,
+        "start": 0,
+        "end": 29.98,
+        "text": " Thank you.",
+        "tokens": [
+          50365,
+          1044,
+          291,
+          13,
+          51864
+        ],
+        "temperature": 0,
+        "avg_logprob": -0.75421077,
+        "compression_ratio": 0.57894737,
+        "no_speech_prob": 0
+      },
+      {
+        "id": 1,
+        "seek": 3000,
+        "start": 30,
+        "end": 49.54,
+        "text": " Thank you.",
+        "tokens": [
+          50365,
+          1044,
+          291,
+          13,
+          51342
+        ],
+        "temperature": 0,
+        "avg_logprob": -0.7503309,
+        "compression_ratio": 0.57894737,
+        "no_speech_prob": 0
+      }
+    ]
+  }
+}

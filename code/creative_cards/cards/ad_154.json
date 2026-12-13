@@ -1,0 +1,19 @@
+{
+  "ad_id": "ad_154",
+  "media_type": "image",
+  "summary": "An advertisement showcasing the back and front of an iPhone 18 Pro in black.",
+  "layout": "Two black smartphones positioned side-by-side, with the left phone showing the rear camera module and Apple logo, and the right phone showing the front screen with dynamic island.",
+  "on_screen_text": [],
+  "cta_visible": null,
+  "product_visibility": "prominent",
+  "text_language": "en",
+  "spoken_language": null,
+  "visual_details": [
+    "iPhone 18 Pro",
+    "black color",
+    "triple camera setup inside a raised module",
+    "Apple logo on the back",
+    "all-screen front display with pill-shaped cutout"
+  ],
+  "media_path": "media/apple/android-trade-in-1059952120380116.jpg"
+}

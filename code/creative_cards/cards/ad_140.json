@@ -1,0 +1,75 @@
+{
+  "ad_id": "ad_140",
+  "media_type": "video",
+  "summary": "GitHub Copilot app ad showcasing how to make a single change scaled across the stack.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "visual_description": "A dark mode UI interface of GitHub Copilot app showing a text box and code repository options.",
+      "on_screen_text": "GITHUB COPILOT APP\nA single change, scaled across the stack.",
+      "is_product_demo": true
+    }
+  ],
+  "product_demo_timing": "00:00-00:03",
+  "spoken_transcript": [],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "English",
+  "text_language": "en-US",
+  "transcript_clear": true,
+  "media_path": "media/github/one-patch-every-repo-1029248403561261.mp4",
+  "whisper_fallback": {
+    "text": " Music Music Music",
+    "language": "English",
+    "segments": [
+      {
+        "id": 0,
+        "seek": 0,
+        "start": 0,
+        "end": 1.4399999,
+        "text": " Music",
+        "tokens": [
+          50365,
+          7609,
+          50437
+        ],
+        "temperature": 0,
+        "avg_logprob": -1.140212,
+        "compression_ratio": 1.125,
+        "no_speech_prob": 0
+      },
+      {
+        "id": 1,
+        "seek": 0,
+        "start": 1.4399999,
+        "end": 3.04,
+        "text": " Music",
+        "tokens": [
+          50437,
+          7609,
+          50517
+        ],
+        "temperature": 0,
+        "avg_logprob": -1.140212,
+        "compression_ratio": 1.125,
+        "no_speech_prob": 0
+      },
+      {
+        "id": 2,
+        "seek": 0,
+        "start": 3.04,
+        "end": 15.0199995,
+        "text": " Music",
+        "tokens": [
+          50517,
+          7609,
+          51116
+        ],
+        "temperature": 0,
+        "avg_logprob": -1.140212,
+        "compression_ratio": 1.125,
+        "no_speech_prob": 0
+      }
+    ]
+  }
+}

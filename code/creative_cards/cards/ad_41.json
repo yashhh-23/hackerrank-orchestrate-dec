@@ -1,0 +1,39 @@
+{
+  "ad_id": "ad_41",
+  "media_type": "video",
+  "summary": "A therapist listens to two men discussing their anxiety over group chats, leading to an introduction of the Samsung Galaxy Z Fold8 with RCS messaging.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "visual_description": "A therapist speaks to two men sitting on a blue couch in an office.",
+      "on_screen_text": "SAMSUNG presents",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:03",
+      "end_mmss": "00:14",
+      "visual_description": "Men discuss messaging features and emoji reactions, followed by a product showcase of the Samsung Galaxy Z Fold8 phones.",
+      "on_screen_text": "The all-new Galaxy Z Fold8 Ultra | Fold8 with RCS Messaging",
+      "is_product_demo": true
+    }
+  ],
+  "product_demo_timing": "00:11-00:14",
+  "spoken_transcript": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "text": "What's holding you back?"
+    },
+    {
+      "start_mmss": "00:03",
+      "end_mmss": "00:14",
+      "text": "He's worried about being the green bubble guy. No need to shame the green bubbles anymore. Photos and videos, they're clear. Emoji reactions? The three little dots at the bottom of my text. Dot, dot, dot. Welcome to the team, buddy. Upgrade to a better phone. Keep the group chats."
+    }
+  ],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "en-US",
+  "text_language": "en",
+  "transcript_clear": true,
+  "media_path": "media/samsung/fold8-keep-group-chats-1127073049896464.mp4"
+}

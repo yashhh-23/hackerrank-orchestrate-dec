@@ -1,0 +1,27 @@
+{
+  "ad_id": "ad_207",
+  "media_type": "video",
+  "summary": "A developer discusses how Cursor allows multiple agents to run on a single prompt, returning working prototypes and demos to quickly evaluate results.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "visual_description": "A man sitting at a desk with a laptop, speaking directly to the camera about coding agents.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    }
+  ],
+  "product_demo_timing": null,
+  "spoken_transcript": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "text": "one of the really cool things uh that that we've found and use a lot internally, having multiple agents run on a single prompt."
+    }
+  ],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "en-US",
+  "text_language": "en-US",
+  "transcript_clear": true,
+  "media_path": "media/cursor/demo-first-review-1533986461599660.mp4"
+}

@@ -1,0 +1,41 @@
+{
+  "ad_id": "ad_197",
+  "media_type": "video",
+  "summary": "An AT&T commercial highlights their unlimited plan starting at $25 per month per line for four lines.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "visual_description": "AT&T logo and text promoting a new plan.",
+      "on_screen_text": "Same phones. New plan.",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:03",
+      "end_mmss": "00:06",
+      "visual_description": "A person holding up multiple smartphones with colorful cases.",
+      "on_screen_text": "Same phones. New plan.",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:06",
+      "end_mmss": "00:12",
+      "visual_description": "Multiple people holding hands in a circle showing their phones with AT&T branding and pricing details.",
+      "on_screen_text": "AT&T Learn how to get AT&T unlimited starting at $25 mo per line for 4 lines AT&T may temporarily slow data speeds if the network is busy. Taxes & fees extra. Terms & rest's apply",
+      "is_product_demo": false
+    }
+  ],
+  "product_demo_timing": null,
+  "spoken_transcript": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:12",
+      "text": "Check which of your household’s unlocked phones qualify before transferring four lines."
+    }
+  ],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "en-US",
+  "text_language": "en-US",
+  "transcript_clear": true,
+  "media_path": "media/att/bring-your-phone-video-1001434886017838.mp4"
+}

@@ -1,0 +1,89 @@
+{
+  "ad_id": "ad_191",
+  "media_type": "video",
+  "summary": "A business consultant explains how using Stripe's payment links simplified his international client billing and payment collection process.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:06",
+      "visual_description": "A man wearing glasses and a cap talking directly to the camera about testing payment systems for his consulting business.",
+      "on_screen_text": "TESTING SYSTEMS CONSULTING AND I FOUND SOMETHING HOW I",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:06",
+      "end_mmss": "00:13",
+      "visual_description": "Screen recording showing Stripe's dashboard interface creating a payment link for a consulting session product.",
+      "on_screen_text": "STRIPE'S LINKS LIKE SECONDS CREATE THE CLIENT PAID",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:13",
+      "end_mmss": "00:20",
+      "visual_description": "Demonstration of embedding payment buttons and links on websites and email signatures.",
+      "on_screen_text": "HERE'S EMBED ANYWHERE WEBSITE SIGNATURE MEDIA BIOS",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:20",
+      "end_mmss": "00:26",
+      "visual_description": "Showing various payment methods available to clients including cards, wallets, and local payment methods.",
+      "on_screen_text": "WHATEVER PREFER LOCAL METHODS",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:26",
+      "end_mmss": "00:32",
+      "visual_description": "Displaying Stripe's real-time analytics and reporting dashboard for revenue tracking.",
+      "on_screen_text": "SHOWS IN PAID FROM COMPLIANCE STUFF",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:32",
+      "end_mmss": "00:45",
+      "visual_description": "The speaker returns on camera advising viewers to avoid juggling multiple payment tools and recommends Stripe.",
+      "on_screen_text": "CHASING JUST RECEIVED THEM 12 COUNTRIES SIMPLE WORKFLOW EACH STILL MULTIPLE PAYMENT TOOLS MAKING IT HARDER NEEDS",
+      "is_product_demo": false
+    }
+  ],
+  "product_demo_timing": "00:06-00:32",
+  "spoken_transcript": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:06",
+      "text": "I was testing countless payment systems for my consulting business and I finally found something that actually changed how I work."
+    },
+    {
+      "start_mmss": "00:06",
+      "end_mmss": "00:13",
+      "text": "I use Stripe's payment links and it literally takes like 30 seconds. Simply create a link, send it to the client and get paid instantly."
+    },
+    {
+      "start_mmss": "00:13",
+      "end_mmss": "00:20",
+      "text": "But here's the hidden feature I discovered: you can embed these payment links anywhere, your website, email signature or even social media bios."
+    },
+    {
+      "start_mmss": "00:20",
+      "end_mmss": "00:26",
+      "text": "Clients can pay with whatever method they prefer, cards, wallets or even local payment methods."
+    },
+    {
+      "start_mmss": "00:26",
+      "end_mmss": "00:32",
+      "text": "The dashboard shows everything in real time: who paid, when, from where. All the compliance and security stuff already built in."
+    },
+    {
+      "start_mmss": "00:32",
+      "end_mmss": "00:45",
+      "text": "I went from chasing payments to just receiving them. Last quarter I processed payments from 12 different countries. Same simple workflow for each one. If you're still juggling multiple payment tools, you're making it harder than it needs to be. Check out Stripe."
+    }
+  ],
+  "spoken_only_ctas_or_offers": [
+    "Check out Stripe"
+  ],
+  "spoken_language": "en-US",
+  "text_language": "en",
+  "transcript_clear": true,
+  "media_path": "media/stripe/share-a-payment-link-1683921193299585.mp4"
+}

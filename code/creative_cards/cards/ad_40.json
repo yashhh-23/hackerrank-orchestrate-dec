@@ -1,0 +1,17 @@
+{
+  "ad_id": "ad_40",
+  "media_type": "image",
+  "summary": "An Apple advertisement featuring the new iPhone model viewed from both the front and back against a clean, white background.",
+  "layout": "Centered product presentation showing the back and front of the device simultaneously.",
+  "on_screen_text": [],
+  "cta_visible": null,
+  "product_visibility": "The featured smartphone is prominently displayed in a sleek, light gray finish showing multiple camera lenses on the back and the display screen on the right.",
+  "text_language": "en",
+  "spoken_language": null,
+  "visual_details": [
+    "Apple iPhone back design with triple camera setup",
+    "Front screen displaying abstract white curved background",
+    "Apple logo on the back of the device"
+  ],
+  "media_path": "media/apple/iphone-trade-in-1446205074020714.jpg"
+}

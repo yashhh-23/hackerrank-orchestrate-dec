@@ -1,0 +1,22 @@
+{
+  "ad_id": "ad_80",
+  "media_type": "image",
+  "summary": "An outdoor marketing image for the Renault Kangoo E-Tech Electric van, parked on a street between colorful buildings.",
+  "layout": "Centered shot of a white van on the right side of the frame with bold branding text in the upper-left and the Renault logo in the lower-right.",
+  "on_screen_text": [
+    "RENAULT KANGOO",
+    "E-TECH ELECTRIC"
+  ],
+  "cta_visible": null,
+  "product_visibility": "The white Renault Kangoo E-Tech Electric van is prominently displayed diagonally across the center of the frame.",
+  "text_language": "en",
+  "spoken_language": null,
+  "visual_details": [
+    "White electric van",
+    "Renault diamond logo",
+    "Blue brick building",
+    "Green wall background",
+    "Sunny outdoor lighting with cast shadows"
+  ],
+  "media_path": "media/renault/kangoo-electric-test-drive-958576530566999.jpg"
+}

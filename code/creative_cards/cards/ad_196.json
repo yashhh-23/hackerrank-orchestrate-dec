@@ -1,0 +1,59 @@
+{
+  "ad_id": "ad_196",
+  "media_type": "video",
+  "summary": "This is an AT&T commercial advertising unlimited phone plans starting at $25 per month for four lines, showing multiple people holding colorful smartphones.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "visual_description": "AT&T logo appears on a bright blue background.",
+      "on_screen_text": "AT&T",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:03",
+      "end_mmss": "00:05",
+      "visual_description": "Text saying 'Same phones. New plan.' appears with multiple colorful smartphones held up.",
+      "on_screen_text": "Same phones. New plan.",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:05",
+      "end_mmss": "00:11",
+      "visual_description": "AT&T promotional offer screen showing '$25 mo per line for 4 lines' with hands holding phones at the bottom.",
+      "on_screen_text": "AT&T Learn how to get AT&T unlimited starting at $25 mo per line for 4 lines AT&T may temporarily slow data speeds if the network is busy. Taxes & fees extra. Terms & rest's apply",
+      "is_product_demo": true
+    }
+  ],
+  "product_demo_timing": "00:03-00:11",
+  "spoken_transcript": [],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "English",
+  "text_language": "en-US",
+  "transcript_clear": true,
+  "media_path": "media/att/bring-your-phone-video-1001434886017838.mp4",
+  "whisper_fallback": {
+    "text": " Thank you.",
+    "language": "English",
+    "segments": [
+      {
+        "id": 0,
+        "seek": 0,
+        "start": 0,
+        "end": 12,
+        "text": " Thank you.",
+        "tokens": [
+          50365,
+          1044,
+          291,
+          13,
+          50965
+        ],
+        "temperature": 0,
+        "avg_logprob": -1.0396427,
+        "compression_ratio": 0.57894737,
+        "no_speech_prob": 0
+      }
+    ]
+  }
+}

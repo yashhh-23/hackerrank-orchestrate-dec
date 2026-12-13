@@ -1,0 +1,90 @@
+{
+  "ad_id": "ad_43",
+  "media_type": "video",
+  "summary": "Samsung advertisement showing a therapy-style setting where two men discuss group chat bubbles, transitioning to showcase the new Galaxy Z Fold8 with RCS messaging.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "visual_description": "A woman therapist listening to two men sitting on a blue couch in a living room setting.",
+      "on_screen_text": "SAMSUNG presents",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:03",
+      "end_mmss": "00:05",
+      "visual_description": "The therapist talking to the men about green bubble anxiety.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:05",
+      "end_mmss": "00:11",
+      "visual_description": "The man holding a smartphone, discussing photos, videos, and emoji reactions.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:11",
+      "end_mmss": "00:14",
+      "visual_description": "Product shot of the all-new Galaxy Z Fold8 Ultra and Fold8 in black and white.",
+      "on_screen_text": "The all-new Galaxy Z Fold8 Ultra | Fold8 with RCS Messaging",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:14",
+      "end_mmss": "00:15",
+      "visual_description": "Samsung logo on a black background.",
+      "on_screen_text": "SAMSUNG",
+      "is_product_demo": false
+    }
+  ],
+  "product_demo_timing": "00:11-00:14",
+  "spoken_transcript": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:01",
+      "text": "What's holding you back?"
+    },
+    {
+      "start_mmss": "00:01",
+      "end_mmss": "00:03",
+      "text": "He's worried about being the green bubble guy."
+    },
+    {
+      "start_mmss": "00:03",
+      "end_mmss": "00:05",
+      "text": "No need to shame the green bubbles anymore."
+    },
+    {
+      "start_mmss": "00:05",
+      "end_mmss": "00:07",
+      "text": "Photos and videos, they're clear."
+    },
+    {
+      "start_mmss": "00:07",
+      "end_mmss": "00:10",
+      "text": "Emoji reactions, the three little dots at the bottom of my text."
+    },
+    {
+      "start_mmss": "00:10",
+      "end_mmss": "00:11",
+      "text": "Dot, dot, dot."
+    },
+    {
+      "start_mmss": "00:11",
+      "end_mmss": "00:12",
+      "text": "Welcome to the team, buddy."
+    },
+    {
+      "start_mmss": "00:12",
+      "end_mmss": "00:14",
+      "text": "Upgrade to a better phone, keep the group chats."
+    }
+  ],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "en-US",
+  "text_language": "en",
+  "transcript_clear": true,
+  "media_path": "media/samsung/fold8-keep-group-chats-1127073049896464.mp4"
+}

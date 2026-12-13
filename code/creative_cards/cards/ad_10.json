@@ -1,0 +1,23 @@
+{
+  "ad_id": "ad_10",
+  "media_type": "image",
+  "summary": "Promotional image ad featuring a Garmin fēnix smartwatch on a yellow tag backdrop, with holiday-themed ornaments and a savings amount of $250.",
+  "layout": "Centered product on a yellow tag against a blue patterned background, with promotional text at the top and hanging holiday ornaments in the upper right.",
+  "on_screen_text": [
+    "Save $250",
+    "FÉNIX",
+    "10 10"
+  ],
+  "cta_visible": null,
+  "product_visibility": "Garmin fēnix smartwatch clearly displayed in the center, angled towards the viewer on a yellow tag graphic.",
+  "text_language": "en",
+  "spoken_language": null,
+  "visual_details": [
+    "Garmin fēnix smartwatch",
+    "Yellow sale tag background",
+    "Blue background with holiday line art",
+    "Hanging yellow holiday ornaments",
+    "Save $250 text"
+  ],
+  "media_path": "media/best-buy/garmin-holiday-smartwatch-gift-2496253980905304.jpg"
+}

@@ -1,0 +1,93 @@
+{
+  "ad_id": "ad_51",
+  "media_type": "video",
+  "summary": "This Calico Critters holiday-themed commercial showcases the Red Roof Country Home Gift Set with various animal figures celebrating Christmas, exchanging gifts, and playing music.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "visual_description": "A dollhouse with a red roof is shown on a table in a cozy room setting.",
+      "on_screen_text": "Calico Critters",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:03",
+      "end_mmss": "00:05",
+      "visual_description": "The dollhouse opens up to reveal furnished interior rooms with miniature animal figures.",
+      "on_screen_text": "",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:05",
+      "end_mmss": "00:08",
+      "visual_description": "A young girl plays with the open dollhouse and miniature animal toys on a table.",
+      "on_screen_text": "Each set sold separately.",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:08",
+      "end_mmss": "00:11",
+      "visual_description": "A hand turns on a light switch inside the dollhouse, illuminating a wall lamp.",
+      "on_screen_text": "Batteries not included.",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:11",
+      "end_mmss": "00:15",
+      "visual_description": "Calico Critter animal figures hold wrapped gifts in front of a miniature Christmas tree.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:15",
+      "end_mmss": "00:18",
+      "visual_description": "A miniature figure plays the piano while other figures gather around.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:18",
+      "end_mmss": "00:23",
+      "visual_description": "A group of Calico Critter figures stand together happily by the Christmas tree inside the open dollhouse.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:23",
+      "end_mmss": "00:26",
+      "visual_description": "Two rabbit figures look out a miniature window at a starry night sky.",
+      "on_screen_text": "Dramatization used for advertising purpose.",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:26",
+      "end_mmss": "00:30",
+      "visual_description": "A young girl holds up a rabbit figure, followed by an image of the toy set's packaging box.",
+      "on_screen_text": "Red Roof Country Home Gift Set - Secret Attic Playroom",
+      "is_product_demo": false
+    }
+  ],
+  "product_demo_timing": "00:00-00:08",
+  "spoken_transcript": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:05",
+      "text": "Calico Critters, come and see. It's holiday time, everyone is full of joy, waiting for the party to begin."
+    },
+    {
+      "start_mmss": "00:05",
+      "end_mmss": "00:11",
+      "text": "Families and friends are arriving, singing and dancing, happy moments in love."
+    },
+    {
+      "start_mmss": "00:11",
+      "end_mmss": "00:26",
+      "text": "It's a magical night, sharing laughter, warmth, and heartfelt moments together. Best wishes from Red Roof Country Home."
+    }
+  ],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "en-US",
+  "text_language": "en-US",
+  "transcript_clear": true,
+  "media_path": "media/barnes-and-noble/calico-critters-country-home-1589523562945412.mp4"
+}

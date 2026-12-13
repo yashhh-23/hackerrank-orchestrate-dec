@@ -1,0 +1,24 @@
+{
+  "ad_id": "ad_20",
+  "media_type": "image",
+  "summary": "A festive Lindt Christmas tree decorated with ornaments and a red ribbon surrounded by wrapped presents.",
+  "layout": "Centered Christmas tree with bold golden Lindt branding and typography over a rich red background.",
+  "on_screen_text": [
+    "Lindt",
+    "Chocolate Gifts",
+    "Delivered",
+    "to your Door"
+  ],
+  "cta_visible": null,
+  "product_visibility": "The product is implicitly featured via the wrapped gift boxes and brand logo.",
+  "text_language": "en",
+  "spoken_language": null,
+  "visual_details": [
+    "Christmas tree with gold star",
+    "Gold and red wrapped gift boxes",
+    "Red draped curtains in the background",
+    "Gold Lindt logo",
+    "Garland decoration on the right"
+  ],
+  "media_path": "media/lindt/christmas-gifts-delivered-1155160400293009.jpg"
+}

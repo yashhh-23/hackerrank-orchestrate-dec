@@ -1,0 +1,55 @@
+{
+  "ad_id": "ad_130",
+  "media_type": "video",
+  "summary": "A dynamic subway-themed ad showcasing people enjoying Hershey's Creme Bars, highlighting Salted Caramel and Affogato flavors.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "visual_description": "A blonde woman in a subway car eats a piece of a Hershey's creme bar.",
+      "on_screen_text": "",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:03",
+      "end_mmss": "00:06",
+      "visual_description": "Passengers dancing and posing inside the moving subway train.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:06",
+      "end_mmss": "00:08",
+      "visual_description": "A man holding a Hershey's bar on the subway makes a gesture.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:08",
+      "end_mmss": "00:11",
+      "visual_description": "A woman with long dark hair poses on a subway platform.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:11",
+      "end_mmss": "00:14",
+      "visual_description": "Two hands hold up the new Hershey's Salted Caramel and Affogato Creme Bars.",
+      "on_screen_text": "NEW HERSHEY'S CREME BARS",
+      "is_product_demo": true
+    }
+  ],
+  "product_demo_timing": "00:00-00:03",
+  "spoken_transcript": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:14",
+      "text": "Salted Caramel or Affogato? Take your pick. New HERSHEY'S Creme Bars, available now."
+    }
+  ],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "en-US",
+  "text_language": "en-US",
+  "transcript_clear": true,
+  "media_path": "media/hersheys/creme-bars-15s-1419606686685883.mp4"
+}

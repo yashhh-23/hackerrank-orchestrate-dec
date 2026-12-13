@@ -1,0 +1,19 @@
+{
+  "ad_id": "ad_47",
+  "media_type": "image",
+  "summary": "An aisle in a modern data center featuring high-performance NVIDIA server racks and raised flooring.",
+  "layout": "Perspective view looking down an organized data center aisle lined with server racks and ceiling lighting.",
+  "on_screen_text": [],
+  "cta_visible": null,
+  "product_visibility": "prominent",
+  "text_language": "en",
+  "spoken_language": null,
+  "visual_details": [
+    "server racks",
+    "data center aisle",
+    "raised floor tiles",
+    "overhead lighting",
+    "NVIDIA hardware"
+  ],
+  "media_path": "media/nvidia/ai-factory-roi-1124811817134233.jpg"
+}

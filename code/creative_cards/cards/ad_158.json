@@ -1,0 +1,23 @@
+{
+  "ad_id": "ad_158",
+  "media_type": "image",
+  "summary": "A woman with braided hair works with an NVIDIA server rack in a data center environment.",
+  "layout": "A profile view of a woman interacting with large server equipment, focusing on her hands opening a rack unit.",
+  "on_center_text": [
+    "NVIDIA"
+  ],
+  "on_screen_text": [
+    "NVIDIA"
+  ],
+  "cta_visible": null,
+  "product_visibility": "NVIDIA hardware server racks are prominently featured on the right side.",
+  "text_language": "en",
+  "spoken_language": null,
+  "visual_details": [
+    "woman with long braided hair",
+    "black long-sleeve shirt",
+    "server racks",
+    "NVIDIA logo visible on the hardware unit handle"
+  ],
+  "media_path": "media/nvidia/ai-factory-build-1713723466935127.jpg"
+}

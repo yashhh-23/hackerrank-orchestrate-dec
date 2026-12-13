@@ -1,0 +1,21 @@
+{
+  "ad_id": "ad_131",
+  "media_type": "image",
+  "summary": "An ad featuring a man lounging unusually in an ergonomic green chair with a laptop, highlighting the LinkedIn logo and clever copywriting about cutting expenses.",
+  "layout": "Vertical composition with a prominent man in a green chair on the right side and large text on the left overlaying the furniture.",
+  "on_screen_text": [
+    "Cut the",
+    "bull$pend.",
+    "Linked in"
+  ],
+  "cta_visible": null,
+  "product_visibility": "The LinkedIn brand logo is clearly visible at the bottom left.",
+  "text_language": "en",
+  "spoken_language": null,
+  "visual_details": [
+    "man reclining upside down in a curved green chair",
+    "using a laptop",
+    "LinkedIn logo"
+  ],
+  "media_path": "media/linkedin/designed-to-work-1117316390974202.jpg"
+}

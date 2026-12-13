@@ -1,0 +1,20 @@
+{
+  "ad_id": "ad_79",
+  "media_type": "image",
+  "summary": "An advertisement for the white Renault Kangoo Van featuring the vehicle on a gradient gray background.",
+  "layout": "The white Renault Kangoo Van is positioned centrally in the upper half of the frame against a gray studio background, with product title text at the top-left and the Renault logo at the bottom-right.",
+  "on_screen_text": [
+    "RENAULT KANGOO VAN",
+    "KANGOO VAN"
+  ],
+  "cta_visible": null,
+  "product_visibility": "Featured centrally as a high-quality studio shot of the white van.",
+  "text_language": "English",
+  "spoken_language": null,
+  "visual_details": [
+    "White Renault Kangoo Van",
+    "Renault diamond logo",
+    "Studio lighting with floor shadow"
+  ],
+  "media_path": "media/renault/discover-kangoo-28046608111677272.jpg"
+}

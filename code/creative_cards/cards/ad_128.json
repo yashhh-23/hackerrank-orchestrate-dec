@@ -1,0 +1,27 @@
+{
+  "ad_id": "ad_128",
+  "media_type": "video",
+  "summary": "A person holds up new Hershey's creme bars while dancing women appear on a subway train.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "visual_description": "A person displays Hershey's Salted Caramel Creme and Affogato Creme bars on a subway train, followed by women dancing.",
+      "on_screen_text": "HERSHEY'S Salted Caramel Creme\nHERSHEY'S Affogato",
+      "is_product_demo": true
+    }
+  ],
+  "product_demo_timing": "00:00-00:03",
+  "spoken_transcript": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "text": "new Hershey's Salted Caramel and Affogato creme bars"
+    }
+  ],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "en-US",
+  "text_language": "en-US",
+  "transcript_clear": true,
+  "media_path": "media/hersheys/creme-bars-6s-1071196952278470.mp4"
+}

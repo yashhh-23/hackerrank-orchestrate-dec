@@ -1,0 +1,48 @@
+{
+  "ad_id": "ad_203",
+  "media_type": "video",
+  "summary": "This video ad for GitHub Copilot showcases the ability to automate repetitive tasks like generating release notes using the GitHub Copilot app.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "visual_description": "A close-up of the GitHub Copilot app interface showing the 'New automation' button being clicked.",
+      "on_screen_text": "GITHUB COPILOT APP\nPut repetitive work on auto-repeat.\nNew automation",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:03",
+      "end_mmss": "00:06",
+      "visual_description": "The automation creation modal appears, allowing the user to set a name, trigger frequency, time, and prompt.",
+      "on_screen_text": "New automation\nName\nChangelog Draft\nTrigger\nWeekly\nTime of day\n10:00 AM\nDay of week\nFriday\nRun in the cloud\nPrompt\nSummarize key merged PRs this week into a release-note draft.",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:06",
+      "end_mmss": "00:09",
+      "visual_description": "The automation session view displays the generated changelog draft with AI-processed pull request summaries.",
+      "on_screen_text": "Automations / Changelog draft\nOpen as session\nRun automation\nSummarize key merged PRs this week into a release-note draft.\nI'll review PRs merged since Monday and distill the user-facing, high-impact changes into a concise release-note draft.",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:09",
+      "end_mmss": "00:11",
+      "visual_description": "The final formatted release notes document is displayed, highlighting changes and updates with categorized PR links.",
+      "on_screen_text": "Release notes draft - August 17-21, 2026\nHighlights\nMore capable pull request workflows",
+      "is_product_demo": true
+    }
+  ],
+  "product_demo_timing": "00:00-00:11",
+  "spoken_transcript": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:11",
+      "text": "Run the assigned GitHub Copilot release-notes workflow and verify the result in your practice organization."
+    }
+  ],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "en-US",
+  "text_language": "en-US",
+  "transcript_clear": true,
+  "media_path": "media/github/automate-release-notes-1123269653856922.mp4"
+}

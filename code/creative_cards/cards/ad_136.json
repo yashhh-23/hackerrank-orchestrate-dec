@@ -1,0 +1,70 @@
+{
+  "ad_id": "ad_136",
+  "media_type": "video",
+  "summary": "A developer discusses how Cursor allows multiple agents to work on a single prompt and return working prototypes.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:04",
+      "visual_description": "A man sitting at a desk with a laptop in front of a blackboard and framed pictures.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:04",
+      "end_mmss": "00:10",
+      "visual_description": "Close-up shot of the man talking directly to the camera.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:10",
+      "end_mmss": "00:15",
+      "visual_description": "The man talking in front of his laptop again.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:15",
+      "end_mmss": "00:23",
+      "visual_description": "Close-up of the man speaking and gesturing.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:23",
+      "end_mmss": "00:26",
+      "visual_description": "Cursor logo displayed on a white background.",
+      "on_screen_text": "CURSOR",
+      "is_product_demo": true
+    }
+  ],
+  "product_demo_timing": "00:23-00:26",
+  "spoken_transcript": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:04",
+      "text": "one of the really cool things uh that that we've found and use a lot internally"
+    },
+    {
+      "start_mmss": "00:04",
+      "end_mmss": "00:10",
+      "text": "having multiple agents run on a single prompt. Where before,"
+    },
+    {
+      "start_mmss": "00:10",
+      "end_mmss": "00:15",
+      "text": "if you have a bunch of agents go work on a single prompt, they'd come back with, you know, four times the code."
+    },
+    {
+      "start_mmss": "00:15",
+      "end_mmss": "00:22",
+      "text": "Now, they can come back with uh working prototypes and demos of their work."
+    }
+  ],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "en-US",
+  "text_language": "en-US",
+  "transcript_clear": true,
+  "media_path": "media/cursor/demo-first-review-1533986461599660.mp4"
+}

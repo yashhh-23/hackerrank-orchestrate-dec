@@ -1,0 +1,26 @@
+{
+  "ad_id": "ad_210",
+  "media_type": "image",
+  "summary": "Postman advertisement promoting a guide titled 'Platform Engineering for Financial Services: From API Sprawl to Governed by Default'.",
+  "layout": "Headline and descriptive text on the left with an orange 'Read the guide' CTA button, and a product mockup of the guide cover on the right against a peach gradient background.",
+  "on_screen_text": [
+    "POSTMAN",
+    "A faster way to tame API sprawl.",
+    "Platform engineering tips for a growing API footprint.",
+    "Read the guide",
+    "POSTMAN",
+    "Platform Engineering for Financial Services:",
+    "From API Sprawl to Governed by Default"
+  ],
+  "cta_visible": "Read the guide",
+  "product_visibility": "The guide cover is prominently featured on the right side of the image as a book mockup containing illustrated graphics relating to banking, APIs, and security.",
+  "text_language": "en",
+  "spoken_language": null,
+  "visual_details": [
+    "Postman logo in top left",
+    "Peach to white gradient background",
+    "Orange rectangular CTA button with rounded corners",
+    "Book cover graphic featuring UI mockups of banking and API management interfaces"
+  ],
+  "media_path": "media/postman/api-platform-finserv-guide-4126846444292440.jpg"
+}

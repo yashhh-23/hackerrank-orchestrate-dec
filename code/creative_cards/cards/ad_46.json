@@ -1,0 +1,20 @@
+{
+  "ad_id": "ad_46",
+  "media_type": "image",
+  "summary": "A woman with long braided hair and a black top interacts with the textured faceplate of an NVIDIA server rack.",
+  "layout": "Medium shot profile view of a woman handling a gold-textured NVIDIA server enclosure in a server room.",
+  "on_screen_text": [
+    "NVIDIA"
+  ],
+  "cta_visible": null,
+  "product_visibility": "Featured prominently as stacked NVIDIA server hardware units with textured gold panels and vertical black branding strips.",
+  "text_language": "en",
+  "spoken_language": null,
+  "visual_details": [
+    "NVIDIA server racks",
+    "black server cabinets in the background",
+    "textured gold server faceplates",
+    "woman wearing a black long-sleeve top and headband"
+  ],
+  "media_path": "media/nvidia/ai-factory-build-1713723466935127.jpg"
+}

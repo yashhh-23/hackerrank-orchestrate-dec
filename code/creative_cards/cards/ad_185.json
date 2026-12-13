@@ -1,0 +1,84 @@
+{
+  "ad_id": "ad_185",
+  "media_type": "video",
+  "summary": "A developer discusses how AI agents can run multiple programming tasks and demos across models simultaneously.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "visual_description": "A man sitting at a wooden table in front of a whiteboard and framed picture, talking to someone off-camera.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:03",
+      "end_mmss": "00:06",
+      "visual_description": "Close up of another man gesturing with his hands while speaking.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:06",
+      "end_mmss": "00:09",
+      "visual_description": "The man typing on a laptop computer.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:09",
+      "end_mmss": "00:13",
+      "visual_description": "Close up of the man speaking passionately.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:13",
+      "end_mmss": "00:17",
+      "visual_description": "The man working on his laptop.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:17",
+      "end_mmss": "00:24",
+      "visual_description": "Close up of the man talking and explaining concepts.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:24",
+      "end_mmss": "00:27",
+      "visual_description": "Cursor brand logo appears on a white screen.",
+      "on_screen_text": "CURSOR",
+      "is_product_demo": false
+    }
+  ],
+  "product_demo_timing": null,
+  "spoken_transcript": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "text": "So agents can now use a computer. Uh what changes?"
+    },
+    {
+      "start_mmss": "00:03",
+      "end_mmss": "00:10",
+      "text": "You do a lot of uh firing tasks off. So instead of planning uh the work that you're going to do in sort of smaller chunks,"
+    },
+    {
+      "start_mmss": "00:10",
+      "end_mmss": "00:17",
+      "text": "you can just do more and you can fire these tasks off and we'll have like four of these running. We'll split it across different models,"
+    },
+    {
+      "start_mmss": "00:17",
+      "end_mmss": "00:24",
+      "text": "and when they come back, they're coming back with a demo. So you can actually quickly scan through that those demos and see which one got the closest to the idea that you had in your head."
+    }
+  ],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "en-US",
+  "text_language": "en-US",
+  "transcript_clear": true,
+  "media_path": "media/cursor/review-agent-work-faster-1594766782215046.mp4"
+}

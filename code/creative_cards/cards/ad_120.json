@@ -1,0 +1,121 @@
+{
+  "ad_id": "ad_120",
+  "media_type": "video",
+  "summary": "Two sisters go on a 5K run in Salt Lake City while using JBL Soundgear Clips to listen to music and stay connected with their surroundings.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:04",
+      "visual_description": "A woman running down a suburban street wearing athletic gear and a hydration vest.",
+      "on_screen_text": "Signed up for a 5K with my runner sister... accidentally joined training camp",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:04",
+      "end_mmss": "00:12",
+      "visual_description": "Two sisters standing in a hotel room talking and getting ready.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:12",
+      "end_mmss": "00:16",
+      "visual_description": "The woman adjusting her hydration vest and putting on sunglasses.",
+      "on_screen_text": "...her two seconds later",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:16",
+      "end_mmss": "00:23",
+      "visual_description": "The sisters inside interacting and showing their JBL headphones.",
+      "on_screen_text": "",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:23",
+      "end_mmss": "00:25",
+      "visual_description": "A DJ mixing music at an outdoor event under a banner reading JBL.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:25",
+      "end_mmss": "00:31",
+      "visual_description": "The sisters running together outdoors with a crowd of other runners.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:31",
+      "end_mmss": "00:46",
+      "visual_description": "Montage of the sisters running, high-fiving, and enjoying the post-race event.",
+      "on_screen_text": "",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:46",
+      "end_mmss": "00:53",
+      "visual_description": "The sisters at the JBL activation booth making custom keychains.",
+      "on_screen_text": "",
+      "is_product_demo": true
+    }
+  ],
+  "product_demo_timing": "00:16-00:23",
+  "spoken_transcript": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:04",
+      "text": "wasting a lot of energy going like this. Tighten your core, shoulders back, keep your arms close to you."
+    },
+    {
+      "start_mmss": "00:04",
+      "end_mmss": "00:11",
+      "text": "Did y'all say we're in Salt Lake City? We're about to do a 5K. I brought my sister. She's queen of running."
+    },
+    {
+      "start_mmss": "00:11",
+      "end_mmss": "00:16",
+      "text": "I don't know about queen of running. You're joking."
+    },
+    {
+      "start_mmss": "00:16",
+      "end_mmss": "00:19",
+      "text": "Pray for us. Actually, pray for her. She's the only one that needs your prayers right now."
+    },
+    {
+      "start_mmss": "00:19",
+      "end_mmss": "00:23",
+      "text": "Okay, SAS, I made sure to bring my JBL Soundgear Clips because I want to be able to yap, sing."
+    },
+    {
+      "start_mmss": "00:23",
+      "end_mmss": "00:26",
+      "text": "We live hours away from each other now, so it's so important to me that we still get to like hang out."
+    },
+    {
+      "start_mmss": "00:26",
+      "end_mmss": "00:31",
+      "text": "Oh my gosh, the altitude was making it so hard, but we push through and I love the open sound technology that they have on these."
+    },
+    {
+      "start_mmss": "00:31",
+      "end_mmss": "00:36",
+      "text": "And just that I can listen to my music, but hear everything around me, because my favorite thing about running clubs is just the energy."
+    },
+    {
+      "start_mmss": "00:36",
+      "end_mmss": "00:43",
+      "text": "Everyone's rooting each other on. My favorite thing about having a big sister is just she pushes me to always try my best and just to have fun at the end of the day."
+    },
+    {
+      "start_mmss": "00:43",
+      "end_mmss": "00:53",
+      "text": "So thanks, mom, for a built-in bestie. We stop by the JBL activation at the end and made these cute little keychains. Oh, wow, we had so much freaking fun."
+    }
+  ],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "en-US",
+  "text_language": "en-US",
+  "transcript_clear": true,
+  "media_path": "media/jbl/soundgear-sisters-training-1022795287549995.mp4"
+}

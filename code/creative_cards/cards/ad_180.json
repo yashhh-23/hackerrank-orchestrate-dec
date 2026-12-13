@@ -1,0 +1,71 @@
+{
+  "ad_id": "ad_180",
+  "media_type": "video",
+  "summary": "This Lovable ad demonstrates how to easily create a shared shift schedule for a team using text prompts.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:02",
+      "visual_description": "A group chat notification asking about shifting swaps on a dark background.",
+      "on_screen_text": "Still sorting shifts in the group chat?",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:02",
+      "end_mmss": "00:05",
+      "visual_description": "User typing a prompt to create a shared shift schedule.",
+      "on_screen_text": "Create a shared shift schedule with attendance and leave",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:05",
+      "end_mmss": "00:09",
+      "visual_description": "An interactive schedule dashboard showing team shifts, attendance, and time-off requests.",
+      "on_screen_text": "Damson & Rye Shifts This week Thu 12 Today Fri 13 Sat 14 Sun 15 Crew Maya Chen Leo Ramos Sam Whitfield Priya Nair",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:09",
+      "end_mmss": "00:11",
+      "visual_description": "Overview of the team schedule interface.",
+      "on_screen_text": "One schedule the whole team can see",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:11",
+      "end_mmss": "00:14",
+      "visual_description": "Lovable brand logo and closing tag on black background.",
+      "on_screen_text": "Build what you need with Lovable",
+      "is_product_demo": false
+    }
+  ],
+  "product_demo_timing": "00:02-00:11",
+  "spoken_transcript": [],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "English",
+  "text_language": "en-US",
+  "transcript_clear": true,
+  "media_path": "media/lovable/tools-that-fit-15s-2671352843267916.mp4",
+  "whisper_fallback": {
+    "text": " Music",
+    "language": "English",
+    "segments": [
+      {
+        "id": 0,
+        "seek": 0,
+        "start": 0,
+        "end": 2,
+        "text": " Music",
+        "tokens": [
+          50365,
+          7609,
+          50465
+        ],
+        "temperature": 0,
+        "avg_logprob": -1.5266777,
+        "compression_ratio": 0.42857143,
+        "no_speech_prob": 0
+      }
+    ]
+  }
+}

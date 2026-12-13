@@ -1,0 +1,26 @@
+{
+  "ad_id": "ad_152",
+  "media_type": "image",
+  "summary": "An AT&T advertisement showcasing an unlimited plan starting at $25 per month per line for four lines, featuring four hands holding different colorful smartphones.",
+  "layout": "Vertical blue background with AT&T logo and promotional text centered near the top, and four hands holding different colored smartphones clustered in the lower half.",
+  "on_screen_text": [
+    "AT&T",
+    "Learn how to get",
+    "AT&T unlimited starting at",
+    "$25 mo per line",
+    "for 4 lines",
+    "AT&T may temporarily slow data speeds if the network is busy.",
+    "Taxes & fees extra. Terms & rest's apply."
+  ],
+  "cta_visible": null,
+  "product_visibility": "Four colorful smartphones (lime green, white, teal, and orange) are prominently held by four individuals, showcasing diverse device options.",
+  "text_language": "en",
+  "spoken_language": null,
+  "visual_details": [
+    "AT&T logo",
+    "Pricing offer of $25/mo per line for 4 lines",
+    "Four colorful smartphones being held by hands",
+    "Blue background theme"
+  ],
+  "media_path": "media/att/bring-your-phone-still-1448495016928983.jpg"
+}

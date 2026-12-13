@@ -1,0 +1,25 @@
+{
+  "ad_id": "ad_27",
+  "media_type": "image",
+  "summary": "Postman marketing image ad for an API Platform Engineering guide, aimed at helping organizations tame API sprawl.",
+  "layout": "Left-aligned headline and description with an orange CTA button, accompanied by a 3D-styled guide mockup on the right side against a soft peach gradient background.",
+  "on_screen_text": [
+    "POSTMAN",
+    "A faster way to tame API sprawl.",
+    "Platform engineering tips for a growing API footprint.",
+    "Read the guide",
+    "API Platform Engineering:",
+    "From API Sprawl to Governed by Default"
+  ],
+  "cta_visible": "Read the guide",
+  "product_visibility": "Featured as a digital e-book/guide cover featuring illustrations related to API platform engineering and governance.",
+  "text_language": "en",
+  "spoken_language": null,
+  "visual_details": [
+    "Postman logo in top left",
+    "Gradient peach-to-white background",
+    "Orange rectangular CTA button",
+    "Illustrated book/guide cover featuring bank, hexagon hub, and currency icons"
+  ],
+  "media_path": "media/postman/api-platform-guide-908447204974668.jpg"
+}

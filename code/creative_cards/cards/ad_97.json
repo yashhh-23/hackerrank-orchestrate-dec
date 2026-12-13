@@ -1,0 +1,20 @@
+{
+  "ad_id": "ad_97",
+  "media_type": "image",
+  "summary": "A retro-themed PUMA fashion advertisement featuring two models in a room decorated with vintage posters, a boombox, and a cart.",
+  "layout": "The image features two models standing and sitting in a vintage-styled room, with the PUMA logo prominently displayed in the top left corner.",
+  "on_screen_text": [],
+  "cta_visible": null,
+  "product_visibility": "The models are wearing PUMA branded clothing and sneakers, showcasing the brand's apparel line.",
+  "text_language": "en",
+  "spoken_language": null,
+  "visual_details": [
+    "PUMA logo",
+    "Retro room setting",
+    "Boombox",
+    "Vintage posters",
+    "Fashion apparel",
+    "Sneakers"
+  ],
+  "media_path": "media/puma/app-early-access-1829335934289583.jpg"
+}

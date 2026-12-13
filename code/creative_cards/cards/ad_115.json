@@ -1,0 +1,125 @@
+{
+  "ad_id": "ad_115",
+  "media_type": "video",
+  "summary": "A creator demonstrates how to build an AI booking assistant for a salon using Lovable.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:04",
+      "visual_description": "A man talking directly to the camera in a room with a painting and shelf.",
+      "on_screen_text": "if you run a salon half of your clients book appointments after you've closed.",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:04",
+      "end_mmss": "00:07",
+      "visual_description": "The man talking to the camera.",
+      "on_screen_text": "and by morning they've already booked somewhere else.",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:07",
+      "end_mmss": "00:08",
+      "visual_description": "A laptop screen showing the Lovable platform with a chat interface.",
+      "on_screen_text": "So I built this on Lovable.",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:08",
+      "end_mmss": "00:14",
+      "visual_description": "A laptop screen showing prompt input for building a salon booking assistant.",
+      "on_screen_text": "I asked it to build a booking assistant",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:14",
+      "end_mmss": "00:17",
+      "visual_description": "A laptop showing the salon website interface.",
+      "on_screen_text": "And I didn't set anything up for the AI part, I just asked for it.",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:17",
+      "end_mmss": "00:22",
+      "visual_description": "The man holding a red smartphone.",
+      "on_screen_text": "Now I'll be the customer.",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:22",
+      "end_mmss": "00:28",
+      "visual_description": "A laptop showing the AI booking assistant chat and deposit link.",
+      "on_screen_text": "It clearly understood my voice note, answered with prices, and found a slot and sent a deposit link.",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:28",
+      "end_mmss": "00:30",
+      "visual_description": "A laptop displaying a calendar appointment slot.",
+      "on_screen_text": "And I just wake up to the booking.",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:30",
+      "end_mmss": "00:34",
+      "visual_description": "The man holding a smartphone and pointing down.",
+      "on_screen_text": "Your phone should not be your receptionist build one on Lovable. The links down below.",
+      "is_product_demo": false
+    }
+  ],
+  "product_demo_timing": "00:07-00:17",
+  "spoken_transcript": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:04",
+      "text": "If you run a salon, half of your clients are trying to book appointments after you've closed."
+    },
+    {
+      "start_mmss": "00:04",
+      "end_mmss": "00:07",
+      "text": "And by morning, they've already booked somewhere else."
+    },
+    {
+      "start_mmss": "00:07",
+      "end_mmss": "00:08",
+      "text": "So I built this on Lovable."
+    },
+    {
+      "start_mmss": "00:08",
+      "end_mmss": "00:14",
+      "text": "I asked it to build a booking assistant that answers customers, checks availability, and takes deposits."
+    },
+    {
+      "start_mmss": "00:14",
+      "end_mmss": "00:17",
+      "text": "And I didn't set anything up for the AI part, I just asked for it."
+    },
+    {
+      "start_mmss": "00:17",
+      "end_mmss": "00:22",
+      "text": "Now I'll be the customer. \"Hi, how much is a balayage and do you have anything for Thursday?\""
+    },
+    {
+      "start_mmss": "00:22",
+      "end_mmss": "00:28",
+      "text": "It clearly understood my voice note, answered with prices, and found a slot and sent the deposit link."
+    },
+    {
+      "start_mmss": "00:28",
+      "end_mmss": "00:30",
+      "text": "And I just wake up to the booking."
+    },
+    {
+      "start_mmss": "00:30",
+      "end_mmss": "00:34",
+      "text": "Your phone should not be your receptionist. Build one on Lovable. The link's down below."
+    }
+  ],
+  "spoken_only_ctas_or_offers": [
+    "Build one on Lovable. The link's down below."
+  ],
+  "spoken_language": "en-US",
+  "text_language": "en-US",
+  "transcript_clear": true,
+  "media_path": "media/lovable/tools-that-fit-35s-1553684446562893.mp4"
+}

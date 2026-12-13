@@ -1,0 +1,34 @@
+{
+  "ad_id": "ad_53",
+  "media_type": "video",
+  "summary": "This Calico Critters holiday-themed commercial showcases the Red Roof Country Home playset and accessories, highlighting families and friends gathering to celebrate together.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "visual_description": "A dollhouse with a red roof sits on a wooden table with a blurred living room background, decorated with holiday snow and borders.",
+      "on_screen_text": "Calico Critters",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:03",
+      "end_mmss": "00:05",
+      "visual_description": "The dollhouse opens up to reveal multiple rooms furnished with Calico Critters figures.",
+      "on_screen_text": "",
+      "is_product_demo": true
+    }
+  ],
+  "product_demo_timing": "00:00-00:05",
+  "spoken_transcript": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "text": "Calico critters come and see it's holiday time everyone is full of joy waiting for the party to begin"
+    }
+  ],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "en-US",
+  "text_language": "en-US",
+  "transcript_clear": true,
+  "media_path": "media/barnes-and-noble/calico-critters-country-home-1589523562945412.mp4"
+}

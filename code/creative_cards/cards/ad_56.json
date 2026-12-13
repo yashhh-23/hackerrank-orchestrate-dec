@@ -1,0 +1,30 @@
+{
+  "ad_id": "ad_56",
+  "media_type": "image",
+  "summary": "Ramp ad highlighting AI spend management features with clear ownership and spend tracking metrics.",
+  "layout": "The image features Ramp's branding at the top left, bold headline text, subtitle text, and an interface mockup in the center showing spend data and metric cards.",
+  "on_screen_text": [
+    "ramp",
+    "AI costs.",
+    "Clearer ownership.",
+    "See spend by team, project or key where available.",
+    "$884K spent this week",
+    "Claude Opus 4.6",
+    "$598,400",
+    "Opus 4.6",
+    "Highest spend",
+    "984M",
+    "Total tokens consumed"
+  ],
+  "cta_visible": null,
+  "product_visibility": "The Ramp platform interface dashboard is featured centrally showing weekly spend breakdowns.",
+  "text_language": "en",
+  "spoken_language": null,
+  "visual_details": [
+    "Gradient green background",
+    "Ramp logo with checkmark icon",
+    "White UI cards showing analytics data",
+    "Blue progress bar representing spend"
+  ],
+  "media_path": "media/ramp/ai-cost-ownership-2699190287187759.jpg"
+}

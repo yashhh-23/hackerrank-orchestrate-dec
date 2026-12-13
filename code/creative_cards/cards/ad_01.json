@@ -1,0 +1,22 @@
+{
+  "ad_id": "ad_01",
+  "media_type": "image",
+  "summary": "An older woman holds a power drill with her arms crossed while a young child plays with building blocks on the floor, conveying home safety awareness.",
+  "layout": "Centered portrait of a woman standing in front of a white dresser and lamp, with a child playing on the floor in the lower left corner and bold text at the top.",
+  "on_screen_text": [
+    "Anchoring furniture",
+    "keeps homes safer"
+  ],
+  "cta_visible": null,
+  "product_visibility": "A white chest of drawers appears in the background, serving as the furniture context for safety anchoring.",
+  "text_language": "en",
+  "spoken_language": null,
+  "visual_details": [
+    "woman holding a power drill",
+    "child playing with wooden blocks",
+    "white dresser in background",
+    "table lamp",
+    "red cardigan"
+  ],
+  "media_path": "media/ikea/free-kit-family-context-1336231831609815.jpg"
+}

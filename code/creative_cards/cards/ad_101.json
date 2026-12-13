@@ -1,0 +1,26 @@
+{
+  "ad_id": "ad_101",
+  "media_type": "image",
+  "summary": "CHAGEE marketing image comparing two styles of tea'ramisu Matcha Latte: one with a matcha tea base and one with a tiramisu base with a silky cap.",
+  "layout": "Polaroid-style frame centered on a textured background, showcasing two beverage cups with handwritten-style annotations pointing to their layers and components.",
+  "on_screen_text": [
+    "CHAGEE",
+    "tea'ramisu Matcha Latte",
+    "(earthy, creamy, smooth)",
+    "tiramisu base",
+    "Matcha tea base",
+    "silky cap",
+    "tea'ramisu Matcha Latte with Cap",
+    "(layered, creamy, indulgent)"
+  ],
+  "cta_visible": null,
+  "product_visibility": "Two plastic cups with CHAGEE branding, filled with layered green matcha and creamy tiramisu mixtures, clearly displayed side by side inside the polaroid frame.",
+  "text_language": "en",
+  "spoken_language": null,
+  "visual_details": [
+    "CHAGEE logo at the top with a red circle and white face icon",
+    "Numbered labels 1 and 2 corresponding to the two product variants",
+    "Handwritten-style callout text detailing 'tiramisu base', 'Matcha tea base', and 'silky cap'"
+  ],
+  "media_path": "media/chagee/tiramisu-teas-1-1714832280077078-02.jpg"
+}

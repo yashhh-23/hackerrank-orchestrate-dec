@@ -1,0 +1,39 @@
+{
+  "ad_id": "ad_138",
+  "media_type": "video",
+  "summary": "A developer discusses how AI agents and multi-model prompting change coding workflows by enabling rapid task execution and demo review.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "visual_description": "A man in a green sweater sits at a wooden table in an office setting, listening to a conversation.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:03",
+      "end_mmss": "00:07",
+      "visual_description": "Another man in a dark sweater speaks directly to the camera and gestures with his hands.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    }
+  ],
+  "product_demo_timing": null,
+  "spoken_transcript": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "text": "So agents can now use a computer. Uh, what changes?"
+    },
+    {
+      "start_mmss": "00:03",
+      "end_mmss": "00:07",
+      "text": "You do a lot of uh firing tasks off."
+    }
+  ],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "en-US",
+  "text_language": "en-US",
+  "transcript_clear": true,
+  "media_path": "media/cursor/review-agent-work-faster-1594766782215046.mp4"
+}

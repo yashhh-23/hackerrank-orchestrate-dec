@@ -1,0 +1,26 @@
+{
+  "ad_id": "ad_78",
+  "media_type": "image",
+  "summary": "Two people load goods from the back of an all-electric Ford E-Transit Custom delivery van during evening/night hours in an urban setting.",
+  "layout": "The top half features the van and workers in an urban street at dusk, while the bottom half contains solid black background with large blue promotional text and white branding elements.",
+  "on_screen_text": [
+    "CLOCK IN,",
+    "FULLY CHARGED",
+    "Discover more today",
+    "ALL-ELECTRIC FORD",
+    "E-TRANSIT CUSTOM",
+    "READY SET Ford"
+  ],
+  "cta_visible": null,
+  "product_visibility": "The white Ford E-Transit Custom van is prominently displayed with its rear doors open, showing an illuminated cargo area filled with stacked boxes and crates.",
+  "text_language": "en",
+  "spoken_language": null,
+  "visual_details": [
+    "urban street setting",
+    "two workers unloading packages",
+    "illuminated van interior",
+    "blue promotional text",
+    "Ford logo and branding"
+  ],
+  "media_path": "media/ford-pro-uk/e-transit-custom-grant-1446723580690528.jpg"
+}

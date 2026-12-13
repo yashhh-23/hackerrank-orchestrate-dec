@@ -1,0 +1,18 @@
+{
+  "ad_id": "ad_11",
+  "media_type": "image",
+  "summary": "An Apple AirPods Max 2 advertisement featuring nested colorful headphones centered below the product title.",
+  "layout": "Centered alignment with nested headphones creating a colorful arch effect, with the brand and product title at the top.",
+  "on_screen_text": [
+    "AirPods Max 2"
+  ],
+  "cta_visible": null,
+  "product_visibility": "Featured centrally in an artistic, nested formation showing multiple colorways.",
+  "text_language": "en",
+  "spoken_language": null,
+  "visual_details": [
+    "Apple logo",
+    "Nested headphones in multiple pastel colors including beige, orange, white, teal, and dark grey"
+  ],
+  "media_path": "media/target/airpods-max-sound-waves-3648227128660176.jpg"
+}

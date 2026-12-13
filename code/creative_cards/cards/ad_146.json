@@ -1,0 +1,71 @@
+{
+  "ad_id": "ad_146",
+  "media_type": "video",
+  "summary": "This Starbucks ad demonstrates ordering ahead in the app and choosing a pickup time for a convenient coffee break.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:01",
+      "visual_description": "A woman smiling and holding a Starbucks green iced drink.",
+      "on_screen_text": "Coffee break?",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:01",
+      "end_mmss": "00:02",
+      "visual_description": "A woman smiling and holding a Starbucks green iced drink, updated text.",
+      "on_screen_text": "Coffee break? We've got you.",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:02",
+      "end_mmss": "00:04",
+      "visual_description": "Close-up of hands holding a smartphone with car keys attached.",
+      "on_screen_text": "Order ahead in the app",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:04",
+      "end_mmss": "00:08",
+      "visual_description": "Close-up of swirling coffee and milk with app interface overlay showing pickup time options.",
+      "on_screen_text": "Pick the time that works for you Pickup time ASAP in 3-6 mins 11:10-11:15 11:15-11:20 At participating stores. Restrictions apply. See Starbucks.com/rewards/terms for details.",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:08",
+      "end_mmss": "00:09",
+      "visual_description": "Close-up of swirling coffee and milk.",
+      "on_screen_text": "Download the app and join At participating stores. Restrictions apply. See Starbucks.com/rewards/terms for details.",
+      "is_product_demo": false
+    }
+  ],
+  "product_demo_timing": "00:04-00:08",
+  "spoken_transcript": [],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "English",
+  "text_language": "en-US",
+  "transcript_clear": true,
+  "media_path": "media/starbucks/scheduled-pickup-1094349916323568.mp4",
+  "whisper_fallback": {
+    "text": " .",
+    "language": "English",
+    "segments": [
+      {
+        "id": 0,
+        "seek": 0,
+        "start": 0,
+        "end": 10,
+        "text": " .",
+        "tokens": [
+          50365,
+          2411,
+          50865
+        ],
+        "temperature": 0,
+        "avg_logprob": -1.1798618,
+        "compression_ratio": 0.2,
+        "no_speech_prob": 0
+      }
+    ]
+  }
+}

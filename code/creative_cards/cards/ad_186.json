@@ -1,0 +1,89 @@
+{
+  "ad_id": "ad_186",
+  "media_type": "video",
+  "summary": "Two people discuss how AI agents using computers change workflows by handling multiple tasks and generating demos simultaneously.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:02",
+      "visual_description": "A man in a green sweater sitting at a wooden table looking towards the side.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:02",
+      "end_mmss": "00:06",
+      "visual_description": "A man with dark curly hair talking directly to the camera.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:06",
+      "end_mmss": "00:10",
+      "visual_description": "The man interacting with a laptop on the desk in front of him.",
+      "on_screen_text": "",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:10",
+      "end_mmss": "00:13",
+      "visual_description": "The man talking to the camera again, explaining workflow tasks.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:13",
+      "end_mmss": "00:16",
+      "visual_description": "The man looking at his laptop, gesturing with his hands.",
+      "on_screen_text": "",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:16",
+      "end_mmss": "00:24",
+      "visual_description": "Close-up of the man talking to the camera.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:24",
+      "end_mmss": "00:27",
+      "visual_description": "Cursor brand logo animation on a white background.",
+      "on_screen_text": "CURSOR",
+      "is_product_demo": false
+    }
+  ],
+  "product_demo_timing": "00:06-00:16",
+  "spoken_transcript": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "text": "So, agents can now use a computer. Uh, what changes?"
+    },
+    {
+      "start_mmss": "00:03",
+      "end_mmss": "00:06",
+      "text": "You do a lot of, uh, firing tasks off."
+    },
+    {
+      "start_mmss": "00:06",
+      "end_mmss": "00:10",
+      "text": "So instead of planning, uh, the work that you're going to do in sort of smaller chunks,"
+    },
+    {
+      "start_mmss": "00:10",
+      "end_mmss": "00:16",
+      "text": "you can just do more and you can fire these tasks off and we'll have like four of these running, we'll split it across different models,"
+    },
+    {
+      "start_mmss": "00:16",
+      "end_mmss": "00:24",
+      "text": "and when they come back, they're coming back with a demo. So you can actually quickly scan through that those demos and see which one got the closest to the idea that you had in your head."
+    }
+  ],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "en-US",
+  "text_language": "en-US",
+  "transcript_clear": true,
+  "media_path": "media/cursor/review-agent-work-faster-1594766782215046.mp4"
+}

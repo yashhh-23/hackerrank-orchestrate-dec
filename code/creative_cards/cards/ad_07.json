@@ -1,0 +1,18 @@
+{
+  "ad_id": "ad_07",
+  "media_type": "image",
+  "summary": "A clean product image showcasing two white wireless earbuds against a plain white background.",
+  "layout": "Centered shot of two AirPods positioned side-by-side, angled differently to display various features like the microphone mesh and speaker grill.",
+  "on_screen_text": [],
+  "cta_visible": null,
+  "product_visibility": "Two white wireless earphones are displayed prominently in the center.",
+  "text_language": "en",
+  "spoken_language": null,
+  "visual_details": [
+    "white wireless earbuds",
+    "speaker mesh visible",
+    "microphone grille",
+    "clean white background"
+  ],
+  "media_path": "media/target/airpods-max-product-still-1136690552479592.jpg"
+}

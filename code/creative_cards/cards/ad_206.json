@@ -1,0 +1,27 @@
+{
+  "ad_id": "ad_206",
+  "media_type": "video",
+  "summary": "A video of a person talking about how agents can use computers to perform multiple tasks simultaneously.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "visual_description": "A man in a green sweater talking about agents using computers.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    }
+  ],
+  "product_demo_timing": null,
+  "spoken_transcript": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "text": "So agents can now use a computer. Uh what changes?"
+    }
+  ],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "en-US",
+  "text_language": "en-US",
+  "transcript_clear": true,
+  "media_path": "media/cursor/review-agent-work-faster-1594766782215046.mp4"
+}

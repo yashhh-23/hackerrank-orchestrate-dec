@@ -1,0 +1,27 @@
+{
+  "ad_id": "ad_68",
+  "media_type": "video",
+  "summary": "An animated Christmas-themed advertisement featuring people and dancing reindeer enjoying Red Bull drinks during a festive party.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "visual_description": "Animated characters and dancing reindeer celebrating at a Christmas party with lights and music notes.",
+      "on_screen_text": "",
+      "is_product_demo": false
+    }
+  ],
+  "product_demo_timing": null,
+  "spoken_transcript": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "text": "Ring on in, Christmas time is Christmas time again."
+    }
+  ],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "en",
+  "text_language": "en",
+  "transcript_clear": true,
+  "media_path": "media/red-bull/festive-plans-2-4732549503647523.mp4"
+}

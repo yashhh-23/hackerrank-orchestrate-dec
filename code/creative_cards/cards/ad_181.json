@@ -1,0 +1,106 @@
+{
+  "ad_id": "ad_181",
+  "media_type": "video",
+  "summary": "Two sisters travel to Salt Lake City to do a 5K and attend a music festival, using JBL Soundgear Clips throughout their trip.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "visual_description": "A woman jumps happily in an airport and hugs her sister.",
+      "on_screen_text": "Being a long distance sister is not for the weak",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:03",
+      "end_mmss": "00:08",
+      "visual_description": "Various travel and dining moments between the two sisters.",
+      "on_screen_text": "actually be illegal",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:08",
+      "end_mmss": "00:15",
+      "visual_description": "The sisters put on JBL earbuds and enjoy a music festival.",
+      "on_screen_text": "lets go to Salt Lake City",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:15",
+      "end_mmss": "00:20",
+      "visual_description": "Getting ready and doing makeup together in a hotel room.",
+      "on_screen_text": "stuff like this more?",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:20",
+      "end_mmss": "00:25",
+      "visual_description": "Fun photo booth activation at the JBL event and dancing at night.",
+      "on_screen_text": "TAP TO START",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:25",
+      "end_mmss": "00:30",
+      "visual_description": "Preparing and stretching for the morning 5K run.",
+      "on_screen_text": "I was terrified",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:30",
+      "end_mmss": "00:37",
+      "visual_description": "Running together while wearing open-ear JBL soundgear and enjoying music.",
+      "on_screen_text": "open sound technology",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:37",
+      "end_mmss": "00:42",
+      "visual_description": "Saying goodbye at the end of the trip and reuniting with a fiancé at the airport.",
+      "on_screen_text": "I'm just grateful",
+      "is_product_demo": false
+    }
+  ],
+  "product_demo_timing": "00:08-00:37",
+  "spoken_transcript": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "text": "Being a long-distance sister is not for the weak. It should actually be illegal."
+    },
+    {
+      "start_mmss": "00:03",
+      "end_mmss": "00:08",
+      "text": "So, I will ask her to do the most random things with me, and you already know I'm bringing my JBL Soundgear Clips because road trip with the sister!"
+    },
+    {
+      "start_mmss": "00:08",
+      "end_mmss": "00:15",
+      "text": "Let's go to Salt Lake City and do a 5K, and then let's go to a music festival after! And she was like, 'Okay!'"
+    },
+    {
+      "start_mmss": "00:15",
+      "end_mmss": "00:19",
+      "text": "She also cooked with this hairstyle. Should I do stuff like this more? I feel like I'm so basic with my hair."
+    },
+    {
+      "start_mmss": "00:19",
+      "end_mmss": "00:26",
+      "text": "But JBL actually had an activation at the festival which was so much fun. We literally just played and quite literally danced the night away, which I feel like we both needed."
+    },
+    {
+      "start_mmss": "00:26",
+      "end_mmss": "00:37",
+      "text": "And then the next day was the 5K. I was terrified because my sister is like, really good at running and I'm definitely a beginner. But we were able to talk and listen to our music because of the open sound technology on these Soundgear Clips, which is why I'm obsessed with them."
+    },
+    {
+      "start_mmss": "00:37",
+      "end_mmss": "00:42",
+      "text": "And then sadly, it was time to say goodbye. My fiancé picked me up from the airport, but yeah, I'm just grateful I have a yes sister."
+    }
+  ],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "en-US",
+  "text_language": "en-US",
+  "transcript_clear": true,
+  "media_path": "media/jbl/soundgear-sisters-getaway-1148597707925628.mp4"
+}

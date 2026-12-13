@@ -1,0 +1,22 @@
+{
+  "ad_id": "ad_109",
+  "media_type": "image",
+  "summary": "An advertisement for Square featuring the Square logo and the caption 'Switch to Square and get paid faster', accompanied by a photo of a restaurant or bar scene with a customer paying via Square hardware.",
+  "layout": "Vertical layout featuring the brand logo and headline at the top, followed by a photographic scene depicting a cashier and customer interaction over a Square POS terminal in the lower half.",
+  "on_screen_text": [
+    "Square",
+    "Switch to Square and",
+    "get paid faster."
+  ],
+  "cta_visible": null,
+  "product_visibility": "Square POS tablet stand and card reader are clearly featured on the wooden counter.",
+  "text_language": "en",
+  "spoken_language": null,
+  "visual_details": [
+    "Square logo icon with black rounded square",
+    "Red-haired female cashier wearing glasses smiling at customers",
+    "Customers interacting with payment terminal",
+    "Bar/restaurant setting with taps and glassware in the background"
+  ],
+  "media_path": "media/square/stored-card-invoice-workflow-1035355455972728.jpg"
+}

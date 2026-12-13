@@ -1,0 +1,27 @@
+{
+  "ad_id": "ad_148",
+  "media_type": "video",
+  "summary": "A postal worker opens a Cadbury Secret Santa window to invite viewers to send a free secret gift.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "visual_description": "A postal worker opens the shutter of a Cadbury Secret Santa Postal Service booth, holding a purple sign.",
+      "on_screen_text": "Cadbury Secret Santa Postal Service Send a free gift secretly UK 18+. Ends 20/12/2026. Daily redemption cap applies. Scan QR code. Max 1 bar p/ mobile number. Visit www.cadbury.co.uk/terms and conditions for full T&Cs + privacy notice.",
+      "is_product_demo": false
+    }
+  ],
+  "product_demo_timing": null,
+  "spoken_transcript": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "text": "Send a free gift secretly to someone special."
+    }
+  ],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "en-GB",
+  "text_language": "en",
+  "transcript_clear": true,
+  "media_path": "media/cadbury/secret-santa-jeff-6s-1654608049659933.mp4"
+}

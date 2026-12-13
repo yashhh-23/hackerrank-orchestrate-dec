@@ -1,0 +1,25 @@
+{
+  "ad_id": "ad_73",
+  "media_type": "image",
+  "summary": "An Amul Parlour advertisement featuring a branded storefront and a map pin icon, announcing a new location in Parbhani, Maharashtra.",
+  "layout": "Centered Amul parlour storefront against a blue background, with text at the top and bottom on a white wavy section.",
+  "on_screen_text": [
+    "ALL OF AMUL.",
+    "ALL IN ONE PLACE.",
+    "Amul",
+    "Amul Milk",
+    "AMUL PARLOUR NOW OPEN AT",
+    "VIDYA NAGAR, NANDKHEDA ROAD, PARBHANI, MAHARASHTRA -431401"
+  ],
+  "cta_visible": null,
+  "product_visibility": "Featured as a physical Amul Parlour storefront with milk and other products visible inside.",
+  "text_language": "en",
+  "spoken_language": null,
+  "visual_details": [
+    "Storefront name: Amul",
+    "Location: Vidya Nagar, Nandkheda Road, Parbhani, Maharashtra -431401",
+    "Map pin icon above the location text",
+    "Red polka dot pattern at the bottom of the ad"
+  ],
+  "media_path": "media/amul/parbhani-parlour-1705825387657865.jpg"
+}

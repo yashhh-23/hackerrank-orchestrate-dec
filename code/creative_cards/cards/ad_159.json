@@ -1,0 +1,87 @@
+{
+  "ad_id": "ad_159",
+  "media_type": "video",
+  "summary": "This video ad showcases the Calico Critters Red Roof Cozy Cottage Starter House, highlighting its features and adorable animal figures.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:02",
+      "visual_description": "Calico Critters logo and a collection of toy figures with their two-story house outdoors.",
+      "on_screen_text": "Calico Critters",
+      "is_product_demo": false
+    },
+    {
+      "start_mmss": "00:02",
+      "end_mmss": "00:04",
+      "visual_description": "A young boy opening the door of the Calico Critters toy house.",
+      "on_screen_text": "Actual product may differ in design and specifications",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:04",
+      "end_mmss": "00:06",
+      "visual_description": "A young girl smiling as she looks at a toy figure on the balcony of the dollhouse.",
+      "on_screen_text": "Actual product may differ in design and specifications",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:06",
+      "end_mmss": "00:09",
+      "visual_description": "Close-up shots of various rooms inside the dollhouse, including a living room, bedroom, and bathroom.",
+      "on_screen_text": "",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:09",
+      "end_mmss": "00:12",
+      "visual_description": "A girl happily holding one of the Calico Critters toy figures.",
+      "on_screen_text": "Actual product may differ in design and specifications",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:12",
+      "end_mmss": "00:15",
+      "visual_description": "The product packaging and the interior view of the Red Roof Cozy Cottage Starter House.",
+      "on_screen_text": "Calico Critters Red Roof Cozy Cottage Starter Home",
+      "is_product_demo": false
+    }
+  ],
+  "product_demo_timing": "00:02-00:12",
+  "spoken_transcript": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:02",
+      "text": "Calico Critters!"
+    },
+    {
+      "start_mmss": "00:02",
+      "end_mmss": "00:04",
+      "text": "Hi, I'm Freya!"
+    },
+    {
+      "start_mmss": "00:04",
+      "end_mmss": "00:06",
+      "text": "Red Roof Cozy Cottage is a lovely two-story dollhouse."
+    },
+    {
+      "start_mmss": "00:06",
+      "end_mmss": "00:09",
+      "text": "So many fun things to do at the house."
+    },
+    {
+      "start_mmss": "00:09",
+      "end_mmss": "00:12",
+      "text": "Enjoy playing with Freya and with your friends."
+    },
+    {
+      "start_mmss": "00:12",
+      "end_mmss": "00:15",
+      "text": "Calico Critters Red Roof Cozy Cottage Starter Home."
+    }
+  ],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "en-US",
+  "text_language": "en",
+  "transcript_clear": true,
+  "media_path": "media/barnes-and-noble/calico-critters-cozy-cottage-1540755104503237.mp4"
+}

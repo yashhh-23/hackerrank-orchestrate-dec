@@ -1,0 +1,21 @@
+{
+  "ad_id": "ad_17",
+  "media_type": "image",
+  "summary": "A man is tasting a Dunkin' breakfast sandwich while holding an iced coffee, reviewing the $6 meal deal.",
+  "layout": "Close-up shot of a man holding a Dunkin' breakfast sandwich in one hand and an iced coffee with a straw in the other, with text overlay in the center.",
+  "on_screen_text": [
+    "trying Dunkin's",
+    "$6 Meal Deal"
+  ],
+  "cta_visible": null,
+  "product_visibility": "Prominently displayed Dunkin' branded packaging, sandwich, and iced coffee cup.",
+  "text_language": "en",
+  "spoken_language": null,
+  "visual_details": [
+    "man with beard",
+    "holding Dunkin sandwich in branded bag",
+    "holding Dunkin iced coffee with straw",
+    "text overlay indicating price deal"
+  ],
+  "media_path": "media/dunkin/app-linked-breakfast-bundle-preview-3066598337020872.jpg"
+}

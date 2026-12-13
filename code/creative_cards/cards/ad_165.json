@@ -1,0 +1,27 @@
+{
+  "ad_id": "ad_165",
+  "media_type": "image",
+  "summary": "DraftKings ad introducing 'Battle Royale', a new gaming format displayed over dark, dragon-scale or armor-like texturing.",
+  "layout": "Vertical orientation with an orange header saying 'INTRODUCING' at the top, bold 'BATTLE ROYALE' logo in the center, and legal disclaimers and brand logos at the bottom.",
+  "on_screen_text": [
+    "INTRODUCING",
+    "BATTLE ROYALE",
+    "GAMBLING PROBLEM? CALL 1-800-GAMBLER or 877-8-HOPENY/text HOPENY (467369) (NY). Help is available for problem gambling. Call (888) 789-7777 or visit ccpg.org (CT).",
+    "18+ in most eligible states, but age varies by jurisdiction. Eligibility restrictions apply. Void where prohibited. See terms at draftkings.com.",
+    "DRAFT KINGS",
+    "NFL",
+    "Official Daily Fantasy Partner of the NFL"
+  ],
+  "cta_visible": null,
+  "product_visibility": "DraftKings branding logo is prominently displayed at the bottom right alongside the NFL official daily fantasy partner logo.",
+  "text_language": "en",
+  "spoken_language": null,
+  "visual_details": [
+    "Dark, scaly background texture resembling dragon scales or armor",
+    "Orange crown graphic above the word 'BATTLE'",
+    "Orange corner accents framing the 'BATTLE ROYALE' text block",
+    "DraftKings crown logo in green and orange",
+    "NFL shield logo"
+  ],
+  "media_path": "media/draftkings/battle-royale-app-1697032385453118.jpg"
+}

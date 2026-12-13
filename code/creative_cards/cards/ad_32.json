@@ -1,0 +1,161 @@
+{
+  "ad_id": "ad_32",
+  "media_type": "video",
+  "summary": "This video showcases DailyObjects' Stack Leatherette cases for iPhone, highlighting features like camera control compatibility, various color options, and magnetic accessories.",
+  "scenes": [
+    {
+      "start_mmss": "00:00",
+      "end_mmss": "00:03",
+      "visual_description": "A red DailyObjects phone case appearing out of particles against a white background.",
+      "on_screen_text": "Daily Objects",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:03",
+      "end_mmss": "00:05",
+      "visual_description": "Full view of the red phone case showing the camera cutout and bottom buttons.",
+      "on_screen_text": "Daily Objects",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:05",
+      "end_mmss": "00:09",
+      "visual_description": "Close up on camera lens area and side buttons of the phone case.",
+      "on_screen_text": "Daily Objects",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:09",
+      "end_mmss": "00:13",
+      "visual_description": "Side profiles of multiple phone case colors displayed side by side.",
+      "on_screen_text": "",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:13",
+      "end_mmss": "00:17",
+      "visual_description": "Stacked phone cases in four different colors showing textured buttons.",
+      "on_screen_text": "Daily Objects",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:17",
+      "end_mmss": "00:20",
+      "visual_description": "Side view of four phone cases with 'Daily Objects' branding on the side.",
+      "on_screen_text": "Daily Objects",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:20",
+      "end_mmss": "00:25",
+      "visual_description": "Multiple phone cases layered together with iPhones fitted inside.",
+      "on_screen_text": "",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:25",
+      "end_mmss": "00:27",
+      "visual_description": "Phone placed on a wireless charging pad.",
+      "on_screen_text": "",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:27",
+      "end_mmss": "00:29",
+      "visual_description": "Magnetic card wallet attaching to the back of the phone case.",
+      "on_screen_text": "Daily Objects",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:29",
+      "end_mmss": "00:33",
+      "visual_description": "MagSafe kickstand unfolding on the back of the red phone case.",
+      "on_screen_text": "Daily Objects",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:33",
+      "end_mmss": "00:36",
+      "visual_description": "Round magnetic grip stand attached to the back of the case.",
+      "on_screen_text": "Daily Objects",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:36",
+      "end_mmss": "00:37",
+      "visual_description": "Strap lanyard attached to the bottom corner of the case.",
+      "on_screen_text": "",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:37",
+      "end_mmss": "00:41",
+      "visual_description": "Four phone cases forming a cross shape and rotating.",
+      "on_screen_text": "Daily Objects",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:41",
+      "end_mmss": "00:46",
+      "visual_description": "Multiple phone cases arranged in a circular fan pattern.",
+      "on_screen_text": "Daily Objects",
+      "is_product_demo": true
+    },
+    {
+      "start_mmss": "00:46",
+      "end_mmss": "00:49",
+      "visual_description": "DailyObjects logo animation revealing product name.",
+      "on_screen_text": "Stack Leatherette",
+      "is_product_demo": false
+    }
+  ],
+  "product_demo_timing": "00:00-00:46",
+  "spoken_transcript": [],
+  "spoken_only_ctas_or_offers": [],
+  "spoken_language": "English",
+  "text_language": "en",
+  "transcript_clear": true,
+  "media_path": "media/dailyobjects/stack-leatherette-camera-control-1737526587462512.mp4",
+  "whisper_fallback": {
+    "text": " Thank you. Thank you.",
+    "language": "English",
+    "segments": [
+      {
+        "id": 0,
+        "seek": 0,
+        "start": 0,
+        "end": 29.98,
+        "text": " Thank you.",
+        "tokens": [
+          50365,
+          1044,
+          291,
+          13,
+          51864
+        ],
+        "temperature": 0,
+        "avg_logprob": -0.75421077,
+        "compression_ratio": 0.57894737,
+        "no_speech_prob": 0
+      },
+      {
+        "id": 1,
+        "seek": 3000,
+        "start": 30,
+        "end": 49.54,
+        "text": " Thank you.",
+        "tokens": [
+          50365,
+          1044,
+          291,
+          13,
+          51342
+        ],
+        "temperature": 0,
+        "avg_logprob": -0.7503309,
+        "compression_ratio": 0.57894737,
+        "no_speech_prob": 0
+      }
+    ]
+  }
+}

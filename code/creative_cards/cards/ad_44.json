@@ -1,0 +1,22 @@
+{
+  "ad_id": "ad_44",
+  "media_type": "image",
+  "summary": "A close-up shot of a smartwatch with a glowing screen display, accompanied by a chat message bubble overlay.",
+  "layout": "Centered product focus featuring a smartwatch angled towards the right, with a dark screen and a bright turquoise glowing oval, overlaying a WhatsApp chat bubble at the bottom.",
+  "on_screen_text": [
+    "You're glowing",
+    "10:01 AM"
+  ],
+  "cta_visible": null,
+  "product_visibility": "The smartwatch is prominently featured in the center of the frame, showing its glowing screen interface.",
+  "text_language": "en",
+  "spoken_language": null,
+  "visual_details": [
+    "smartwatch",
+    "glowing turquoise display",
+    "WhatsApp chat bubble style",
+    "double checkmark icon",
+    "pinkish-red background"
+  ],
+  "media_path": "media/google-pixel/hilight-messaging-feature-preview-1961730711459941.jpg"
+}

@@ -62,6 +62,7 @@ _LIST_PRICING_PER_1M: dict[str, tuple[float, float]] = {
     "groq": (0.20, 0.60),
     "openrouter": (0.15, 0.60),
     "nim": (0.20, 0.60),
+    "ollama": (0.0, 0.0),
 }
 
 
@@ -306,6 +307,10 @@ class LLMClient:
         self.nim_vlm_model = os.environ.get("NIM_VLM_MODEL", "nvidia/nemotron-3.5-super-vl-120b-a12b")
         self.groq_whisper_model = os.environ.get("GROQ_WHISPER_MODEL", "whisper-large-v3-turbo")
 
+        self.ollama_base_url = os.environ.get("OLLAMA_BASE_URL", "").strip().rstrip("/")
+        self.ollama_planner_model = os.environ.get("OLLAMA_PLANNER_MODEL", "qwen3.8:27b")
+        self.ollama_judge_model = os.environ.get("OLLAMA_JUDGE_MODEL", "gpt-oss:20b")
+
         self.limiter = RateLimiterRegistry(
             {
                 "google_flash": float(os.environ.get("GEMINI_FLASH_RPM", 5)),
@@ -313,6 +318,7 @@ class LLMClient:
                 "groq": float(os.environ.get("GROQ_RPM", 10)),
                 "openrouter": float(os.environ.get("OPENROUTER_RPM", 20)),
                 "nim": float(os.environ.get("NIM_RPM", 40)),
+                "ollama": 120.0,
             }
         )
 
@@ -454,12 +460,14 @@ class LLMClient:
 
     def route_for_stage(self, stage: str) -> list[tuple[str, str]]:
         """Ordered (provider, model) route chain per stage."""
-        planner_chain = [
+        ollama_planner = [("ollama", self.ollama_base_url, [self.ollama_planner_model])] if self.ollama_base_url else []
+        ollama_judge = [("ollama", self.ollama_base_url, [self.ollama_judge_model])] if self.ollama_base_url else []
+        planner_chain = ollama_planner + [
             ("groq", self.groq_key, self.groq_models),
             ("openrouter", self.openrouter_key, self.openrouter_models),
             ("google", self.gemini_key, [self.gemini_planner_model]),
         ]
-        critic_chain = [
+        critic_chain = ollama_judge + [
             ("groq", self.groq_key, self.groq_models),
             ("openrouter", self.openrouter_key, self.openrouter_models),
             ("nim", self.nvidia_key, self.nim_models),
@@ -595,10 +603,14 @@ class LLMClient:
         temperature: float,
         max_tokens: int,
     ) -> dict[str, Any]:
-        if provider not in _OPENAI_COMPAT_ENDPOINTS:
+        if provider == "ollama":
+            url = f"{self.ollama_base_url}/chat/completions"
+            headers = {"Authorization": "Bearer ollama", "Content-Type": "application/json"}
+        elif provider not in _OPENAI_COMPAT_ENDPOINTS:
             raise ValueError(f"Unknown OpenAI-compat provider: {provider}")
-        url, key_attr = _OPENAI_COMPAT_ENDPOINTS[provider]
-        headers = {"Authorization": f"Bearer {getattr(self, key_attr)}", "Content-Type": "application/json"}
+        else:
+            url, key_attr = _OPENAI_COMPAT_ENDPOINTS[provider]
+            headers = {"Authorization": f"Bearer {getattr(self, key_attr)}", "Content-Type": "application/json"}
         body: dict[str, Any] = {
             "model": model,
             "messages": _normalize_openai_messages(messages),

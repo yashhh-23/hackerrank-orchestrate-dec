@@ -526,7 +526,7 @@ class CampaignPlanner:
                 + json.dumps(_compact_tool_outputs_dict(tool_outputs), ensure_ascii=False, separators=(",", ":")),
             },
         ]
-        for _critic_iter in range(2):
+        for _critic_iter in range(1):
             critique = run_critic(self.llm, bundle, tool_outputs, plan, risk_flags)
             critic_history.append(critique)
             if critique.get("approved") is True and not critique.get("issues"):

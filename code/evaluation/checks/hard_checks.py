@@ -6,6 +6,7 @@ import contextlib
 import json
 import math
 import sqlite3
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -412,22 +413,30 @@ def _check_decision_metrics(
 def _check_proposed_comparisons(
     comparisons: list[Any],
     unallocated: float,
+    as_of: str,
     errors: list[str],
 ) -> None:
     for comp in comparisons:
         if not (isinstance(comp, dict) and comp.get("status") == "proposed"):
             continue
-        if "estimated_cost_usd" not in comp or "available_for_test_usd" not in comp:
-            continue
-        try:
-            est = _parse_finite_float(comp["estimated_cost_usd"])
-            avail = _parse_finite_float(comp["available_for_test_usd"])
-            if abs(avail - unallocated) > 0.02:
-                errors.append("proposed test available_for_test_usd != unallocated_budget_usd")
-            if "fits_budget" in comp and bool(comp["fits_budget"]) != (est <= avail + 1e-6):
-                errors.append("proposed test fits_budget arithmetic error")
-        except (TypeError, ValueError):
-            errors.append("proposed test non-numeric cost/availability")
+        if "estimated_cost_usd" in comp and "available_for_test_usd" in comp:
+            try:
+                est = _parse_finite_float(comp["estimated_cost_usd"])
+                avail = _parse_finite_float(comp["available_for_test_usd"])
+                if abs(avail - unallocated) > 0.02:
+                    errors.append("proposed test available_for_test_usd != unallocated_budget_usd")
+                if "fits_budget" in comp and bool(comp["fits_budget"]) != (est <= avail + 1e-6):
+                    errors.append("proposed test fits_budget arithmetic error")
+            except (TypeError, ValueError):
+                errors.append("proposed test non-numeric cost/availability")
+        if "total_days_required" in comp and "fits_deadline" in comp and comp.get("test_deadline"):
+            try:
+                settled = date.fromisoformat(as_of) + timedelta(days=int(comp["total_days_required"]))
+                deadline_dt = date.fromisoformat(str(comp["test_deadline"]))
+                if bool(comp["fits_deadline"]) != (settled <= deadline_dt):
+                    errors.append("proposed test fits_deadline arithmetic error")
+            except (TypeError, ValueError):
+                errors.append("proposed test invalid total_days_required or test_deadline")
 
 
 def run_hard_checks_on_case(
@@ -461,5 +470,5 @@ def run_hard_checks_on_case(
                 if not ok:
                     errors.append(f"analyzed comparison_id {comp_id!r} violates as_of: {msg}")
 
-    _check_proposed_comparisons(parsed["comparisons_json"], parsed["unallocated_budget_usd"], errors)
+    _check_proposed_comparisons(parsed["comparisons_json"], parsed["unallocated_budget_usd"], as_of, errors)
     return {"passed": len(errors) == 0, "errors": errors}

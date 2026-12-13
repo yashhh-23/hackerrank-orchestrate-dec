@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import argparse
 import sys
+import threading
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 CODE_DIR = Path(__file__).resolve().parent
@@ -24,6 +26,7 @@ def main() -> None:
     parser.add_argument("--limit", type=int, default=None, help="Run only first N requests")
     parser.add_argument("--case-ids", default="", help="Comma-separated case_ids to run")
     parser.add_argument("--force", action="store_true", help="Ignore existing trace checkpoints")
+    parser.add_argument("--workers", type=int, default=8, help="Concurrent worker threads (default 8)")
     parser.add_argument("--traces-dir", default=str(CODE_DIR / "traces"), help="Trace checkpoint directory")
     args = parser.parse_args()
 
@@ -46,18 +49,29 @@ def main() -> None:
     ordered_ids = [r["case_id"] for r in requests]
 
     invalid_cases: list[str] = []
+    print_lock = threading.Lock()
+    total = len(requests)
     with LLMClient(usage_log_path=traces_dir / "usage_log.jsonl") as llm:
         planner = CampaignPlanner(store=store, llm=llm, traces_dir=traces_dir)
-        for idx, req in enumerate(requests, 1):
+
+        def _run_one(req: dict) -> tuple[str, dict]:
             cid = req["case_id"]
-            print(f"[{idx}/{len(requests)}] Running {cid} ({req['campaign_id']}, as_of={req['as_of']})...")
             trace = planner.run_case(cid, csv_filename=args.csv, force=args.force)
-            plans_by_case[cid] = trace["plan"]
-            valid = trace["validator_result"]["valid"]
-            if not valid:
-                invalid_cases.append(cid)
-            status = "VALID" if valid else f"INVALID: {trace['validator_result']['errors']}"
-            print(f"  -> {cid}: {status} (risk_flags={trace['risk_flags']})")
+            return cid, trace
+
+        done_count = 0
+        with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
+            futures = {pool.submit(_run_one, req): req["case_id"] for req in requests}
+            for fut in as_completed(futures):
+                cid, trace = fut.result()
+                done_count += 1
+                plans_by_case[cid] = trace["plan"]
+                valid = trace["validator_result"]["valid"]
+                if not valid:
+                    invalid_cases.append(cid)
+                status = "VALID" if valid else f"INVALID: {trace['validator_result']['errors']}"
+                with print_lock:
+                    print(f"[{done_count}/{total}] {cid}: {status} (risk_flags={trace['risk_flags']})")
 
     out_path = write_output_csv(plans_by_case, ordered_ids, args.out)
     print(f"Wrote {len(ordered_ids)} plans to {out_path}")

@@ -642,7 +642,6 @@ class LLMClient:
             except (httpx.HTTPError, RetryableHTTPError, RuntimeError, ValueError, KeyError, subprocess.SubprocessError, OSError) as exc:
                 last_exc = exc
                 self._maybe_disable_route(provider, model, exc)
-                self._maybe_disable_route(provider, model, exc)
                 err_s = _sanitize_error_msg(exc)
                 _LOGGER.warning("LLM route %s/%s failed for stage=%s: %s", provider, model, stage, err_s)
                 errors.append(f"{provider}/{model}: {err_s}")
@@ -678,7 +677,7 @@ class LLMClient:
         if tools:
             body["tools"] = tools
             body["tool_choice"] = "auto"
-        if json_mode and not tools and provider != "ollama":
+        if json_mode and not tools and provider not in ("ollama", "nim"):
             body["response_format"] = {"type": "json_object"}
 
         data = self._request_json_with_retry(provider, "POST", url, headers=headers, json=body)

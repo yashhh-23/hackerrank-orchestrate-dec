@@ -623,7 +623,7 @@ class LLMClient:
         if tools:
             body["tools"] = tools
             body["tool_choice"] = "auto"
-        if json_mode and not tools:
+        if json_mode and not tools and provider != "ollama":
             body["response_format"] = {"type": "json_object"}
 
         data = self._request_json_with_retry(provider, "POST", url, headers=headers, json=body)

@@ -115,7 +115,10 @@ def parse_json_response(text: str) -> dict[str, Any]:
         start = s.find("{")
         end = s.rfind("}")
         if start != -1 and end > start:
-            parsed = json.loads(s[start : end + 1])
+            try:
+                parsed = json.loads(s[start : end + 1])
+            except json.JSONDecodeError:
+                parsed, _ = json.JSONDecoder().raw_decode(s[start:])
         else:
             raise
     if isinstance(parsed, list) and len(parsed) == 1 and isinstance(parsed[0], dict):
@@ -510,12 +513,11 @@ class LLMClient:
         planner_chain = ollama_planner + [
             ("cerebras", self.cerebras_key, self.cerebras_models),
             ("nim", self.nvidia_key, fast_nim_models),
-            ("openrouter", self.openrouter_key, self.openrouter_models),
             ("groq", self.groq_key, self.groq_models),
             ("google", self.gemini_key, [self.gemini_planner_model]),
+            ("openrouter", self.openrouter_key, self.openrouter_models),
         ]
         critic_chain = ollama_judge + [
-            ("cerebras", self.cerebras_key, self.cerebras_models),
             ("openrouter", self.openrouter_key, self.openrouter_models),
             ("nim", self.nvidia_key, self.nim_models),
             ("groq", self.groq_key, self.groq_models),
@@ -680,8 +682,10 @@ class LLMClient:
             "model": model,
             "messages": _normalize_openai_messages(messages),
             "temperature": temperature,
-            "max_tokens": max(max_tokens, 8192) if provider == "ollama" else max_tokens,
+            "max_tokens": max(max_tokens, 16384) if provider in ("ollama", "nim") else max_tokens,
         }
+        if provider == "nim":
+            body["chat_template_kwargs"] = {"enable_thinking": False}
         if tools:
             body["tools"] = tools
             body["tool_choice"] = "auto"

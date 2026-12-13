@@ -651,7 +651,24 @@ class CampaignPlanner:
             json_mode=True,
             case_id=case_id,
         )
-        return _safe_parse_plan_json(synth["content"])
+        try:
+            return parse_json_response(synth["content"])
+        except (json.JSONDecodeError, ValueError) as exc:
+            retry_messages = fast_messages + [
+                {"role": "assistant", "content": synth.get("content") or ""},
+                {"role": "user", "content": f"Your output was not valid JSON ({exc}). Return ONLY valid raw JSON."},
+            ]
+            retry = self.llm.chat(
+                stage="repair",
+                messages=retry_messages,
+                tools=None,
+                json_mode=True,
+                case_id=case_id,
+            )
+            try:
+                return parse_json_response(retry["content"])
+            except (json.JSONDecodeError, ValueError):
+                return {}
 
     def run_case(
         self,
